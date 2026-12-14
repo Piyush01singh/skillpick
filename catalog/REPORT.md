@@ -1,0 +1,37 @@
+# Proposed upstream changes
+
+- K-Dense-AI/scientific-agent-skills 06ce43d0 to 157fc7be
+- affaan-m/ECC 4adeee67 to a708b41a
+- angular/angular 5dd2c450 to 7d8a542c
+- dotnet/aspnetcore 2790da40 to 4074d1a6
+- android/skills 3b5552ae to be1f7881
+- dotnet/skills 11b7f5ff to 37a179da
+- antfu/skills 4d26183a to 816b8d1a
+- laravel/boost 1caa4f20 to fbf463cd
+- angular/skills dc7f943c to 0d95b3ea
+- vercel/vercel-plugin 1129d3bd to 5fbc16af
+- Dynatrace/dynatrace-for-ai 7b281cfd to 53633726
+- aws/tools-for-devops-agent f8590f2a to a795e01b
+- AvdLee/SwiftUI-Agent-Skill 62bd760f to 5d05fea1
+- mattpocock/skills 8497ce43 to 665a2d04
+- DietrichGebert/ponytail 4b36f09c to c0184881
+- nextlevelbuilder/ui-ux-pro-max-skill d638695a to 8b1c5264
+- pbakaus/impeccable d5d8b752 to a328db60
+- tt-a1i/archify e49d268e to 3383334a
+- cloudflare/security-audit-skill b76cf16b to 5915ba24
+- cathrynlavery/diagram-design bba7a083 to 64962512
+- blader/humanizer a32f2440 to a7d8ee07
+- garrytan/gstack 2359c027 to b37bc6dc
+- anthropics/claude-plugins-official c976f697 to 5d3e5a8b
+- wshobson/agents 36715e2b to ec7a90c0
+- google/elephant-goldfish-model 0ea9ff6d to b5a0a534
+- vercel-labs/agent-browser 8e9f220d to d0f06133
+- google/skills 28e9c53a to 334bbd23
+- remotion-dev/skills 95b307d6 to 5aa7ec5d
+- google-gemini/gemini-skills a57b3f3b to e9035ea4
+- cloudflare/skills a1a43d22 to 26a7b484
+- stripe/ai ddbb3259 to 2c5e8d13
+- coreyhaines31/marketingskills 64d38bd2 to 913b9028
+- obsidianmd/obsidian-skills 9c9560a8 to 43d0e1fa
+- Illyism/seo-skills 8611e46c to e234eeeb
+- danjdewhurst/story-skills 5bf243c9 to d2ce871d

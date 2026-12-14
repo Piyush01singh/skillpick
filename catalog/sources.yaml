@@ -3,7 +3,7 @@
   owner: 238572432
   repo: K-Dense-AI/scientific-agent-skills
   category: data
-  commit: 06ce43d059369d7e1d7c3dad9f9df57c120f9368
+  commit: 157fc7be3a4b6784821be0b58fa19d69b26990e0
 - archived: false
   license: Apache-2.0
   owner: 42860185
@@ -15,19 +15,19 @@
   owner: 124439313
   repo: affaan-m/ECC
   category: ecc
-  commit: 4adeee6732a12d1540f49a4d50a38ce8c97f9a53
+  commit: a708b41a936c9aeb073f5cf0baaa4b5ff003f7ad
 - archived: false
   license: MIT
   owner: 139426
   repo: angular/angular
   category: framework
-  commit: 5dd2c450a1caaaadb11ccdb9b323b3f152883375
+  commit: 7d8a542c572fb0ac43311c7f538372f801cb8055
 - archived: false
   license: MIT
   owner: 9141961
   repo: dotnet/aspnetcore
   category: framework
-  commit: 2790da40f0e44a203ccdb9a8678fb6c00dd5bd89
+  commit: 4074d1a61dd1d0ba647eaddc450fddb7b8a726cd
 - archived: false
   license: CC-BY-4.0
   owner: 6412038
@@ -39,25 +39,25 @@
   owner: 32689599
   repo: android/skills
   category: mobile
-  commit: 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9
+  commit: be1f7881aa19e20341208930ef7527eaca102d83
 - archived: false
   license: MIT
   owner: 9141961
   repo: dotnet/skills
   category: framework
-  commit: 11b7f5ffa8d773555ec100c3a615a33aed62af3c
+  commit: 37a179da5f5bde4db2f24956afc9f58e933a095d
 - archived: false
   license: MIT
   owner: 11247099
   repo: antfu/skills
   category: framework
-  commit: 4d26183aa3b91563455ad335ddaecd110711b59c
+  commit: 816b8d1a39fb785ebfc3a4f37fa0f3eab759e2eb
 - archived: false
   license: MIT
   owner: 958072
   repo: laravel/boost
   category: framework
-  commit: 1caa4f209ed16a0d0cee120813db9f9af078c522
+  commit: fbf463cd6dde8207573bd96908edb8c0ea1b8e20
 - archived: false
   license: MIT
   owner: 257730754
@@ -69,7 +69,7 @@
   owner: 139426
   repo: angular/skills
   category: framework
-  commit: dc7f943cf55ccc7bb8bf8abe88ca0ecd2a53afde
+  commit: 0d95b3eab79e4715146785b1dbbaef30160681b2
 - archived: false
   license: MIT
   owner: 42048915
@@ -111,7 +111,7 @@
   owner: 14985020
   repo: vercel/vercel-plugin
   category: infra
-  commit: 1129d3bd15f2bbcb5a0596c58b0e75cc7e8d03e7
+  commit: 5fbc16af5757277d3c5133c0c4c2c2a796ee8fb8
 - archived: false
   license: MIT
   owner: 66716858
@@ -129,13 +129,13 @@
   owner: 6412311
   repo: Dynatrace/dynatrace-for-ai
   category: infra
-  commit: 7b281cfd442f43f9225cc8a58bdfacc561873d0a
+  commit: 53633726d88b8b51f3292a779f9b88005671f4eb
 - archived: false
   license: Apache-2.0
   owner: 2232217
   repo: aws/tools-for-devops-agent
   category: infra
-  commit: f8590f2ab75e211038b032ff52068d6df11e4f14
+  commit: a795e01b40731a089929a977ea750a2180482bd6
 - archived: false
   license: Apache-2.0
   owner: 21992475
@@ -159,7 +159,7 @@
   owner: 4329185
   repo: AvdLee/SwiftUI-Agent-Skill
   category: mobile
-  commit: 62bd760f005093d1e2e4de5db156e456a5f96400
+  commit: 5d05fea14f6a570b347ff20326a874ed8e4e5c0b
 - archived: false
   license: MIT
   owner: 40356278
@@ -183,7 +183,7 @@
   owner: 28293365
   repo: mattpocock/skills
   category: named
-  commit: 8497ce434abe59d36dc159ef47d46b4f84912c4f
+  commit: 665a2d04a818b88e57e5f535f958794134857c25
 - archived: false
   license: MIT
   owner: 45416
@@ -195,13 +195,13 @@
   owner: 137048761
   repo: DietrichGebert/ponytail
   category: named
-  commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  commit: c01848810e995f356b91dfcf5d1d24fa8c5dda67
 - archived: false
   license: MIT
   owner: 246974152
   repo: nextlevelbuilder/ui-ux-pro-max-skill
   category: named
-  commit: d638695a5f42a9ccf347025b6703872183d86f1d
+  commit: 8b1c52645dde6310ec1e2635b26ee59cd54a28c1
 - archived: false
   license: MIT
   owner: 219127460
@@ -213,31 +213,31 @@
   owner: 43004
   repo: pbakaus/impeccable
   category: named
-  commit: d5d8b7526ed8818e8715ae446ed60dc3d949c900
+  commit: a328db604d6a90b52baf19e1a9258dd468e479c1
 - archived: false
   license: Apache-2.0
   owner: 53142663
   repo: tt-a1i/archify
   category: named
-  commit: e49d268e89f10970039b2e14975a2da39720fa73
+  commit: 3383334ae2d443457af080e4f611e94c26cf12a6
 - archived: false
   license: MIT
   owner: 314135
   repo: cloudflare/security-audit-skill
   category: named
-  commit: b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6
+  commit: 5915ba24e5c8dd71f52faaf48e86561d8ccb2b35
 - archived: false
   license: MIT
   owner: 50469282
   repo: cathrynlavery/diagram-design
   category: named
-  commit: bba7a08388a2a9f41c1922435d8e54347dd13c4f
+  commit: 649625125295c9befca4151a6c06838d2f735fd4
 - archived: false
   license: MIT
   owner: 1672
   repo: blader/humanizer
   category: named
-  commit: a32f24407364c74c812b43c15926d638bee1e072
+  commit: a7d8ee075f06e624024beac0d4485b179a5e16ab
 - archived: false
   license: MIT
   owner: 32200675
@@ -249,7 +249,7 @@
   owner: 19957
   repo: garrytan/gstack
   category: popular
-  commit: 2359c0272d64f5286d106a4e3549d64f79a9cb73
+  commit: b37bc6dcbc9f9de69a6b0e0dbbc9ae48130b6f5e
 - archived: false
   license: MIT
   owner: 110953
@@ -261,13 +261,13 @@
   owner: 76263028
   repo: anthropics/claude-plugins-official
   category: popular
-  commit: c976f697a0dd0ea98e9836908c6954f490674239
+  commit: 5d3e5a8b03bcf2b1bcac9e814d85779788f2871a
 - archived: false
   license: MIT
   owner: 553618
   repo: wshobson/agents
   category: popular
-  commit: 36715e2bc3094d584612ec4cf91d290bfb526ac8
+  commit: ec7a90c03fcb6a453bf79e14de611b23d04c1c53
 - archived: false
   license: Apache-2.0
   owner: 3708359
@@ -291,7 +291,7 @@
   owner: 1342004
   repo: google/elephant-goldfish-model
   category: popular
-  commit: 0ea9ff6db731676878ede3385cf99a2e4fdf0c16
+  commit: b5a0a5345f6589947081c89faa3bc84e32c68d68
 - archived: false
   license: Apache-2.0
   owner: 25720743
@@ -315,7 +315,7 @@
   owner: 108547162
   repo: vercel-labs/agent-browser
   category: vendor
-  commit: 8e9f220d597179f9176e1b0c99f569fd2ef40f8e
+  commit: d0f06133e8e30f699c6ac7d435e4dd04c899beea
 - archived: false
   license: null
   owner: 108547162
@@ -327,7 +327,7 @@
   owner: 1342004
   repo: google/skills
   category: vendor
-  commit: 28e9c53a55d63aba90db1b675ed06f24278a6455
+  commit: 334bbd233fee07820e74ab1ecee09aafc0b17ec2
 - archived: false
   license: Apache-2.0
   owner: 161364575
@@ -339,13 +339,13 @@
   owner: 85344006
   repo: remotion-dev/skills
   category: vendor
-  commit: 95b307d6c8b2de01548b5c8f8a1e396c18c83bbd
+  commit: 5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a
 - archived: false
   license: Apache-2.0
   owner: 161781182
   repo: google-gemini/gemini-skills
   category: vendor
-  commit: a57b3f3be71379f7f64743a8b3a8a2ff69dfa204
+  commit: e9035ea4a51f2711b0e8c78570338f49668f666e
 - archived: false
   license: MIT
   owner: 12504344
@@ -357,7 +357,7 @@
   owner: 314135
   repo: cloudflare/skills
   category: vendor
-  commit: a1a43d22585ad23bc4e51dc45dd70be030315939
+  commit: 26a7b484ceb2a820a38febe110d190e8cefc7913
 - archived: false
   license: MIT
   owner: 6154722
@@ -375,7 +375,7 @@
   owner: 856813
   repo: stripe/ai
   category: vendor
-  commit: ddbb32594e7eddc992b49cd610ba1d63b6ce8dd0
+  commit: 2c5e8d1399858616374230fc16ab912d628af6ca
 - archived: false
   license: MIT
   owner: 6154722
@@ -387,13 +387,13 @@
   owner: 34802794
   repo: coreyhaines31/marketingskills
   category: writing
-  commit: 64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1
+  commit: 913b9028f33948979784d5fe012f604d42eb9b7c
 - archived: false
   license: MIT
   owner: 65011256
   repo: obsidianmd/obsidian-skills
   category: writing
-  commit: 9c9560a870fd490b0e1a847f2c8401a50e2d931d
+  commit: 43d0e1faa2c671b07264cfd5e2406d6f5745eba5
 - archived: false
   license: MIT
   owner: 648674
@@ -417,7 +417,7 @@
   owner: 304283
   repo: Illyism/seo-skills
   category: writing
-  commit: 8611e46c9252823953d743c0ba5dc55e9d8c4649
+  commit: e234eeeb17addfef908d219e856e00985cede67e
 - archived: false
   license: MIT
   owner: 860985
@@ -435,4 +435,4 @@
   owner: 25198612
   repo: danjdewhurst/story-skills
   category: writing
-  commit: 5bf243c9b9accfc410262be2dbe7db9e1fbccd84
+  commit: d2ce871d061dc489fbb10527398c03025ed4165a
