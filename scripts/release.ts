@@ -8,9 +8,6 @@ import { sha } from "../packages/core/src/router";
 import { file } from "../packages/core/src/schema";
 const root = resolve("catalog/build"),
   pkg = JSON.parse(read("package.json"));
-const git = execFileSync("git", ["rev-parse", "HEAD"], {
-  encoding: "utf8",
-}).trim();
 const mode = process.argv[2];
 const preview = pkg.version.includes("-preview.");
 if (mode === "plan") {
@@ -19,20 +16,21 @@ if (mode === "plan") {
     pkg,
     JSON.parse(read("server.json")),
   );
-  console.log("channel=" + plan.channel);
+  console.log("version=" + plan.version);
   console.log("checksum=" + plan.checksum);
   process.exit(0);
 }
+if (!["check", "stable-input", "prepare", "bundle"].includes(mode))
+  throw Error("Use plan, check, stable-input, prepare or bundle");
+if (preview && mode !== "check")
+  throw Error("Only stable versions can be prepared for release");
 const manifest = JSON.parse(read(join(root, "manifest.json")));
 if (
   (manifest.version !== pkg.version &&
-    !(
-      preview &&
-      manifest.version === "1.0.0" &&
-      (mode === "check" || mode === "preview-input")
-    )) ||
+    // A preview checkout may verify the operator's stable catalog.
+    !(preview && manifest.version === "1.0.0" && mode === "check")) ||
   manifest.schema !== 1 ||
-  (process.env.GITHUB_REF_NAME &&
+  (process.env.GITHUB_REF_NAME?.startsWith("v") &&
     process.env.GITHUB_REF_NAME !== "v" + pkg.version)
 )
   throw Error("Version mismatch");
@@ -62,7 +60,7 @@ for (const s of db.data.skills)
       throw Error("Invalid mirror");
   }
 
-if (mode === "check" || mode === "prepare" || mode === "preview-input") {
+if (mode !== "bundle") {
   if (
     new Set(db.data.core).size !== 8 ||
     db.data.core.some((id) => db.skill(id).tier !== "standard")
@@ -75,47 +73,44 @@ if (mode === "check" || mode === "prepare" || mode === "preview-input") {
     "vectors.f32",
   ])
     if (!files[path]) throw Error("Missing index " + path);
-  if (mode === "check")
-    console.log({
-      filesVerified: Object.keys(files).length,
-      skills: db.data.skills.length,
-      tools: db.data.tools.length,
-      core: db.data.core.length,
-      signature: "Not checked. This command verifies local integrity only.",
-    });
 }
-if (mode === "preview-input" && preview) {
+const commit = () =>
+  execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+if (mode === "check")
+  console.log({
+    filesVerified: Object.keys(files).length,
+    skills: db.data.skills.length,
+    tools: db.data.tools.length,
+    core: db.data.core.length,
+    signature: "Not checked. This command verifies local integrity only.",
+  });
+else if (mode === "stable-input") {
+  const out = process.argv[3] ?? "catalog-input.zip";
+  // --without-models leaves the pinned Hugging Face weights out of the archive.
   const entries = manifest.files.filter(
-    (f: { path: string }) => !f.path.startsWith("models/"),
+    (f: { path: string }) =>
+      !process.argv.includes("--without-models") ||
+      !f.path.startsWith("models/"),
   );
   const input: Record<string, Uint8Array> = Object.create(null);
   for (const f of entries) input[f.path] = files[f.path];
   input["manifest.json"] = Buffer.from(
     JSON.stringify({ version: pkg.version, schema: 1, files: entries }),
   );
-  atomic(process.argv[3] ?? "catalog-input.zip", Buffer.from(zipSync(input)));
-  console.log("Prepared preview input", entries.length, "files");
+  const bytes = Buffer.from(zipSync(input, { mtime: new Date(2026, 0, 1) }));
+  atomic(out, bytes);
+  console.log({ file: out, entries: entries.length, sha256: sha(bytes) });
 } else if (mode === "prepare") {
-  if (preview && Object.keys(files).some((name) => name.startsWith("models/")))
-    throw Error("Preview must not redistribute models");
+  const git = commit();
   atomic(
     join(root, "manifest.json"),
     JSON.stringify({ ...manifest, commit: git }),
   );
   atomic("dist/revision", git);
-} else if (mode === "bundle") {
-  if (manifest.commit !== git) throw Error("Revision mismatch");
+} else {
+  if (manifest.commit !== commit()) throw Error("Revision mismatch");
   for (const path of ["manifest.json", "manifest.sig"])
     files[path] = readFileSync(guarded(root, path));
-  if (preview) {
-    const pins = Object.fromEntries(
-      ["manifest.json", "manifest.sig"].map((k) => [
-        k,
-        sha(Buffer.from(files[k])),
-      ]),
-    );
-    atomic("dist/verified-preview.json", JSON.stringify(pins));
-  }
   atomic("offline.zip", Buffer.from(zipSync(files)));
   atomic(
     "index.zip",
@@ -129,4 +124,4 @@ if (mode === "preview-input" && preview) {
       ),
     ),
   );
-} else if (mode !== "check") throw Error("Use check, prepare or bundle");
+}
