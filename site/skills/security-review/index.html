@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security review checklist agent skill | Skillpick</title>
+<meta name="description" content="Checks for secrets, input validation, injection, authentication and other common web risks.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/skills/security-review/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="Security review checklist agent skill | Skillpick">
+<meta property="og:description" content="Checks for secrets, input validation, injection, authentication and other common web risks.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/skills/security-review/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Security review checklist agent skill | Skillpick">
+<meta name="twitter:description" content="Checks for secrets, input validation, injection, authentication and other common web risks.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Security review checklist","description":"Checks for secrets, input validation, injection, authentication and other common web risks.","url":"https://skillpick-site.vercel.app/skills/security-review/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Skills","item":"https://skillpick-site.vercel.app/skills/"},{"@type":"ListItem","position":3,"name":"Security review checklist","item":"https://skillpick-site.vercel.app/skills/security-review/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Skills</a></nav>
+<h1>Security review checklist</h1>
+<p>Checks for secrets, input validation, injection, authentication and other common web risks.</p>
+<h2>When to use it</h2>
+<p>Run it over changes that touch sign-in, uploads, payments or user input. A checklist is a floor: follow up anything it raises by tracing how data reaches the code.</p>
+<h2>Example task</h2>
+<pre><code>skillpick search --human &quot;Review the new file upload endpoint for security problems&quot;
+skillpick use affaan-m/ECC/security-review</code></pre>
+<p>The second command prints the guide so you can read it before giving it to an assistant. Search results can differ by project and catalog version.</p>
+<h2>What to check afterwards</h2>
+<ul>
+<li>Each finding names an input an attacker controls and where it ends up.</li>
+<li>Authorisation is checked per object, not only that a user is signed in.</li>
+<li>No real secret is printed while demonstrating a problem.</li>
+</ul>
+<h2>When to skip it</h2>
+<p>It does not replace a penetration test or a dependency audit.</p>
+<h2>Source and license</h2>
+<dl>
+<dt>Skill</dt><dd>security-review</dd>
+<dt>Author</dt><dd>affaan-m/ECC contributors</dd>
+<dt>License</dt><dd>MIT</dd>
+<dt>Reviewed revision</dt><dd><code>4adeee6732a1</code></dd>
+<dt>Scripts</dt><dd>No scripts listed in the catalog.</dd>
+</dl>
+<p><a href="https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/.agents/skills/security-review">Read the original at this revision</a>. The text on this page is Skillpick's own summary, not a copy of the guide.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="../../skills/api-and-interface-design/">API and interface design</a>: Contract-first design, consistent errors, boundary validation and additive change.</li>
+<li><a href="../../skills/shipping-and-launch/">Shipping and launch checklist</a>: Pre-launch checks, feature flags, staged rollout and the signals that should stop one.</li>
+</ul>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>
