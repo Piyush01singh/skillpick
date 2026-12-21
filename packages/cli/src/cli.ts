@@ -1,4 +1,5 @@
 import { fetchPreviewModels } from "./preview-models-download";
+import { formatSearch } from "./format";
 import { version } from "../../../package.json";
 import { telemetry } from "../../core/src/telemetry";
 import { Command, CommanderError } from "commander";
@@ -28,11 +29,14 @@ import { stack, sha } from "../../core/src/router";
 import { serve, cards } from "../../server/src/server";
 import { adapter, install, transaction } from "./adapters";
 import { activate, rollback, release, preview } from "./update";
-const json = process.argv.includes("--json");
 export async function run(argv: string[]) {
+  let json = false;
   const cli = new Command("skillpick")
     .description("Find local skills for coding agents")
     .option("--json", "write machine-readable output")
+    .hook("preAction", (command) => {
+      json = !!command.opts().json;
+    })
     .version(version)
     .exitOverride();
   const print = (x: unknown) =>
@@ -254,19 +258,21 @@ export async function run(argv: string[]) {
       ),
     );
   cli.command("rollback").action(() => print(rollback()));
-  cli.command("search <query...>").action(async (q: string[]) => {
-    const { router, model } = await new Store().router();
-    try {
-      print(
-        await router.find(q.join(" "), {
+  cli
+    .command("search <query...>")
+    .option("--human", "show plain-text matches and warnings")
+    .action(async (q: string[], options) => {
+      const { router, model } = await new Store().router();
+      try {
+        const reply = await router.find(q.join(" "), {
           ...project(),
           stack: stack(process.cwd()),
-        }),
-      );
-    } finally {
-      await model?.close();
-    }
-  });
+        });
+        print(options.human && !json ? formatSearch(reply) : reply);
+      } finally {
+        await model?.close();
+      }
+    });
   function resolveSkill(db: Store, name: string) {
     const found = db.visible().filter((s) => s.id === name || s.name === name);
     if (found.length !== 1) throw Error("Unknown or ambiguous skill");
