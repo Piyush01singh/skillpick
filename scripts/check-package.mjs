@@ -48,7 +48,7 @@ try {
       "--ignore-scripts",
       "--no-fund",
       "--no-audit",
-      "./" + pkg.filename,
+      "./" + filename,
     ],
     root,
   );
