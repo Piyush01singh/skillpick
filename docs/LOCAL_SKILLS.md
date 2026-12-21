@@ -1,0 +1,106 @@
+# Private skills, recommendations and collections
+
+Skillpick can route your own skills next to the public catalog. Skill content
+is read and stored on this machine only. Nothing is executed during discovery
+or import, and local skill ids, names and content are never put in telemetry.
+
+## Scan
+
+```sh
+skillpick scan            # record this project's and your user skills
+skillpick scan --dry-run  # show what would be recorded
+skillpick refresh         # rescan and report added, changed and removed
+skillpick scan --clear    # forget discovered skills (imports remain)
+```
+
+Scanning is opt-in: search ignores local skills until you run it. The registry
+is `~/.skillpick/local.json`.
+
+| Scope | Folders |
+| --- | --- |
+| Project | `.agents/skills`, `.claude/skills`, `.codex/skills`, `.gemini/skills`, `.opencode/skills`, `.cursor/skills`, `.github/skills` |
+| User | `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.gemini/skills`, `~/.config/opencode/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/agents/skills` |
+
+`CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `XDG_CONFIG_HOME` are honored. Skills
+installed by the [Skills CLI](https://github.com/vercel-labs/skills) are found
+through `.agents/skills` and its links, and their source is read from
+`skills-lock.json` or `~/.agents/.skill-lock.json`.
+
+- The project is the nearest folder with `.git`, `.skillpick.lock` or
+  `skills-lock.json`. One project's skills are never offered in another.
+- A link is followed only into a known skill folder (or, for a project, inside
+  that project). To trust another location, such as a dotfiles repository, use
+  `skillpick scan --allow-root <path>`.
+- Links inside a skill folder are ignored. Limits are 200 files and 10 MB per
+  skill, with `SKILL.md` up to 200 KB.
+- Skills that Skillpick itself installed are not listed twice.
+- When names collide, project wins over import, and import over user. Different
+  content under one name is reported as a conflict.
+- If a file changes after a scan, loading it fails until you run
+  `skillpick refresh`.
+
+## Search and load
+
+`skillpick search` and the MCP tools `find_skills`, `load_skill` and
+`read_skill_file` include private skills. Ids start with `local/`, and results
+carry `origin`. A private skill appears only on a clear match; otherwise the
+public reply is unchanged. `skillpick off <name>` excludes a skill in the
+current project and `skillpick pin <name>` prefers it. For `use`, `pin` and
+`off`, a name that also exists in the public catalog refers to the public
+skill; use the `local/...` id for yours.
+
+Private matching is keyword based, so describe the task with words from the
+skill's name or description. It does not use the semantic models.
+
+## Import
+
+```sh
+skillpick import owner/repository --dry-run          # review only
+skillpick import owner/repository                    # review, then confirm
+skillpick import owner/repository@v1.2.0 --skill release-notes --yes
+skillpick import owner/repository --remove
+```
+
+Import downloads one archive of a public GitHub repository and records the
+commit it came from, the source URL and the license. The review lists each
+skill, its license and any scripts. Without a terminal, `--yes` is required.
+Skills without a recognized license are skipped unless you pass
+`--allow-unknown-license`. Running import again shows what changed and asks
+again before replacing it. `skillpick refresh --check-imports` compares
+imports with upstream without changing them.
+
+## Recommend
+
+`skillpick recommend` reads manifest files in the project (for example
+`package.json`, `go.mod` or `Dockerfile`), then suggests public and private
+skills and matching collections. Public suggestions need `skillpick setup`.
+
+## Collections
+
+```sh
+skillpick collection list
+skillpick collection add saas --agent claude-code
+skillpick collection remove saas --agent claude-code
+```
+
+Collections: `saas`, `frontend`, `production-readiness`, `mobile` and
+`code-quality`. Add `--project` to install into the current project, or
+`--dry-run` to preview.
+
+Each manifest in `collections/` lists the skill, why it is included, license,
+attribution, source commit and the SHA-256 of every file. Installing uses the
+local catalog when the bytes match and otherwise downloads the pinned files
+from GitHub. Every file is verified before anything is written. Running `add`
+again updates unchanged files. Edited files, same-named skills from elsewhere
+and Skills CLI links are left alone and reported. `remove` deletes only
+unedited files that no other installed collection uses. Some skills include
+scripts; review them before running.
+
+Collections contain public catalog skills only. No command publishes or shares
+private skills.
+
+Maintainers regenerate provenance after reviewing the picks:
+
+```sh
+pnpm exec tsx scripts/collections.ts path/to/catalog/build
+```

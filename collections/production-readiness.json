@@ -1,0 +1,161 @@
+{
+  "name": "production-readiness",
+  "title": "Production readiness",
+  "description": "Delivery pipeline, tracing, security review, failure diagnosis and incident follow-up before launch.",
+  "compatibility": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "gemini-cli",
+    "opencode",
+    "cursor",
+    "copilot"
+  ],
+  "skills": [
+    {
+      "id": "wshobson/agents/github-actions-templates",
+      "reason": "CI and deployment workflows with security checks.",
+      "name": "github-actions-templates",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/cicd-automation/skills/github-actions-templates",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/cicd-automation/skills/github-actions-templates",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "fc3c06ddb2423804be275defbb8a2c35f1564ba28aaeb07dcf01ec9c4cc8f023",
+          "bytes": 7076
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/distributed-tracing",
+      "reason": "Request tracing to locate latency and failures across services.",
+      "name": "distributed-tracing",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/observability-monitoring/skills/distributed-tracing",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/observability-monitoring/skills/distributed-tracing",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "0d1126fba0efea8dba3adfda2ce15b1868b3db29240d8be8388ebc1657ba31a0",
+          "bytes": 2105
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "2c941c4d4dd5907031d9fc21818f5258fed37864f0234055d9b8775a5b40690d",
+          "bytes": 8005
+        }
+      ]
+    },
+    {
+      "id": "affaan-m/ECC/security-review",
+      "reason": "Pre-release review of auth, inputs, secrets and endpoints.",
+      "name": "security-review",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "affaan-m/ECC contributors",
+      "repo": "affaan-m/ECC",
+      "path": ".agents/skills/security-review",
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "url": "https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/.agents/skills/security-review",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "1bffd0cb53bca22fd9a5b6d9a350649f2d648a9c15a92184ecae7d4c2e0484dd",
+          "bytes": 12911
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "40a07bb9a3933a13d4403e59d72426d5cc25ddd67a91f6fabee6f03c0721266b",
+          "bytes": 274
+        }
+      ]
+    },
+    {
+      "id": "addyosmani/agent-skills/debugging-and-error-recovery",
+      "reason": "Root-cause triage when builds or behavior break.",
+      "name": "debugging-and-error-recovery",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "addyosmani/agent-skills contributors",
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/debugging-and-error-recovery",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "url": "https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/debugging-and-error-recovery",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "1d3cf0730acb9d03f924689c9cde5f4f1afdc3d05cc6153a5e318299f8aa8db4",
+          "bytes": 11317
+        },
+        {
+          "path": "references/shared/agent-first-clis.md",
+          "sha256": "3ed1e7200a9abde33a251b9b3f3df5d0886145cf89858829c915f70c9203cb60",
+          "bytes": 4812
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/postmortem-writing",
+      "reason": "Blameless incident write-ups with action items.",
+      "name": "postmortem-writing",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/incident-response/skills/postmortem-writing",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/incident-response/skills/postmortem-writing",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "3f5039af7b7f1c24a004664744518ef803e657f2123ceb86857ff61e0fcf059f",
+          "bytes": 7789
+        },
+        {
+          "path": "references/acceptance-examples.md",
+          "sha256": "3bcc363b4c70022ca54e07f31ab8c3c1ca87a767f51c0e8165c0641a0a2de816",
+          "bytes": 5234
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "2260a933b3ee81e0f663dc563c8a1ae5b19101acc03b85c36ffa7822b6d213d4",
+          "bytes": 6797
+        }
+      ]
+    },
+    {
+      "id": "obra/superpowers/verification-before-completion",
+      "reason": "Requires fresh evidence before declaring work done.",
+      "name": "verification-before-completion",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "obra/superpowers contributors",
+      "repo": "obra/superpowers",
+      "path": "skills/verification-before-completion",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/verification-before-completion",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+          "bytes": 3646
+        }
+      ]
+    }
+  ]
+}

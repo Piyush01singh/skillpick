@@ -28,6 +28,7 @@
   "files": [
     "dist",
     "router-skill",
+    "collections",
     "NOTICE"
   ],
   "scripts": {

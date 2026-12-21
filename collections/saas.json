@@ -1,0 +1,201 @@
+{
+  "name": "saas",
+  "title": "SaaS essentials",
+  "description": "Payments, billing, data, email, analytics and application security for a subscription product.",
+  "compatibility": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "gemini-cli",
+    "opencode",
+    "cursor",
+    "copilot"
+  ],
+  "skills": [
+    {
+      "id": "wshobson/agents/stripe-integration",
+      "reason": "Checkout, subscriptions and webhook handling with Stripe.",
+      "name": "stripe-integration",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/payment-processing/skills/stripe-integration",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/payment-processing/skills/stripe-integration",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "32b5a60d3f6cad896b3dc468ee7b81e55afa61adf740512e95a411efdb4ae0f6",
+          "bytes": 4177
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "3250e4e0a94bd4ade630c771b925d88b8e002966c424c48292762ba4ac547a7b",
+          "bytes": 10356
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/billing-automation",
+      "reason": "Invoicing, proration and failed-payment recovery for recurring revenue.",
+      "name": "billing-automation",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/payment-processing/skills/billing-automation",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/payment-processing/skills/billing-automation",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "95b32527f4e185712a1f9b903e001b623fe01f9bc1ff2beefb13b517b30790c5",
+          "bytes": 1899
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "71967552e1dfdf4ee23e94f18e8788b1a42a27213139f169adc86a15624c243f",
+          "bytes": 15442
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/postgresql-table-design",
+      "reason": "Schema, constraint and index decisions for the application database.",
+      "name": "postgresql-table-design",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/database-design/skills/postgresql-table-design",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/database-design/skills/postgresql-table-design",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "1e27b0fac6d88a710cd925b831608ca202c40ade4f4e285a8e027dcf2f9a44ea",
+          "bytes": 7912
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "fac8b43c75ed30d95f2ab12886021f26bb8b03f8fed0cea2929b8de18953023a",
+          "bytes": 12094
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/nextjs-app-router-patterns",
+      "reason": "A common full-stack base for SaaS front ends and server actions.",
+      "name": "nextjs-app-router-patterns",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/frontend-mobile-development/skills/nextjs-app-router-patterns",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/frontend-mobile-development/skills/nextjs-app-router-patterns",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8de4ab196350d6bb2d191260e13d1645822b7ec1bae205a2018a24cdc3f9b26c",
+          "bytes": 3714
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "ce694daee93b0bba3373ae77bc3dbe66583807fee394088a24b33b8adae1d96e",
+          "bytes": 9939
+        }
+      ]
+    },
+    {
+      "id": "alirezarezvani/claude-skills/email-template-builder",
+      "reason": "Transactional email for verification, receipts and password resets.",
+      "name": "email-template-builder",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "alirezarezvani/claude-skills contributors",
+      "repo": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/email-template-builder",
+      "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "url": "https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/email-template-builder",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "93c4c3b84d9d84474a6fc7967a39ea262c5dbe97fd825d52dd390c792261342a",
+          "bytes": 15842
+        }
+      ]
+    },
+    {
+      "id": "coreyhaines31/marketingskills/analytics",
+      "reason": "Event naming and tracking plans for activation and conversion.",
+      "name": "analytics",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "coreyhaines31/marketingskills contributors",
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/analytics",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "url": "https://github.com/coreyhaines31/marketingskills/tree/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/analytics",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "4f0519e90201a90db29fd7bcda62d8a7f107eb32e13deec459dd1a569076be7d",
+          "bytes": 18727
+        },
+        {
+          "path": "evals/evals.json",
+          "sha256": "8c1cfa3a6ef03edada141b6cbed5bfb768265edfe0ef7d3777db264c4a9790ff",
+          "bytes": 8936
+        },
+        {
+          "path": "references/event-library.md",
+          "sha256": "716aa9c1fa771319a1248eda96bdec66ad97e4cf6363a0432db9459f5e880b38",
+          "bytes": 8914
+        },
+        {
+          "path": "references/ga4-implementation.md",
+          "sha256": "f7d5ad158af1a3e958501b68a3ab60c980ef9cc41473dc7ec2a46c654553555c",
+          "bytes": 7493
+        },
+        {
+          "path": "references/gtm-implementation.md",
+          "sha256": "65eb4493ab6bc835259cd70456c5ea28c1dfa77bbd2d9b45e60f0c222f65bdd0",
+          "bytes": 8809
+        }
+      ]
+    },
+    {
+      "id": "affaan-m/ECC/security-review",
+      "reason": "Checklist for authentication, input handling, secrets and payment code.",
+      "name": "security-review",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "affaan-m/ECC contributors",
+      "repo": "affaan-m/ECC",
+      "path": ".agents/skills/security-review",
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "url": "https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/.agents/skills/security-review",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "1bffd0cb53bca22fd9a5b6d9a350649f2d648a9c15a92184ecae7d4c2e0484dd",
+          "bytes": 12911
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "40a07bb9a3933a13d4403e59d72426d5cc25ddd67a91f6fabee6f03c0721266b",
+          "bytes": 274
+        }
+      ]
+    }
+  ]
+}

@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Production readiness collection of agent skills | Skillpick</title>
-<meta name="description" content="The checks to run before real users arrive: pipeline, security, speed and rollback.">
+<title>Production readiness of agent skills | Skillpick</title>
+<meta name="description" content="Delivery pipeline, tracing, security review, failure diagnosis and incident follow-up before launch.">
 <link rel="canonical" href="https://skillpick-site.vercel.app/collections/production-readiness/">
 <link rel="icon" href="../../mark.svg">
 <link rel="stylesheet" href="../../style.css">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Skillpick">
-<meta property="og:title" content="Production readiness collection of agent skills | Skillpick">
-<meta property="og:description" content="The checks to run before real users arrive: pipeline, security, speed and rollback.">
+<meta property="og:title" content="Production readiness of agent skills | Skillpick">
+<meta property="og:description" content="Delivery pipeline, tracing, security review, failure diagnosis and incident follow-up before launch.">
 <meta property="og:url" content="https://skillpick-site.vercel.app/collections/production-readiness/">
 <meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Production readiness collection of agent skills | Skillpick">
-<meta name="twitter:description" content="The checks to run before real users arrive: pipeline, security, speed and rollback.">
+<meta name="twitter:title" content="Production readiness of agent skills | Skillpick">
+<meta name="twitter:description" content="Delivery pipeline, tracing, security review, failure diagnosis and incident follow-up before launch.">
 <meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Production readiness collection","description":"The checks to run before real users arrive: pipeline, security, speed and rollback.","url":"https://skillpick-site.vercel.app/collections/production-readiness/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Collections","item":"https://skillpick-site.vercel.app/collections/"},{"@type":"ListItem","position":3,"name":"Production readiness collection","item":"https://skillpick-site.vercel.app/collections/production-readiness/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Production readiness","description":"Delivery pipeline, tracing, security review, failure diagnosis and incident follow-up before launch.","url":"https://skillpick-site.vercel.app/collections/production-readiness/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Collections","item":"https://skillpick-site.vercel.app/collections/"},{"@type":"ListItem","position":3,"name":"Production readiness","item":"https://skillpick-site.vercel.app/collections/production-readiness/"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,31 +30,36 @@
 </header>
 <main id="main" class="container page">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Collections</a></nav>
-<h1>Production readiness collection</h1>
-<p>The checks to run before real users arrive: pipeline, security, speed and rollback.</p>
+<h1>Production readiness</h1>
+<p>Delivery pipeline, tracing, security review, failure diagnosis and incident follow-up before launch.</p>
 <h2>What is in it</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Skills in this collection">
 <table>
 <thead><tr><th>Skill</th><th>Why it is here</th><th>License and source</th></tr></thead>
 <tbody>
-<tr><td><a href="../../skills/github-actions-templates/">GitHub Actions workflow templates</a></td><td>Every change gets the same checks.</td><td>MIT, <a href="https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/cicd-automation/skills/github-actions-templates">wshobson/agents</a></td></tr>
-<tr><td><a href="../../skills/security-review/">Security review checklist</a></td><td>Catches common web risks.</td><td>MIT, <a href="https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/.agents/skills/security-review">affaan-m/ECC</a></td></tr>
-<tr><td><a href="../../skills/performance-optimization/">Performance optimization</a></td><td>Sets a measured baseline.</td><td>MIT, <a href="https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/performance-optimization">addyosmani/agent-skills</a>, review before use</td></tr>
-<tr><td><a href="../../skills/shipping-and-launch/">Shipping and launch checklist</a></td><td>Plans rollout and rollback.</td><td>MIT, <a href="https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/shipping-and-launch">addyosmani/agent-skills</a>, review before use</td></tr>
+<tr><td><a href="../../skills/github-actions-templates/">GitHub Actions workflow templates</a></td><td>CI and deployment workflows with security checks.</td><td>MIT, <a href="https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/cicd-automation/skills/github-actions-templates">wshobson/agents</a></td></tr>
+<tr><td>distributed-tracing</td><td>Request tracing to locate latency and failures across services.</td><td>MIT, <a href="https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/observability-monitoring/skills/distributed-tracing">wshobson/agents</a></td></tr>
+<tr><td><a href="../../skills/security-review/">Security review checklist</a></td><td>Pre-release review of auth, inputs, secrets and endpoints.</td><td>MIT, <a href="https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/.agents/skills/security-review">affaan-m/ECC</a></td></tr>
+<tr><td><a href="../../skills/debugging-and-error-recovery/">Debugging and error recovery</a></td><td>Root-cause triage when builds or behavior break.</td><td>MIT, <a href="https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/debugging-and-error-recovery">addyosmani/agent-skills</a></td></tr>
+<tr><td>postmortem-writing</td><td>Blameless incident write-ups with action items.</td><td>MIT, <a href="https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/incident-response/skills/postmortem-writing">wshobson/agents</a></td></tr>
+<tr><td>verification-before-completion</td><td>Requires fresh evidence before declaring work done.</td><td>MIT, <a href="https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/verification-before-completion">obra/superpowers</a></td></tr>
 </tbody>
 </table>
 </div>
+<h2>Compatibility</h2>
+<p>The manifest lists these assistant IDs: claude-code, codex, antigravity, gemini-cli, opencode, cursor, copilot.</p>
 <h2>Add or remove it</h2>
 <p><strong>Not released yet.</strong> This command is planned for Skillpick 1.0.0. The version on npm today is 1.0.0-preview.4, which does not include it.</p>
-<p>This list is a proposed selection. Its installable manifest has not been published.</p>
 <pre><code>skillpick collection list
 skillpick collection add production-readiness
 skillpick collection remove production-readiness</code></pre>
 <p>Today you can read any entry with <code>skillpick use</code> followed by its ID:</p>
 <pre><code>skillpick use wshobson/agents/github-actions-templates
+skillpick use wshobson/agents/distributed-tracing
 skillpick use affaan-m/ECC/security-review
-skillpick use addyosmani/agent-skills/performance-optimization
-skillpick use addyosmani/agent-skills/shipping-and-launch</code></pre>
+skillpick use addyosmani/agent-skills/debugging-and-error-recovery
+skillpick use wshobson/agents/postmortem-writing
+skillpick use obra/superpowers/verification-before-completion</code></pre>
 <h2>Before you rely on it</h2>
 <p>A collection is a starting set, not an endorsement of every instruction inside. Compatibility varies: guides that call for sub-agents, shells or external services behave differently between assistants. Read each source and remove what does not fit your project. Related: <a href="../">all collections</a> and <a href="../../agents/">assistant setup</a>.</p>
 </main>

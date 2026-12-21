@@ -1,0 +1,121 @@
+{
+  "name": "code-quality",
+  "title": "Code quality",
+  "description": "Test-first development, simplification, interface design, review handling and documentation.",
+  "compatibility": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "gemini-cli",
+    "opencode",
+    "cursor",
+    "copilot"
+  ],
+  "skills": [
+    {
+      "id": "addyosmani/agent-skills/test-driven-development",
+      "reason": "Red, green, refactor loop for features and bug fixes.",
+      "name": "test-driven-development",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "addyosmani/agent-skills contributors",
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/test-driven-development",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "url": "https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/test-driven-development",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "e091e4569a448c03bce50e2eef565f10c04a24d58392b454ae625804132f2ac0",
+          "bytes": 16985
+        },
+        {
+          "path": "references/shared/testing-patterns.md",
+          "sha256": "8607fda9150f639eae3097d322399e08c5978cce56fe3a3c6291553cb89edf88",
+          "bytes": 7543
+        }
+      ]
+    },
+    {
+      "id": "addyosmani/agent-skills/code-simplification",
+      "reason": "Behavior-preserving cleanup of complex code.",
+      "name": "code-simplification",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "addyosmani/agent-skills contributors",
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/code-simplification",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "url": "https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/code-simplification",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "e13b433345e6bf425c3625442ac1b3507b371c18d7ea3e3db822da7a7f742a29",
+          "bytes": 13719
+        }
+      ]
+    },
+    {
+      "id": "addyosmani/agent-skills/api-and-interface-design",
+      "reason": "Stable module and API boundaries.",
+      "name": "api-and-interface-design",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "addyosmani/agent-skills contributors",
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/api-and-interface-design",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "url": "https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/api-and-interface-design",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "cc5e2166c484b2c297e8253f56e7525e5031f81d66101ca4e760ef378ea6bad0",
+          "bytes": 14938
+        }
+      ]
+    },
+    {
+      "id": "obra/superpowers/receiving-code-review",
+      "reason": "Verify review feedback before implementing it.",
+      "name": "receiving-code-review",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "obra/superpowers contributors",
+      "repo": "obra/superpowers",
+      "path": "skills/receiving-code-review",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/receiving-code-review",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438",
+          "bytes": 6203
+        }
+      ]
+    },
+    {
+      "id": "addyosmani/agent-skills/documentation-and-adrs",
+      "reason": "Record decisions and catch documentation drift.",
+      "name": "documentation-and-adrs",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "addyosmani/agent-skills contributors",
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/documentation-and-adrs",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "url": "https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/documentation-and-adrs",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "e346deb22a9aa12f1983663a8c36b463f6a3ab4281d9005f3a03f86b99e5cad9",
+          "bytes": 13675
+        }
+      ]
+    }
+  ]
+}
