@@ -19,10 +19,11 @@ identifier match.
 
 1. From the operator checkout with the verified catalog, at the release version,
    run `pnpm exec tsx scripts/release.ts stable-input`. It writes a
-   reproducible `catalog-input.zip` and prints its SHA-256. Add
-   `--without-models` to leave the pinned model weights out; only do that if
-   the client of this version downloads them itself. Confirm redistribution
-   terms and attribution for everything that stays in.
+   reproducible `catalog-input.zip` and prints its SHA-256. The archive must
+   keep the pinned model weights: the stable client only downloads models its
+   signed manifest lists. Confirm redistribution terms and attribution
+   (`scripts/model-notice.txt`) for everything it contains. Before tagging, run
+   `node scripts/refresh-trusted-root.mjs` and commit any change.
 2. Review that exact file. Add its tag and digest to `stableInputs` in
    `scripts/release-plan.ts` and merge it. Do not rebuild the zip afterwards.
 3. Attach the file to a draft GitHub release for the tag:

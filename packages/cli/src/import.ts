@@ -97,6 +97,7 @@ export async function fetchImport(
   const rootLicense = /^(LICENSE|COPYING)(\.\w+)?$/i;
   const owner = (p: string) => roots.find((d) => p.startsWith(d));
   let total = 0;
+  const oversized = new Set<string>();
   const data = unzipSync(zip, {
     filter: (f) => {
       const p = strip(f.name);
@@ -105,7 +106,10 @@ export async function fetchImport(
       if (root === undefined && !rootLicense.test(p)) return false;
       total += f.originalSize;
       if (total > MAX_ARCHIVE) throw Error("Archive contents exceed limits");
-      return f.originalSize <= 10485760;
+      if (f.originalSize <= 10485760) return true;
+      // Report the skill instead of importing it without this file.
+      if (root !== undefined) oversized.add(root);
+      return false;
     },
   });
   const entries = Object.entries(data).map(
@@ -128,7 +132,12 @@ export async function fetchImport(
       size += bytes.length;
       files.set(rel, bytes);
     }
-    return { dir: dir.replace(/\/$/, ""), files, size };
+    return {
+      dir: dir.replace(/\/$/, ""),
+      files,
+      size,
+      oversized: oversized.has(dir),
+    };
   });
   return { repo, commit, ref, license, found };
 }
@@ -158,11 +167,11 @@ export async function planImport(
   const base = join(state, "imports", ...source.repo.split("/"));
   for (const skill of source.found) {
     const path = skill.dir || ".";
-    if (!skill.files.has("SKILL.md")) continue;
-    if (skill.files.size > 200 || skill.size > 10485760) {
+    if (skill.oversized || skill.files.size > 200 || skill.size > 10485760) {
       skipped.push({ path, reason: "exceeds size limits" });
       continue;
     }
+    if (!skill.files.has("SKILL.md")) continue;
     // Validate through the same reader used for discovery.
     const staging = join(state, "imports", ".staging");
     rmSync(staging, { recursive: true, force: true });

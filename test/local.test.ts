@@ -279,6 +279,24 @@ it("imports at a pinned commit with provenance, license and conflicts", async ()
   }
 });
 
+it("reports a skill with an oversized file instead of importing part of it", async () => {
+  const w = workspace();
+  try {
+    const fetch = github({
+      LICENSE: "MIT License\n\nPermission is hereby granted, free of charge",
+      "skills/big/SKILL.md": "---\nname: big\ndescription: Big one\n---\nBody",
+      "skills/big/data.bin": "x".repeat(10485761),
+    });
+    const plan = await planImport("acme/big", { fetch, state: w.state });
+    expect(plan.items).toEqual([]);
+    expect(plan.skipped).toEqual([
+      { path: "skills/big", reason: "exceeds size limits" },
+    ]);
+  } finally {
+    w.cleanup();
+  }
+});
+
 it("recommends from project files", async () => {
   const w = workspace();
   try {

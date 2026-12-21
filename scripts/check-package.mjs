@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  copyFileSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -30,26 +31,30 @@ function bytes(path) {
 
 try {
   // Keep the archive separate from the installation being measured.
-  const [pkg] = JSON.parse(
-    npm(
-      [
-        "pack",
-        "--json",
-        "--pack-destination",
-        process.platform === "win32" ? '"' + root + '"' : root,
-      ],
-      process.cwd(),
-    ),
-  );
-  assert.match(pkg.filename, /^[a-zA-Z0-9._-]+\.tgz$/);
+  // --tarball tests the exact archive that will be signed and published.
+  const at = process.argv.indexOf("--tarball");
+  let archive;
+  if (at > -1) {
+    assert.ok(process.argv[at + 1], "--tarball needs a path");
+    copyFileSync(resolve(process.argv[at + 1]), join(root, "candidate.tgz"));
+    archive = "candidate.tgz";
+  } else {
+    const [pkg] = JSON.parse(
+      npm(
+        [
+          "pack",
+          "--json",
+          "--pack-destination",
+          process.platform === "win32" ? '"' + root + '"' : root,
+        ],
+        process.cwd(),
+      ),
+    );
+    assert.match(pkg.filename, /^[a-zA-Z0-9._-]+\.tgz$/);
+    archive = pkg.filename;
+  }
   npm(
-    [
-      "install",
-      "--ignore-scripts",
-      "--no-fund",
-      "--no-audit",
-      "./" + pkg.filename,
-    ],
+    ["install", "--ignore-scripts", "--no-fund", "--no-audit", "./" + archive],
     root,
   );
   npm(["audit", "--omit=dev", "--audit-level=high"], root);

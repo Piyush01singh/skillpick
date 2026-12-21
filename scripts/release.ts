@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { releasePlan } from "./release-plan";
+import models from "../packages/cli/src/preview-models.json";
 import { zipSync } from "fflate";
 import { Store, atomic, guarded, read } from "../packages/core/src/store";
 import { sha } from "../packages/core/src/router";
@@ -86,12 +87,9 @@ if (mode === "check")
   });
 else if (mode === "stable-input") {
   const out = process.argv[3] ?? "catalog-input.zip";
-  // --without-models leaves the pinned Hugging Face weights out of the archive.
-  const entries = manifest.files.filter(
-    (f: { path: string }) =>
-      !process.argv.includes("--without-models") ||
-      !f.path.startsWith("models/"),
-  );
+  // The stable client only fetches models its signed manifest lists, so a
+  // release without them could never enable hybrid search.
+  const entries = manifest.files;
   const input: Record<string, Uint8Array> = Object.create(null);
   for (const f of entries) input[f.path] = files[f.path];
   // Redistributing the weights requires naming them and their licenses.
@@ -131,6 +129,9 @@ else if (mode === "stable-input") {
   atomic("dist/revision", git);
 } else {
   if (manifest.commit !== commit()) throw Error("Revision mismatch");
+  const listed = new Set(manifest.files.map((f: { path: string }) => f.path));
+  if (models.some((m) => !listed.has(m.path)))
+    throw Error("The catalog manifest must list every pinned model file");
   for (const path of ["manifest.json", "manifest.sig"])
     files[path] = readFileSync(guarded(root, path));
   atomic("offline.zip", Buffer.from(zipSync(files)));

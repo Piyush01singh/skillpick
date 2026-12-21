@@ -183,7 +183,7 @@ jobs:
           cli=node_modules/@piyush01singh/skillpick/dist/cli.js
           test "$(node $cli --version)" = "$version"
           node $cli update
-          node $cli doctor
+          test "$(node $cli doctor --json | jq -r .models)" = true
           node $cli search "Create a GitHub Actions workflow for CI and CD" --json | jq -e '.results | length > 0'
       - name: Build the image from the tag and drive it with a real MCP client
         run: |

@@ -216,6 +216,7 @@ export async function addCollection(
         .filter(([k]) => k !== key)
         .map(([, e]) => e.files);
       const next: Record<string, string> = {};
+      const writes: [string, Buffer][] = [];
       for (const [skill, files] of desired) {
         const dir = join(skills, skill);
         assertPlain(skills, base);
@@ -257,8 +258,19 @@ export async function addCollection(
           }
           written.push(path);
           next[path] = wanted;
-          if (!o.dry) atomic(path, bytes);
+          writes.push([path, bytes]);
         }
+      }
+      // Record ownership before writing, so an interrupted add can be removed.
+      // Removal only deletes files that still match a recorded digest.
+      if (!o.dry && writes.length) {
+        ledger[key] = {
+          agent: agentId,
+          collection: name,
+          files: { ...prior, ...next },
+        };
+        atomic(ledgerPath(state), JSON.stringify(ledger));
+        for (const [path, bytes] of writes) atomic(path, bytes);
       }
       // Files dropped by a newer manifest.
       for (const [path, hash] of Object.entries(prior))
