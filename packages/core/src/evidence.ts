@@ -236,10 +236,17 @@ export class EvidenceIndex {
     };
     let text = q
       .replace(
-        /\b(?:without|avoid|skip|do not use|don't use|never use|instead of|excluding|no|not)\s+(?:using\s+)?([\w+#.-]+)(?:\s+([\w+#-]+))?/g,
+        /\b(?:without|avoid|skip(?:ping)?|do not use|don't use|never use|instead of|excluding|no need (?:for|to)|(?:don't|do not) (?:need|want)|leave out|but not|no|not)\s+(?:(?:using|use|adding|writing)\s+)?(?:(?:the|a|an|any)\s+)?([\w+#.-]+)(?:\s+([\w+#-]+))?/g,
         (match, first: string, second?: string) => {
           const [word] = tokens(first);
-          if (!word || !informative(word) || word.length < 2) return match;
+          // The deliverable itself is the subject of the task, not an opt-out.
+          if (
+            !word ||
+            !informative(word) ||
+            word.length < 2 ||
+            /^(?:site|website|page|data|user)$/.test(word)
+          )
+            return match;
           const entries = this.postings.get(word)?.filter((x) => x.title) ?? [];
           if (!entries.length && !technical.has(word)) return match;
           const both = blockWord(word, second);
