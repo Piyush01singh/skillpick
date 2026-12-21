@@ -28,6 +28,13 @@ import { agent, agents } from "../../core/src/schema";
 import { stack, sha } from "../../core/src/router";
 import { serve, cards } from "../../server/src/server";
 import { adapter, install, transaction } from "./adapters";
+import { registerLocal } from "./local-commands";
+import {
+  activeSkills,
+  findLocal,
+  loadLocal,
+  withLocal,
+} from "../../core/src/local";
 import { activate, rollback, release, preview } from "./update";
 export async function run(argv: string[]) {
   let json = false;
@@ -228,6 +235,8 @@ export async function run(argv: string[]) {
           "logs",
           "telemetry",
           "pending.jsonl",
+          "local.json",
+          "imports",
         ])
           rmSync(join(home, name), { recursive: true, force: true });
       }
@@ -280,15 +289,21 @@ export async function run(argv: string[]) {
     .action(async (q: string[], options) => {
       const { router, model } = await new Store().router();
       try {
-        const reply = await router.find(q.join(" "), {
-          ...project(),
-          stack: stack(process.cwd()),
-        });
+        const context = { ...project(), stack: stack(process.cwd()) };
+        const reply = withLocal(
+          await router.find(q.join(" "), context),
+          q.join(" "),
+          context,
+          activeSkills(),
+        );
         print(options.human && !json ? formatSearch(reply) : reply);
       } finally {
         await model?.close();
       }
     });
+  function resolveLocal(name: string) {
+    return findLocal(name) ?? activeSkills().find((s) => s.name === name);
+  }
   function resolveSkill(db: Store, name: string) {
     const found = db.visible().filter((s) => s.id === name || s.name === name);
     if (found.length !== 1) throw Error("Unknown or ambiguous skill");
@@ -307,7 +322,11 @@ export async function run(argv: string[]) {
   });
   cli.command("use <skill>").action(async (name) => {
     const db = new Store();
-    print(await db.loadSkill(resolveSkill(db, name).id));
+    // A public catalog name keeps its meaning; private ids always work.
+    const own = db.visible().some((s) => s.id === name || s.name === name)
+      ? undefined
+      : resolveLocal(name);
+    print(own ? loadLocal(own) : await db.loadSkill(resolveSkill(db, name).id));
   });
   for (const cmd of ["init", "pin", "unpin", "off", "list"])
     cli
@@ -317,7 +336,9 @@ export async function run(argv: string[]) {
           const data = project();
           if (cmd === "list") {
             if (existsSync(pointer)) {
-              const known = new Set(new Store().data.skills.map((s) => s.id));
+              const known = new Set(
+                [...new Store().data.skills, ...activeSkills()].map((s) => s.id),
+              );
               for (const id of [...data.pinned, ...data.blocked])
                 if (!known.has(id))
                   console.error("Unknown skill retained: " + id);
@@ -327,7 +348,10 @@ export async function run(argv: string[]) {
           }
           if (cmd !== "init") {
             const db = new Store(),
-              s = resolveSkill(db, name);
+              s =
+                (db.visible().some((s) => s.id === name || s.name === name)
+                  ? undefined
+                  : resolveLocal(name)) ?? resolveSkill(db, name);
 
             data.pinned = data.pinned.filter((x) => x !== s.id);
             data.blocked = data.blocked.filter((x) => x !== s.id);
@@ -390,6 +414,7 @@ export async function run(argv: string[]) {
     });
   });
   cli.command("telemetry <action>").action((a) => print(telemetry(a)));
+  registerLocal(cli, print, () => json);
   cli.command("version").action(() => print(version));
   cli.command("serve").action(async () => {
     await serve();
