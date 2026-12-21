@@ -267,3 +267,29 @@ it("reuses an identical router installed by the Skills CLI", () => {
     f.cleanup();
   }
 });
+
+it("runs try and setup previews in process", async () => {
+  const f = fake();
+  vi.resetModules();
+  vi.doMock("node:os", async () => ({
+    ...(await vi.importActual("node:os")),
+    homedir: () => f.dir,
+  }));
+  try {
+    const { run } = await import("../packages/cli/src/cli");
+    const output = vi.spyOn(console, "log").mockImplementation(() => {});
+    await run(["try", "keyword1"]);
+    expect(output.mock.calls.at(-1)?.[0]).toContain("item-1");
+    await run(["--json", "try", "keyword1"]);
+    expect(JSON.parse(output.mock.calls.at(-1)?.[0]).assistantsChanged).toBe(
+      false,
+    );
+    await run(["--json", "setup", "--dry-run"]);
+    expect(JSON.parse(output.mock.calls.at(-1)?.[0]).needsCatalog).toBe(false);
+  } finally {
+    vi.doUnmock("node:os");
+    vi.restoreAllMocks();
+    vi.resetModules();
+    f.cleanup();
+  }
+});
