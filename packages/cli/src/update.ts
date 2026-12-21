@@ -8,6 +8,7 @@ import {
   renameSync,
   rmSync,
   readdirSync,
+  writeFileSync,
 } from "node:fs";
 import { unzipSync } from "fflate";
 import { z } from "zod";
@@ -111,7 +112,11 @@ export function activate(
         if (!b) throw Error("Incomplete release bundle: " + f.path);
         if (b.length !== f.bytes || sha(b) !== f.sha256)
           throw Error("Corrupt bundle");
-        atomic(join(temp, f.path), b);
+        // Nothing reads the staging directory until it is renamed into place,
+        // so thousands of skill files need no per-file temporary and rename.
+        const path = join(temp, f.path);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, b, { mode: 0o600 });
       }
       new Store(temp);
       const id = sha(read(join(temp, "manifest.json"))),
