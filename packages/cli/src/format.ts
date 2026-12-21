@@ -12,6 +12,7 @@ export function formatSearch(reply: {
   results: Match[];
   engine: string;
   tip?: string;
+  uncovered?: string[];
 }) {
   const count = reply.results.length;
   const lines = [
@@ -31,6 +32,8 @@ export function formatSearch(reply: {
       lines.push("   Contains scripts. Review before running.");
     if (hit.warning) lines.push("   Warning: " + plain(hit.warning));
   }
+  if (reply.uncovered?.length)
+    lines.push("", "Not covered: " + reply.uncovered.map(plain).join("; "));
   if (reply.tip) lines.push(plain(reply.tip));
   if (!count) lines.push("Try a framework name or a more specific task.");
   lines.push("", "Local search · " + plain(reply.engine));
