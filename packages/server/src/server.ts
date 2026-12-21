@@ -89,6 +89,21 @@ export const tools = defs.map(([name, properties, required]) => ({
     additionalProperties: false,
   },
 }));
+// Keep a reply within 300 tokens. The result id already names the source
+// repository, so repeat fields go before any recommendation does.
+export function fit<
+  T extends { results: { source?: string }[]; uncovered?: string[] },
+>(reply: T, count: (text: string) => number): T {
+  const over = (r: T) => count(JSON.stringify(r)) > 300;
+  let out = reply;
+  if (over(out))
+    out = { ...out, results: out.results.map(({ source: _, ...x }) => x) };
+  if (over(out) && out.uncovered)
+    out = { ...out, uncovered: out.uncovered.map((x) => x.slice(0, 32)) };
+  out = { ...out, results: [...out.results] };
+  while (out.results.length && over(out)) out.results.pop();
+  return out;
+}
 export function cards(list: ToolRecord[], topic: string) {
   const os =
     process.platform === "win32"
@@ -302,13 +317,7 @@ export async function serve(
             });
           if (Buffer.byteLength(JSON.stringify(reply)) > 300) {
             const { encode } = await import("gpt-tokenizer");
-            const compact = { ...reply, results: [...reply.results] };
-            while (
-              compact.results.length &&
-              encode(JSON.stringify(compact)).length > 300
-            )
-              compact.results.pop();
-            return compact;
+            return fit(reply, (text) => encode(text).length);
           }
           return reply;
         } finally {
