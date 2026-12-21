@@ -1,3 +1,4 @@
+# Optional mirror only. Production is deployed by Vercel; see docs/PAGES.md.
 name: Publish Skillpick site
 on: workflow_dispatch
 permissions: {}
