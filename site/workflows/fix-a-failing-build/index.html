@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix a failing build: a skill workflow | Skillpick</title>
+<meta name="description" content="Stop guess-and-retry loops by asking for a reproduction and a cause before a patch.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/workflows/fix-a-failing-build/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="Fix a failing build: a skill workflow | Skillpick">
+<meta property="og:description" content="Stop guess-and-retry loops by asking for a reproduction and a cause before a patch.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/workflows/fix-a-failing-build/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fix a failing build: a skill workflow | Skillpick">
+<meta name="twitter:description" content="Stop guess-and-retry loops by asking for a reproduction and a cause before a patch.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Fix a failing build","description":"Stop guess-and-retry loops by asking for a reproduction and a cause before a patch.","url":"https://skillpick-site.vercel.app/workflows/fix-a-failing-build/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Workflows","item":"https://skillpick-site.vercel.app/workflows/"},{"@type":"ListItem","position":3,"name":"Fix a failing build","item":"https://skillpick-site.vercel.app/workflows/fix-a-failing-build/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Workflows</a></nav>
+<h1>Fix a failing build</h1>
+<p>Stop guess-and-retry loops by asking for a reproduction and a cause before a patch.</p>
+<p>Example task: “Debug a failing React application”.</p>
+<h2>Steps</h2>
+<ol>
+<li><strong>Include the error.</strong> Paste the key error words into the task. Remove paths or tokens you do not want your assistant to see.
+<pre><code>skillpick search --human &quot;Debug a failing React build: module not found&quot;</code></pre></li>
+<li><strong>Load the debugging guide.</strong> It asks for reproduction before edits.
+<pre><code>skillpick use addyosmani/agent-skills/debugging-and-error-recovery</code></pre></li>
+<li><strong>Reduce.</strong> Have the assistant narrow the failure to a file or dependency.</li>
+<li><strong>Guard.</strong> Keep a test or a CI step that would have caught it.</li>
+</ol>
+<h2>What you should have at the end</h2>
+<p>A fix you can justify, plus something that stops the same break returning.</p>
+<p>Search is only a shortlist. Nothing here runs a script, deploys or changes your project.</p>
+<h2>Guides used</h2>
+<ul>
+<li><a href="../../skills/debugging-and-error-recovery/">Debugging and error recovery</a>: A root-cause routine: reproduce, localise, reduce, fix and guard, before any guesswork.</li>
+<li><a href="../../skills/react-state-management/">React state management</a>: Choosing between local state, Zustand, Redux Toolkit, Jotai and server-state libraries.</li>
+</ul>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>
