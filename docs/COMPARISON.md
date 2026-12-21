@@ -46,7 +46,8 @@ inside Node and git. Tools are interleaved. Versions: `skills@1.12.1`,
 `openskills@1.5.0`, `@piyush01singh/skillpick@1.0.0-preview.4` and the candidate.
 
 Hardware: Intel i5-11300H, 8 threads, 16 GB, Windows 11, Node 22.16.0, one home
-connection. The machine was shared: CPU load read 96% when the first pass began
+connection. `skills@1.12.1` asks for Node 22.20 or later; it ran on 22.16.0 with an
+engine warning. The machine was shared: CPU load read 96% when the first pass began
 and 8 to 19% later. Treat time differences under about 30% as noise.
 
 ```sh
