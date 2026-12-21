@@ -10,7 +10,12 @@ The weekly job proposes metadata changes in a PR. Review owner IDs and licenses,
 
 ## Release preparation
 
-After operator approval, supply a draft GitHub release with a catalog-input.zip containing the contents of catalog/build at the archive root. Configure npm trusted publishing for the release.yml workflow and protect the release environment. Confirm licenses, all core IDs, model provenance, benchmarks, attribution and platform tests. A matching version tag triggers the release workflow. It validates the input and git revision, signs the manifest, builds bundles and publishes. Do not tag a dry run. Use npm pack --dry-run locally. Signing, publishing and release uploads are separate from local tests.
+Choose an unused version. Update `package.json` and both version fields in `server.json` together. Confirm the MCP name and npm identifier match.
+
+- For a preview, run `pnpm exec tsx scripts/release.ts preview-input` against the verified operator catalog. This produces a model-free `catalog-input.zip`. Review the SHA-256 of that exact archive and add the new tag and digest to `scripts/release-plan.ts`. Do not rebuild the zip after pinning it. Unrecognized prereleases stop before publishing. New previews run public and frozen checks, sign the npm archive and publish to the latest tag after the signed catalog is public.
+- For a stable release, prepare the complete verified catalog archive with the matching version and approved assets. Run the independent evaluation described below. Preview results alone cannot qualify a stable build.
+
+After approval, attach the matching archive to a draft GitHub release as `catalog-input.zip` before pushing the tag. Configure npm trusted publishing for the release.yml workflow and protect the release environment. Confirm licenses, all core IDs, model provenance, benchmarks, attribution and platform tests. A matching version tag triggers the release workflow. It validates the input and git revision, signs the manifest, builds bundles and publishes. Do not tag a dry run. Use npm pack --dry-run locally. Signing, publishing and release uploads are separate from local tests.
 
 ### Pre-publication checks
 

@@ -85,3 +85,48 @@ it("ships the published preview catalog pins and matching revision in a local bu
     "c21b32e0bfbd3b2808a25bc05fca810cc178690a",
   );
 });
+
+it("reuses only locally verified preview models across catalog versions without network access", async () => {
+  const f = fake();
+  try {
+    const { activate } = await import("../packages/cli/src/update");
+    const { zipSync } = await import("fflate");
+    function change(n: number) {
+      const files: Record<string, Buffer> = {
+        "catalog.json": Buffer.from(
+          readFileSync(join(f.root, "catalog.json"), "utf8") + " ".repeat(n),
+        ),
+        "bm25.json": Buffer.alloc(0),
+        "vectors.f32": Buffer.alloc(0),
+      };
+      const manifest = {
+        version,
+        schema: 1,
+        files: Object.entries(files).map(([path, b]) => ({
+          path,
+          bytes: b.length,
+          sha256: sha(b),
+        })),
+      };
+      const id = activate(
+        zipSync({
+          ...files,
+          "manifest.json": Buffer.from(JSON.stringify(manifest)),
+          "manifest.sig": Buffer.of(1),
+        }),
+        f.home,
+        () => {},
+      );
+      return join(f.home, "versions", id, "models/test");
+    }
+    const first = change(1);
+    atomic(first, "abc");
+    const second = change(2);
+    expect(existsSync(second)).toBe(true);
+    expect(readFileSync(second, "utf8")).toBe("abc");
+    atomic(second, "bad");
+    expect(existsSync(change(3))).toBe(false);
+  } finally {
+    f.cleanup();
+  }
+});

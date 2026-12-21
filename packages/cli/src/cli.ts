@@ -38,6 +38,8 @@ export async function run(argv: string[]) {
       json = !!command.opts().json;
     })
     .version(version)
+    // The entry point writes the error once, in the selected format.
+    .configureOutput({ writeErr: () => {} })
     .exitOverride();
   const print = (x: unknown) =>
     console.log(
@@ -80,7 +82,11 @@ export async function run(argv: string[]) {
     .action(async (o) => {
       let ids = selected(o.agent);
       const interactive =
-        !json && !o.yes && process.stdin.isTTY && process.stdout.isTTY;
+        !json &&
+        !o.yes &&
+        !process.env.CI &&
+        process.stdin.isTTY &&
+        process.stdout.isTTY;
       const existing = existsSync(pointer);
       const detected = agents.filter((id) => adapter(id).detect());
       if (ids.length) requireStablePath();
@@ -124,6 +130,15 @@ export async function run(argv: string[]) {
       }
       if (!existing) await onlineCatalog(o.light);
       const db = new Store();
+      const manifest = join(db.root, "manifest.json");
+      if (
+        existing &&
+        existsSync(manifest) &&
+        JSON.parse(read(manifest)).version !== version
+      )
+        throw Error(
+          "Catalog version differs from this CLI. Run skillpick update before setup.",
+        );
       if (existing && preview && !o.light) await fetchPreviewModels(db.root);
       progress("Initializing local search…");
       const { router, model } = await db.router();
@@ -183,6 +198,7 @@ export async function run(argv: string[]) {
         const yes =
           !o.yes &&
           !json &&
+          !process.env.CI &&
           process.stdin.isTTY &&
           (await confirm({
             message: "Share anonymous usage statistics?",

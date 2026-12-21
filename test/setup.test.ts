@@ -1,7 +1,7 @@
 import { it, expect, vi, afterEach } from "vitest";
 import { execa } from "execa";
 import { resolve, join } from "node:path";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { fake } from "./fixtures/home";
 import { downloadFile } from "../packages/cli/src/download";
 
@@ -91,3 +91,51 @@ it("reuses a catalog offline, connects only selected agents and guides first run
     f.cleanup();
   }
 }, 30000);
+
+it("rejects setup with a different catalog release before configuring assistants", async () => {
+  const f = fake();
+  try {
+    writeFileSync(
+      join(f.root, "manifest.json"),
+      JSON.stringify({ version: "0.0.1" }),
+    );
+    const result = await execa(
+      process.execPath,
+      [
+        resolve("dist/cli.js"),
+        "setup",
+        "--light",
+        "--agent",
+        "codex",
+        "--json",
+      ],
+      { env: f.env, cwd: f.dir, reject: false },
+    );
+    expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stderr).error).toContain("skillpick update");
+    expect(existsSync(join(f.home, "installed.json"))).toBe(false);
+  } finally {
+    f.cleanup();
+  }
+});
+
+it("emits exactly one JSON error on invalid arguments and respects literal flags after --", async () => {
+  const f = fake();
+  try {
+    const run = (...args: string[]) =>
+      execa(process.execPath, [resolve("dist/cli.js"), ...args], {
+        env: f.env,
+        cwd: f.dir,
+        reject: false,
+      });
+    const invalid = await run("search", "--json", "--invalid-option");
+    expect(invalid.exitCode).toBe(1);
+    expect(invalid.stdout).toBe("");
+    expect(JSON.parse(invalid.stderr).error).toContain("--invalid-option");
+    rmSync(join(f.home, "current"));
+    const literal = await run("search", "--", "--json");
+    expect(literal.stderr).toContain("skillpick update");
+  } finally {
+    f.cleanup();
+  }
+});

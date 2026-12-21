@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { readFileSync } from "node:fs";
+import { releasePlan } from "./release-plan";
 import { zipSync } from "fflate";
 import { Store, atomic, guarded, read } from "../packages/core/src/store";
 import { sha } from "../packages/core/src/router";
@@ -12,6 +13,16 @@ const git = execFileSync("git", ["rev-parse", "HEAD"], {
 }).trim();
 const mode = process.argv[2];
 const preview = pkg.version.includes("-preview.");
+if (mode === "plan") {
+  const plan = releasePlan(
+    process.env.GITHUB_REF_NAME ?? "",
+    pkg,
+    JSON.parse(read("server.json")),
+  );
+  console.log("channel=" + plan.channel);
+  console.log("checksum=" + plan.checksum);
+  process.exit(0);
+}
 const manifest = JSON.parse(read(join(root, "manifest.json")));
 if (
   (manifest.version !== pkg.version &&

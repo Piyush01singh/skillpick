@@ -26,15 +26,7 @@
 
 ### Release checklist
 
-1. Merge the pull request into `main`.
-2. Bump `version` in `package.json` (for example `1.0.0-preview.2`), commit and tag `v<version>`.
-3. Upload the operator-built `catalog-input.zip` to the draft GitHub release for that tag.
-4. Make sure the `GOLDEN_JSONL` and `NEGATIVES_JSONL` secrets are set.
-5. Push the tag. The `release` workflow then:
-   - runs the gates;
-   - checks the private budgets;
-   - signs the catalog;
-   - publishes to npm.
+This report covers the dated build above. Follow the [current release preparation steps](CONTRIBUTING.md#release-preparation) for each new candidate. Preview checks and independent stable-release budgets are separate.
 
 ### Engineering assessment details
 

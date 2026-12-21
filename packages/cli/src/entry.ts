@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { run } from "./cli";
 import pc from "picocolors";
-const json = process.argv.includes("--json");
-run(process.argv.slice(2)).catch((e) => {
+const args = process.argv.slice(2);
+const end = args.indexOf("--");
+const json = args.slice(0, end < 0 ? args.length : end).includes("--json");
+run(args).catch((e) => {
   process.exitCode = 1;
   const error =
     !json && e.code === "ENOENT" && /[\\/]\.skillpick[\\/]current$/.test(e.path)

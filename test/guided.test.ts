@@ -40,13 +40,19 @@ it("asks before writing, supports cancellation and rejects temporary server path
     streams.forEach((s) =>
       Object.defineProperty(s, "isTTY", { value: true, configurable: true }),
     );
-    const fetch = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        new Response(new Uint8Array(5000000), {
-          headers: { "content-length": "5000000" },
-        }),
-      );
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(new Uint8Array(5000000), {
+        headers: { "content-length": "5000000" },
+      }),
+    );
+    vi.stubEnv("CI", "true");
+    await run(["setup", "--light"]);
+    expect(JSON.parse(output.mock.calls.at(-1)?.[0] ?? "{}").agents).toEqual(
+      [],
+    );
+    expect(existsSync(join(f.home, "installed.json"))).toBe(false);
+    output.mockClear();
+    vi.stubEnv("CI", undefined);
     await run(["setup"]);
     await run(["setup"]);
     expect(fetch).not.toHaveBeenCalled();
@@ -74,6 +80,7 @@ it("asks before writing, supports cancellation and rejects temporary server path
       if (d) Object.defineProperty(s, "isTTY", d);
       else Reflect.deleteProperty(s, "isTTY");
     });
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
     vi.resetModules();
     f.cleanup();

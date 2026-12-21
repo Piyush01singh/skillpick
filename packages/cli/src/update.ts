@@ -8,6 +8,7 @@ import { z } from "zod";
 import { file } from "../../core/src/schema";
 import { home, atomic, Store, read, dist } from "../../core/src/store";
 import { sha } from "../../core/src/router";
+import { reusePreviewModels } from "./preview-models-download";
 import { transaction } from "./adapters";
 export const preview = version.includes("-preview.");
 export const release =
@@ -92,6 +93,10 @@ export function activate(bytes: Uint8Array, state = home, check = verify) {
       const target = join(state, "versions", id);
       if (!existsSync(target)) {
         mkdirSync(dirname(target), { recursive: true });
+        // Only reuse assets pinned by this CLI, before switching the active pointer.
+        const prior = existsSync(p) ? read(p).trim() : "";
+        if (preview && /^[a-f0-9]{64}$/.test(prior))
+          reusePreviewModels(join(state, "versions", prior), temp);
         renameSync(temp, target);
       }
       new Store(target);
