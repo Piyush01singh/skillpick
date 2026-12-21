@@ -94,8 +94,30 @@ else if (mode === "stable-input") {
   );
   const input: Record<string, Uint8Array> = Object.create(null);
   for (const f of entries) input[f.path] = files[f.path];
+  // Redistributing the weights requires naming them and their licenses.
+  const notice = entries.find((f: { path: string }) => f.path === "NOTICE");
+  const attribution = "\n\n" + read("scripts/model-notice.txt");
+  let listed = entries;
+  if (
+    notice &&
+    entries.some((f: { path: string }) => f.path.startsWith("models/")) &&
+    !Buffer.from(files.NOTICE).toString().includes(attribution.trim())
+  ) {
+    input.NOTICE = Buffer.from(
+      Buffer.from(files.NOTICE).toString().trimEnd() + attribution,
+    );
+    listed = entries.map((f: { path: string }) =>
+      f.path === "NOTICE"
+        ? {
+            ...f,
+            sha256: sha(Buffer.from(input.NOTICE)),
+            bytes: input.NOTICE.length,
+          }
+        : f,
+    );
+  }
   input["manifest.json"] = Buffer.from(
-    JSON.stringify({ version: pkg.version, schema: 1, files: entries }),
+    JSON.stringify({ version: pkg.version, schema: 1, files: listed }),
   );
   const bytes = Buffer.from(zipSync(input, { mtime: new Date(2026, 0, 1) }));
   atomic(out, bytes);
@@ -112,6 +134,17 @@ else if (mode === "stable-input") {
   for (const path of ["manifest.json", "manifest.sig"])
     files[path] = readFileSync(guarded(root, path));
   atomic("offline.zip", Buffer.from(zipSync(files)));
+  // The same signed manifest without model weights, for --light and try.
+  atomic(
+    "light.zip",
+    Buffer.from(
+      zipSync(
+        Object.fromEntries(
+          Object.entries(files).filter(([p]) => !p.startsWith("models/")),
+        ),
+      ),
+    ),
+  );
   atomic(
     "index.zip",
     Buffer.from(

@@ -108,16 +108,22 @@ jobs:
           cosign sign-blob --yes --new-bundle-format --use-signing-config=false --bundle skillpick.sig skillpick.tgz
           cosign verify-blob --new-bundle-format --bundle skillpick.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com skillpick.tgz
           node scripts/verify-bundle.mjs "$RUNNER_TEMP/verify" skillpick.sig skillpick.tgz "$identity"
-          sha256sum skillpick.tgz offline.zip >> "$GITHUB_STEP_SUMMARY"
+          # The packed CLI must accept the real signature on a profile without cosign.
+          cli="$RUNNER_TEMP/installed/node_modules/@piyush01singh/skillpick/dist/cli.js"
+          for bundle in "offline.zip" "light.zip --light"; do
+            state=$(mktemp -d)
+            HOME="$state" node "$cli" update --offline-bundle $bundle --json
+          done
+          sha256sum skillpick.tgz offline.zip light.zip >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the GitHub release and verify what the public gets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" skillpick.tgz skillpick.sig offline.zip index.zip catalog/build/{manifest.json,manifest.sig,REPORT.md} --clobber
+          gh release upload "$GITHUB_REF_NAME" skillpick.tgz skillpick.sig offline.zip light.zip index.zip catalog/build/{manifest.json,manifest.sig,REPORT.md} --clobber
           gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --latest
           identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF"
           mkdir "$RUNNER_TEMP/public"
-          for name in skillpick.tgz skillpick.sig offline.zip manifest.json manifest.sig; do
+          for name in skillpick.tgz skillpick.sig offline.zip light.zip manifest.json manifest.sig; do
             curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$name" -o "$RUNNER_TEMP/public/$name"
           done
           cd "$RUNNER_TEMP/public"
@@ -125,6 +131,7 @@ jobs:
           cosign verify-blob --new-bundle-format --bundle skillpick.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com skillpick.tgz
           cmp skillpick.tgz "$GITHUB_WORKSPACE/skillpick.tgz"
           cmp offline.zip "$GITHUB_WORKSPACE/offline.zip"
+          cmp light.zip "$GITHUB_WORKSPACE/light.zip"
       - name: Publish the same bytes to npm with provenance
         env:
           VERSION: ${{ steps.plan.outputs.version }}
