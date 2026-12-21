@@ -52,10 +52,16 @@ for (const dir of bundled) {
   const pkg = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
   const license = readdirSync(dir).find((f) => /^licen[sc]e(\.\w+)?$/i.test(f));
   const title = pkg.name + " " + pkg.version + " " + pkg.license;
-  if (!license) console.error("No bundled license text for " + title);
-  notices.push(
-    title + "\n" + (license ? readFileSync(dir + "/" + license, "utf8") : ""),
-  );
+  if (!license && pkg.name !== "@sigstore/verify")
+    console.error("No bundled license text for " + title);
+  // @sigstore/verify ships no license file. It is Apache-2.0 from the same
+  // sigstore-js repository as @sigstore/bundle.
+  const text = license
+    ? dir + "/" + license
+    : pkg.name === "@sigstore/verify"
+      ? "node_modules/@sigstore/bundle/LICENSE"
+      : undefined;
+  notices.push(title + "\n" + (text ? readFileSync(text, "utf8") : ""));
 }
 writeFileSync("dist/THIRD-PARTY-NOTICES", notices.join("\n\n"));
 

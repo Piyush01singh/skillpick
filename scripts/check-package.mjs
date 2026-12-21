@@ -43,7 +43,13 @@ try {
   );
   assert.match(pkg.filename, /^[a-zA-Z0-9._-]+\.tgz$/);
   npm(
-    ["install", "--ignore-scripts", "--no-fund", "--no-audit", "./" + filename],
+    [
+      "install",
+      "--ignore-scripts",
+      "--no-fund",
+      "--no-audit",
+      "./" + pkg.filename,
+    ],
     root,
   );
   npm(["audit", "--omit=dev", "--audit-level=high"], root);

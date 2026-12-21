@@ -7,6 +7,7 @@ export default defineConfig({
     /^zod/,
     /^minisearch$/,
     /^proper-lockfile$/,
+    /^@sigstore\//,
   ],
   banner: {
     js: "import { createRequire as __createRequire } from 'node:module';const require=__createRequire(import.meta.url);",

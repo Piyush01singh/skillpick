@@ -1,15 +1,23 @@
 import { version } from "../../../package.json";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { mkdtempSync, existsSync, rmSync, readdirSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import {
+  mkdirSync,
+  mkdtempSync,
+  existsSync,
+  renameSync,
+  rmSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { unzipSync } from "fflate";
 import { z } from "zod";
 import { file } from "../../core/src/schema";
-import { home, atomic, Store, read, dist } from "../../core/src/store";
+import { home, atomic, guarded, Store, read, dist } from "../../core/src/store";
 import { sha } from "../../core/src/router";
 import { reusePreviewModels } from "./preview-models-download";
 import { transaction } from "./adapters";
+import { verifyReleaseSignature } from "./verify";
 export const preview = version.includes("-preview.");
 export const release =
   "https://github.com/Piyush01singh/skillpick/releases/download/v" +
@@ -24,41 +32,55 @@ export function verifyPreviewPins(dir: string, pins: string) {
 }
 export function verify(dir: string) {
   // The preview tarball pins both files after the tag workflow verifies
-  // their Sigstore identity. Source builds still require local Cosign.
+  // their Sigstore identity. Every other build checks the signature itself.
   const pins = join(dist, "verified-preview.json");
   if (preview && existsSync(pins)) {
     verifyPreviewPins(dir, pins);
     return;
   }
-  execFileSync(
-    "cosign",
-    [
-      "verify-blob",
-      "--offline",
-      "--bundle",
-      join(dir, "manifest.sig"),
-      "--certificate-identity",
-      "https://github.com/Piyush01singh/skillpick/.github/workflows/release.yml@refs/tags/v" +
-        version,
-      "--certificate-oidc-issuer",
-      "https://token.actions.githubusercontent.com",
-      join(dir, "manifest.json"),
-    ],
-    { stdio: "ignore", windowsHide: true },
+  verifyReleaseSignature(
+    readFileSync(join(dir, "manifest.json")),
+    readFileSync(join(dir, "manifest.sig")),
+    version,
   );
 }
-export function activate(bytes: Uint8Array, state = home, check = verify) {
+// A model file that is already on disk and still matches the signed manifest.
+export function cachedModel(root: string, f: z.infer<typeof file>) {
+  try {
+    const data = readFileSync(guarded(root, f.path));
+    if (data.length === f.bytes && sha(data) === f.sha256) return data;
+  } catch {}
+}
+export function activeRoot(state = home) {
+  const p = join(state, "current");
+  const id = existsSync(p) ? read(p).trim() : "";
+  if (/^[a-f0-9]{64}$/.test(id)) return join(state, "versions", id);
+}
+// `light` stores no optional models. Nothing else may be missing.
+export function activate(
+  bytes: Uint8Array,
+  state = home,
+  check = verify,
+  { light = false } = {},
+) {
   return transaction(state, () => {
+    // Holding the lock, so leftovers belong to an interrupted run.
+    for (const name of readdirSync(state))
+      if (/^versions-.{6}$/.test(name))
+        rmSync(join(state, name), { recursive: true, force: true });
     const temp = mkdtempSync(join(state, "versions-"));
     try {
       let size = 0;
       const files = unzipSync(bytes, {
         filter: (f) => {
+          if (light && f.name.startsWith("models/")) return false;
           size += f.originalSize;
           if (size > 1024 ** 3) throw Error("Bundle too large");
           return true;
         },
       });
+      for (const name of ["manifest.json", "manifest.sig"])
+        if (!files[name]) throw Error("Incomplete release bundle: " + name);
       for (const name of ["manifest.json", "manifest.sig"])
         atomic(join(temp, name), Buffer.from(files[name]));
       check(temp);
@@ -81,11 +103,20 @@ export function activate(bytes: Uint8Array, state = home, check = verify) {
         throw Error(
           "Release revision mismatch. Install the corresponding npm package.",
         );
+      const prior = activeRoot(state);
       for (const f of manifest.files) {
-        const b = Buffer.from(files[f.path]);
+        const model = f.path.startsWith("models/");
+        let b = files[f.path] && Buffer.from(files[f.path]);
+        if (!b && model && prior) b = cachedModel(prior, f)!;
+        if (!b && model && light) continue;
+        if (!b) throw Error("Incomplete release bundle: " + f.path);
         if (b.length !== f.bytes || sha(b) !== f.sha256)
           throw Error("Corrupt bundle");
-        atomic(join(temp, f.path), b);
+        // Nothing reads the staging directory until it is renamed into place,
+        // so thousands of skill files need no per-file temporary and rename.
+        const path = join(temp, f.path);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, b, { mode: 0o600 });
       }
       new Store(temp);
       const id = sha(read(join(temp, "manifest.json"))),
@@ -94,11 +125,15 @@ export function activate(bytes: Uint8Array, state = home, check = verify) {
       if (!existsSync(target)) {
         mkdirSync(dirname(target), { recursive: true });
         // Only reuse assets pinned by this CLI, before switching the active pointer.
-        const prior = existsSync(p) ? read(p).trim() : "";
-        if (preview && /^[a-f0-9]{64}$/.test(prior))
-          reusePreviewModels(join(state, "versions", prior), temp);
+        if (preview && prior) reusePreviewModels(prior, temp);
         renameSync(temp, target);
-      }
+      } else
+        // A full download of the same release adds models to a light install.
+        for (const f of manifest.files)
+          if (f.path.startsWith("models/") && !cachedModel(target, f)) {
+            const data = cachedModel(temp, f);
+            if (data) atomic(join(target, f.path), data);
+          }
       new Store(target);
       if (existsSync(p) && read(p) !== id)
         atomic(join(state, "previous"), read(p));
@@ -128,8 +163,6 @@ export function activate(bytes: Uint8Array, state = home, check = verify) {
     }
   });
 }
-import { mkdirSync, renameSync } from "node:fs";
-import { dirname } from "node:path";
 export function rollback(state = home) {
   return transaction(state, () => {
     const p = join(state, "current"),
