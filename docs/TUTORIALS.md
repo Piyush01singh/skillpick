@@ -1,58 +1,140 @@
-# Find and load coding agent skills locally
+# Tutorials for each assistant
 
-These are condensed recaps from Windows with Node 22.24 and the published 1.0.0-preview.3 hybrid engine. Each example has a text equivalent. Results can vary by project and catalog. Use a clean folder for comparison.
+Every command below was run on 22 December 2026 with a locally packed 1.0.0 on
+Windows 11 and Node 22.16.0, in a temporary home folder. 1.0.0 was not yet
+published, so the catalog was a local build copied into that folder. The
+[demo](DEMO.md) shows the output.
+
+No tutorial used a model or a chat session. They check that each app's settings
+are written and, where noted, that the app itself sees the server.
+
+| Assistant | ID | Checked inside the app |
+| --- | --- | --- |
+| [Claude Code](#claude-code) | `claude-code` | `claude mcp list` (2.1.332): Connected |
+| [Codex](#codex) | `codex` | `codex mcp list` (0.172.0): listed and enabled |
+| [Cursor](#cursor) | `cursor` | Not checked, app not installed |
+| [GitHub Copilot CLI](#github-copilot-cli) | `copilot` | Not checked |
+| [Gemini CLI](#gemini-cli) | `gemini-cli` | Not checked |
+| [OpenCode](#opencode) | `opencode` | Not checked |
+| [Antigravity](#antigravity) | `antigravity` | Not checked |
+
+## Before any of them
 
 ```sh
 npm install -g @piyush01singh/skillpick@latest
-skillpick update
+skillpick setup
 skillpick doctor
 ```
 
-## Split a website task into three guides
+For each assistant: preview, apply, restart the app, and ask it:
+
+> Use Skillpick to find a guide for running tests on every pull request. Show
+> the top matches and which you would load, then wait.
+
+A connected assistant calls `find_skills`, then `load_skill` when you agree.
+
+## Claude Code
 
 ```sh
-skillpick search "Make a website with Stripe payments and deploy it to Vercel"
+skillpick setup --dry-run --agent claude-code
+skillpick setup --yes --agent claude-code
+claude mcp list
 ```
 
-<details>
-<summary>Show animated recap · collapse to hide</summary>
+`claude mcp list` shows `skillpick: ... server.js claude-code - ✔ Connected`.
+Setup adds the server to `~/.claude.json` and guides to `~/.claude/skills`.
+Remove with `skillpick uninstall --agent claude-code --keep-data`, after which
+`claude mcp list` no longer shows it.
 
-![The website request returns frontend-design, stripe-integration and vercel-deploy](assets/skillpick.gif)
-
-</details>
-
-The first and third matches were link only. The second offered a local Stripe guide. The deployment result included a script warning. Check the source and permissions before acting. No deployment occurs during search. Try each goal separately if a tool is missing.
-
-## Inspect a GitHub Actions guide
+## Codex
 
 ```sh
-skillpick search "Create a GitHub Actions workflow for CI and CD"
-skillpick use wshobson/agents/github-actions-templates
+skillpick setup --dry-run --agent codex
+skillpick setup --yes --agent codex
+codex mcp list
+codex mcp get skillpick
 ```
 
-<details>
-<summary>Show animated recap · collapse to hide</summary>
+Setup adds `[mcp_servers.skillpick]` to `~/.codex/config.toml` and guides to
+`~/.agents/skills`. Remove with
+`skillpick uninstall --agent codex --keep-data`.
 
-![The local server finds two results and loads GitHub Actions Templates by ID](assets/demos/actions.gif)
+## Cursor
 
-</details>
+```sh
+skillpick setup --dry-run --agent cursor
+skillpick setup --yes --agent cursor
+```
 
-The first match was github-actions-templates. The second was ci-cd-pipeline-builder. With an MCP client, call `find_skills` using the task above and pass the selected result's exact ID to `load_skill`. Review any example workflow for excessive permissions, unsafe event triggers and missing version pins.
+Setup writes `~/.cursor/mcp.json` and `~/.cursor/skills`. Check that Cursor's
+MCP settings list `skillpick`. Remove with
+`skillpick uninstall --agent cursor --keep-data`.
 
-## Check a site's accessibility with Codex
+## GitHub Copilot CLI
 
-<details>
-<summary>Show animated recap · collapse to hide</summary>
+```sh
+skillpick setup --dry-run --agent copilot
+skillpick setup --yes --agent copilot
+```
 
-![An isolated Codex server configuration exposes five tools, loads accessibility-compliance and supports a site review](assets/demos/accessibility.gif)
+Writes `~/.copilot/mcp-config.json` and `~/.copilot/skills`. Remove with
+`skillpick uninstall --agent copilot --keep-data`.
 
-</details>
+## Gemini CLI
 
-This recap uses an MCP SDK client with the server command from an isolated Codex configuration. The page tests were separate browser checks. The recap does not depict a recorded assistant chat.
+```sh
+skillpick setup --dry-run --agent gemini-cli
+skillpick setup --yes --agent gemini-cli
+```
 
-1. Preview `skillpick install --agent codex --dry-run`. Remove the final flag to connect, then restart Codex. For Claude Code use `claude-code`, or for Cursor use `cursor`. See [assistant paths and settings](AGENTS.md).
-2. Ask the connected assistant to find a skill for “Improve website accessibility” and explain its choice before loading it. The first ID in this run was `wshobson/agents/accessibility-compliance`.
-3. Inspect the guide, then check focus order, accessible names and text wrapping. On the example site, four Edge viewport widths from 320 through 1440 pixels fit the page. An automated axe scan found no violations in the tested view. Keyboard, zoom and screen reader checks still matter.
-4. Disconnect with `skillpick uninstall --agent codex --keep-data` if desired.
+Writes `~/.gemini/settings.json` and `~/.gemini/skills`. Remove with
+`skillpick uninstall --agent gemini-cli --keep-data`.
 
-For manual setup, configure the MCP client to launch the command `skillpick` with the argument `serve` over stdio under the same user as update. The client must start the process to own its streams. See [troubleshooting](TROUBLESHOOTING.md).
+## OpenCode
+
+```sh
+skillpick setup --dry-run --agent opencode
+skillpick setup --yes --agent opencode
+```
+
+Writes `~/.config/opencode/opencode.json` and `~/.config/opencode/skills`.
+Remove with `skillpick uninstall --agent opencode --keep-data`.
+
+## Antigravity
+
+```sh
+skillpick setup --dry-run --agent antigravity
+skillpick setup --yes --agent antigravity
+```
+
+Writes `~/.gemini/config/mcp_config.json` and `~/.gemini/config/skills`. Remove
+with `skillpick uninstall --agent antigravity --keep-data`.
+
+## Use your own skills
+
+Put a skill in your project, for example
+`.claude/skills/refund-runbook/SKILL.md`, then:
+
+```sh
+skillpick scan
+skillpick search --human "Issue a customer refund and record it in the ledger"
+skillpick use local/project/refund-runbook
+```
+
+Connected assistants see it through the same tools. See
+[private skills](LOCAL_SKILLS.md).
+
+## Set up a project
+
+```sh
+skillpick recommend
+skillpick init
+skillpick pin wshobson/agents/e2e-testing-patterns
+skillpick off vercel-deploy
+skillpick list
+skillpick collection add saas --agent claude-code --dry-run
+skillpick collection add saas --agent claude-code
+skillpick collection remove saas --agent claude-code
+```
+
+`pin` and `off` are saved in `.skillpick.lock`; commit it to share the choice.
