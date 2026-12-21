@@ -6,7 +6,8 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const app = process.env.SKILLPICK_APP ?? dirname(fileURLToPath(import.meta.url));
+const app =
+  process.env.SKILLPICK_APP ?? dirname(fileURLToPath(import.meta.url));
 const setting = (name, fallback) => {
   const value = Number(process.env[name] ?? fallback);
   return Number.isFinite(value) && value >= 0 ? value : fallback;
@@ -46,19 +47,21 @@ function active() {
 // a failed or interrupted attempt leaves the previous catalog in place.
 function update(ms) {
   return new Promise((done) => {
-    const child = spawn(process.execPath, [join(app, "dist/cli.js"), "update"], {
-      stdio: ["ignore", 2, 2],
-      timeout: ms,
-      killSignal: "SIGKILL",
-    });
+    const child = spawn(
+      process.execPath,
+      [join(app, "dist/cli.js"), "update"],
+      {
+        stdio: ["ignore", 2, 2],
+        timeout: ms,
+        killSignal: "SIGKILL",
+      },
+    );
     child.on("error", () => done(false));
     child.on("exit", (code) => done(code === 0));
   });
 }
 
-const { version } = JSON.parse(
-  readFileSync(join(app, "package.json"), "utf8"),
-);
+const { version } = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
 const installed = active();
 if (installed !== version) {
   let updated = false;

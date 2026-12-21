@@ -1,15 +1,7 @@
 import { it, expect } from "vitest";
-import {
-  parseRows,
-  seenTasks,
-  validateEval,
-} from "../scripts/validate-eval";
+import { parseRows, seenTasks, validateEval } from "../scripts/validate-eval";
 import { fingerprintCorpus } from "../benchmarks/independence";
-import {
-  decodeSecret,
-  encodeSecret,
-  limit,
-} from "../scripts/eval-secrets";
+import { decodeSecret, encodeSecret, limit } from "../scripts/eval-secrets";
 
 // Placeholder strings exercise the checks. They are not evaluation examples.
 const word = (n: number) => "z" + n.toString(36) + "q";

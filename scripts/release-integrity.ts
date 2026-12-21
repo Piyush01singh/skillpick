@@ -40,7 +40,5 @@ if (/[\\/]release-integrity\.ts$/.test(process.argv[1] ?? "")) {
   const [spec, tarball] = process.argv.slice(2);
   if (!/^@?[\w./-]+@\d+\.\d+\.\d+$/.test(spec ?? "") || !tarball)
     throw Error("Usage: release-integrity.ts name@version tarball.tgz");
-  console.log(
-    registryState(published(spec), integrity(readFileSync(tarball))),
-  );
+  console.log(registryState(published(spec), integrity(readFileSync(tarball))));
 }

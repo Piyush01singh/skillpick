@@ -10,9 +10,9 @@ it("publishes only when the version is absent or already identical", () => {
   expect(local).toMatch(/^sha512-[A-Za-z0-9+/=]+$/);
   expect(registryState("", local)).toBe("absent");
   expect(registryState(local, local)).toBe("match");
-  expect(() =>
-    registryState(integrity(Buffer.from("other")), local),
-  ).toThrow(/different bytes/);
+  expect(() => registryState(integrity(Buffer.from("other")), local)).toThrow(
+    /different bytes/,
+  );
 });
 it("treats only a missing version as absent", () => {
   const fail = (stderr: string) => () => {

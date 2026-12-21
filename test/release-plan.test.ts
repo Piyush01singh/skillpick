@@ -4,12 +4,13 @@ import server from "../server.json";
 import { releasePlan, stableInputs } from "../scripts/release-plan";
 
 const digest = "a".repeat(64);
-function at(version: string) {
+type Args = Parameters<typeof releasePlan>;
+function at(version: string): [Args[0], Args[1], Args[2]] {
   return [
     "v" + version,
     { ...pkg, version },
     { ...server, version, packages: [{ ...server.packages[0], version }] },
-  ] as const;
+  ];
 }
 
 it("releases a stable tag only with a reviewed catalog digest", () => {
@@ -17,7 +18,12 @@ it("releases a stable tag only with a reviewed catalog digest", () => {
     version: "1.0.0",
     checksum: digest,
   });
-  for (const inputs of [{}, { "v1.0.0": "abc" }, { "v1.0.1": digest }])
+  const rejected: Record<string, string>[] = [
+    {},
+    { "v1.0.0": "abc" },
+    { "v1.0.1": digest },
+  ];
+  for (const inputs of rejected)
     expect(() => releasePlan(...at("1.0.0"), inputs)).toThrow(/digest/i);
 });
 it("refuses every tag that is not exactly vMAJOR.MINOR.PATCH", () => {
