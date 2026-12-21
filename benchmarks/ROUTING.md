@@ -116,3 +116,33 @@ Optional MCP input can look like this.
 ```
 
 Each list accepts up to six strings of 80 characters each. The action is limited to 48 characters. The original task remains required. The assistant supplies these hints through its existing MCP call and no extra hosted inference service is needed.
+
+## Request handling in 1.0.0
+
+- A request with several explicit steps ("…, then …", "Finally …", "review the PR and …") is searched goal by goal. A single goal is searched exactly as written.
+- Each result names its source repository. When a reply has results but some goal has none of them, `uncovered` lists that goal. To stay within 300 tokens the MCP server drops the repeated `source` field (the result ID already names the repository) before it drops any recommendation.
+- A request with no subject ("make it better") returns no result and asks for detail.
+- Everyday phrasing ("nobody finds my page on Google") is translated into technical terms only when the request as written finds nothing.
+- "Skip the tests" and "no need for X" exclude X. The same guide name from two publishers is offered once.
+
+Development examples for these behaviours are in `test/intent.test.ts`. They were written separately from every evaluation set.
+
+### Measured before and after
+
+Frozen v2 is LLM-authored and not human validated. Both runs used the same catalog and machine.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Top three | 85.39% | 85.59% |
+| First pick | 74.37% | 74.27% |
+| Precision | 75.13% | 75.03% |
+| Unrelated requests answered | 2.07% | 2.07% |
+| Website top three | 68.35% | 68.35% |
+| Multi-goal coverage | 53.13% | 53.13% |
+| Complete multi-goal | 25.42% | 25.42% |
+
+The public, routing, stress, keyword, breadth and agent suites scored the same before and after. These changes mainly affect what a reply says (source, uncovered goals, requests for detail). They do not improve measured website or multi-goal accuracy, which remain far below the product goals.
+
+Tried and removed because they did not improve measurement: a longer list of action verbs for splitting, carrying "it" forward between goals, a longer website feature list, and adding technical terms to every query.
+
+Known gaps: many Spanish and French requests still find nothing or only match a product name, and "profile" can match unrelated profile guides.
