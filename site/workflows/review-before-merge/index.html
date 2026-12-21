@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review a branch before merging: a skill workflow | Skillpick</title>
+<meta name="description" content="Give an assistant a fixed range and two separate questions.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/workflows/review-before-merge/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="Review a branch before merging: a skill workflow | Skillpick">
+<meta property="og:description" content="Give an assistant a fixed range and two separate questions.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/workflows/review-before-merge/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Review a branch before merging: a skill workflow | Skillpick">
+<meta name="twitter:description" content="Give an assistant a fixed range and two separate questions.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Review a branch before merging","description":"Give an assistant a fixed range and two separate questions.","url":"https://skillpick-site.vercel.app/workflows/review-before-merge/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Workflows","item":"https://skillpick-site.vercel.app/workflows/"},{"@type":"ListItem","position":3,"name":"Review a branch before merging","item":"https://skillpick-site.vercel.app/workflows/review-before-merge/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Workflows</a></nav>
+<h1>Review a branch before merging</h1>
+<p>Give an assistant a fixed range and two separate questions.</p>
+<p>Example task: “Review this pull request before merging”.</p>
+<h2>Steps</h2>
+<ol>
+<li><strong>Search.</strong> Ask for review rather than improvement so the matches stay read-only.
+<pre><code>skillpick search --human &quot;Review a pull request before merging&quot;</code></pre></li>
+<li><strong>Pin the range.</strong> State the base branch or commit so the review covers exactly your changes.</li>
+<li><strong>Load the review guide.</strong> Keep standards findings and behaviour findings apart.
+<pre><code>skillpick use mattpocock/skills/code-review</code></pre></li>
+<li><strong>Answer the comments.</strong> Verify each finding before changing code.
+<pre><code>skillpick use obra/superpowers/receiving-code-review</code></pre></li>
+</ol>
+<h2>What you should have at the end</h2>
+<p>A short, checkable list of findings instead of general praise.</p>
+<p>Search is only a shortlist. Nothing here runs a script, deploys or changes your project.</p>
+<h2>Guides used</h2>
+<ul>
+<li><a href="../../skills/mattpocock-code-review/">Two-axis code review</a>: Reviews a branch against a fixed point twice: once for repository standards, once for the requested behaviour.</li>
+<li><a href="../../skills/receiving-code-review/">Receiving code review</a>: How an assistant should handle review comments: verify each one, ask when unclear, and disagree with evidence.</li>
+<li><a href="../../skills/security-review/">Security review checklist</a>: Checks for secrets, input validation, injection, authentication and other common web risks.</li>
+</ul>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>

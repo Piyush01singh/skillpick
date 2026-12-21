@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { version } from "../../../package.json";
 import { stack } from "../../core/src/router";
 import { home, project, read, Store } from "../../core/src/store";
+import { record } from "../../core/src/telemetry";
 import { onlineCatalog } from "./catalog";
 import { formatTry } from "./format";
 
@@ -28,6 +29,7 @@ export function registerTry(cli: Command, print: (value: unknown) => void) {
         await onlineCatalog(true);
       }
       const db = new Store();
+      const start = Date.now();
       const manifest = join(db.root, "manifest.json");
       const { router, model } = await db.router();
       try {
@@ -64,6 +66,14 @@ export function registerTry(cli: Command, print: (value: unknown) => void) {
         print(
           cli.opts().json ? result : formatTry(result, { cached, connected }),
         );
+        // Sends nothing unless the user turned telemetry on.
+        if (reply.results.length)
+          await record({
+            action: "find",
+            skill_id: reply.results[0].id,
+            engine: reply.engine,
+            latency_ms: Date.now() - start,
+          });
       } finally {
         await model?.close();
       }

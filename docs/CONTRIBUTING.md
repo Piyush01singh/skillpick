@@ -10,17 +10,63 @@ The weekly job proposes metadata changes in a PR. Review owner IDs and licenses,
 
 ## Release preparation
 
-Choose an unused version. Update `package.json` and both version fields in `server.json` together. Confirm the MCP name and npm identifier match.
+Only stable `vMAJOR.MINOR.PATCH` tags release. Preview and other prerelease
+tags do nothing. Choose an unused version and update `package.json` and both
+version fields in `server.json` together. Confirm the MCP name and npm
+identifier match.
 
-- For a preview, run `pnpm exec tsx scripts/release.ts preview-input` against the verified operator catalog. This produces a model-free `catalog-input.zip`. Review the SHA-256 of that exact archive and add the new tag and digest to `scripts/release-plan.ts`. Do not rebuild the zip after pinning it. Unrecognized prereleases stop before publishing. New previews run public and frozen checks, sign the npm archive and publish to the latest tag after the signed catalog is public.
-- For a stable release, prepare the complete verified catalog archive with the matching version and approved assets. Run the independent evaluation described below. Preview results alone cannot qualify a stable build.
+### Catalog input
 
-After approval, attach the matching archive to a draft GitHub release as `catalog-input.zip` before pushing the tag. Configure npm trusted publishing for the release.yml workflow and protect the release environment. Confirm licenses, all core IDs, model provenance, benchmarks, attribution and platform tests. A matching version tag triggers the release workflow. It validates the input and git revision, signs the manifest, builds bundles and publishes. Do not tag a dry run. Use npm pack --dry-run locally. Signing, publishing and release uploads are separate from local tests.
+1. From the operator checkout with the verified catalog, at the release version,
+   run `pnpm exec tsx scripts/release.ts stable-input`. It writes a
+   reproducible `catalog-input.zip` and prints its SHA-256. Add
+   `--without-models` to leave the pinned model weights out; only do that if
+   the client of this version downloads them itself. Confirm redistribution
+   terms and attribution for everything that stays in.
+2. Review that exact file. Add its tag and digest to `stableInputs` in
+   `scripts/release-plan.ts` and merge it. Do not rebuild the zip afterwards.
+3. Attach the file to a draft GitHub release for the tag:
+   `gh release create v1.0.0 catalog-input.zip --draft --verify-tag=false --title "Skillpick 1.0.0"`.
 
-### Pre-publication checks
+### Before tagging
 
-1. Run `pnpm audit`, `pnpm test`, `pnpm coverage`, `pnpm exec tsx scripts/release.ts check` and `pnpm exec tsx scripts/model-check.ts --catalog` from the operator checkout. The integrity check reads the existing manifest without altering it.
-2. Run `node scripts/check-package.mjs --catalog`. It installs the local tarball in a temporary home, checks the dependency audit, loads both backends, and measures package size including the expanded host libraries. A temporary link to the existing build lets it measure a real CLI search without activating the catalog.
-3. Supply independently authored labels and run `pnpm benchmark --budgets`. Keep the input data separate from tuning. Do not substitute skill evaluation prompts. Provide approved records privately as release environment secrets `GOLDEN_JSONL` and `NEGATIVES_JSONL`. They are only written into the CI checkout for benchmarking and are excluded from the package.
-4. Run the **Verify signed candidate** action on main to sign and verify a test tarball without publishing. This identity is distinct from the tagged workflow authorized to sign production manifests. Never install a candidate as a signed catalog.
-5. Confirm npm trust for the exact GitHub repository, `release.yml` and `release` environment with `npx npm@11 trust list @piyush01singh/skillpick`. Only the protected tag workflow may publish. Review the final commit and input archive before approving the environment.
+1. Run `pnpm audit`, `pnpm test`, `pnpm coverage`,
+   `pnpm exec tsx scripts/release.ts check`,
+   `pnpm exec tsx scripts/model-check.ts --catalog` and
+   `node scripts/check-package.mjs --catalog`.
+2. After `pnpm build`, drive the server with a real MCP client:
+   `node scripts/mcp-smoke.mjs --catalog catalog/build`. It uses a temporary
+   home and only reads the catalog.
+3. Provision the [independent evaluation data](EVALUATION_REVIEWER_GUIDE.md).
+4. Merge to main and wait for the `test` workflow, including its container job,
+   to pass on that commit. The release refuses a commit without a successful
+   run or one that is not on main.
+5. Run **Verify signed candidate** on main. It packs once, tests that archive,
+   signs it and verifies it with both Cosign and sigstore-js, without
+   publishing. Its identity is not the one clients trust.
+6. Confirm npm trusted publishing for `release.yml` and the `release`
+   environment: `npx npm@11 trust list @piyush01singh/skillpick`.
+
+### Publication
+
+Do not tag a dry run. Push the single tag, then approve the `release`
+environment after reviewing the commit and input. The workflow checks the
+digest before extraction, runs the gates, signs the manifest, packs once, tests
+and signs that archive, publishes the GitHub assets, verifies the public
+copies, publishes the same tarball to npm with provenance and compares the
+registry integrity. It then installs from npm on a clean runner, builds the
+container from the tag, and only then publishes to the MCP Registry.
+
+### Partial failure
+
+Rerun the failed jobs. Never move the tag or overwrite a version.
+
+| Failed at | State | Recovery |
+| --- | --- | --- |
+| Before the GitHub release is published | Nothing public | Fix the cause and rerun. An uploaded `skillpick.tgz` is reused, so the same bytes are tested again. |
+| After the GitHub release, before npm | Signed assets public, npm unchanged | Rerun. `catalog-input.zip` is still attached. |
+| After npm publish | Version is permanent | Rerun. The workflow skips publishing when registry integrity matches and stops if it differs. |
+| `verify` or `registry` | npm `latest` points at the release | If the release is bad, `npm dist-tag add @piyush01singh/skillpick@<last good> latest`, deprecate the bad version and ship a new patch. Keep releases and tags. |
+
+If a fix needs a code change, the tag cannot be reused: release the next patch
+version.

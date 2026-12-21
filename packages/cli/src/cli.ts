@@ -1,6 +1,6 @@
 import { formatSearch } from "./format";
 import { version } from "../../../package.json";
-import { telemetry } from "../../core/src/telemetry";
+import { record, telemetry } from "../../core/src/telemetry";
 import { Command, CommanderError } from "commander";
 import { progress } from "./download";
 import { addModels, download, onlineCatalog } from "./catalog";
@@ -30,6 +30,13 @@ import { agent, agents } from "../../core/src/schema";
 import { stack, sha } from "../../core/src/router";
 import { serve, cards } from "../../server/src/server";
 import { adapter, install, transaction } from "./adapters";
+import { registerLocal } from "./local-commands";
+import {
+  activeSkills,
+  findLocal,
+  loadLocal,
+  withLocal,
+} from "../../core/src/local";
 import { activate, rollback, verify } from "./update";
 function setupSteps(ids: string[], detected: string[], temporary: boolean) {
   const steps = temporary
@@ -83,6 +90,16 @@ export async function run(argv: string[]) {
       throw Error(
         "Install with npm install -g @piyush01singh/skillpick@latest before connecting assistants. Temporary npx paths can expire.",
       );
+  }
+  async function askConsent(interactive: boolean) {
+    if (existsSync(join(home, "telemetry"))) return;
+    const yes =
+      interactive &&
+      (await confirm({
+        message: "Share anonymous usage statistics?",
+        initialValue: false,
+      })) === true;
+    atomic(join(home, "telemetry"), yes ? "on" : "off");
   }
   cli
     .command("setup")
@@ -147,7 +164,9 @@ export async function run(argv: string[]) {
           })) !== true
         )
           return;
+        await askConsent(true);
       }
+      await record({ action: "setup_start" });
       if (!existing) await onlineCatalog(o.light);
       const db = new Store();
       const manifest = join(db.root, "manifest.json");
@@ -197,6 +216,7 @@ export async function run(argv: string[]) {
           example,
           nextSteps,
         });
+        await record({ action: "setup" });
         if (!json) {
           console.error("Example search complete (" + example.engine + ").");
           if (example.engine === "keyword-only")
@@ -232,18 +252,10 @@ export async function run(argv: string[]) {
         });
       else if (!existsSync(pointer)) await onlineCatalog(o.light);
       const result = install(ids, new Store(), false, o.dryRun);
-      if (!o.dryRun && !existsSync(join(home, "telemetry"))) {
-        const yes =
-          !o.yes &&
-          !json &&
-          !process.env.CI &&
-          process.stdin.isTTY &&
-          (await confirm({
-            message: "Share anonymous usage statistics?",
-            initialValue: false,
-          })) === true;
-        atomic(join(home, "telemetry"), yes ? "on" : "off");
-      }
+      if (!o.dryRun)
+        await askConsent(
+          !o.yes && !json && !process.env.CI && !!process.stdin.isTTY,
+        );
       print(result);
     });
   cli
@@ -268,6 +280,11 @@ export async function run(argv: string[]) {
           "logs",
           "telemetry",
           "pending.jsonl",
+          "install-id",
+          "last-sent",
+          "first-search",
+          "local.json",
+          "imports",
           ...(existsSync(home)
             ? readdirSync(home).filter((x) => /^versions-.{6}$/.test(x))
             : []),
@@ -327,16 +344,30 @@ export async function run(argv: string[]) {
     .option("--human", "show plain-text matches and warnings")
     .action(async (q: string[], options) => {
       const { router, model } = await new Store().router();
+      const start = Date.now();
       try {
-        const reply = await router.find(q.join(" "), {
-          ...project(),
-          stack: stack(process.cwd()),
-        });
+        const context = { ...project(), stack: stack(process.cwd()) };
+        const reply = withLocal(
+          await router.find(q.join(" "), context),
+          q.join(" "),
+          context,
+          activeSkills(),
+        );
         print(options.human && !json ? formatSearch(reply) : reply);
+        if (reply.results.length)
+          await record({
+            action: "find",
+            skill_id: reply.results[0].id,
+            engine: reply.engine,
+            latency_ms: Date.now() - start,
+          });
       } finally {
         await model?.close();
       }
     });
+  function resolveLocal(name: string) {
+    return findLocal(name) ?? activeSkills().find((s) => s.name === name);
+  }
   function resolveSkill(db: Store, name: string) {
     const found = db.visible().filter((s) => s.id === name || s.name === name);
     if (found.length !== 1) throw Error("Unknown or ambiguous skill");
@@ -355,7 +386,17 @@ export async function run(argv: string[]) {
   });
   cli.command("use <skill>").action(async (name) => {
     const db = new Store();
-    print(await db.loadSkill(resolveSkill(db, name).id));
+    // A public catalog name keeps its meaning; private ids always work.
+    const own = db.visible().some((s) => s.id === name || s.name === name)
+      ? undefined
+      : resolveLocal(name);
+    if (own) {
+      print(loadLocal(own));
+      return;
+    }
+    const { id } = resolveSkill(db, name);
+    print(await db.loadSkill(id));
+    await record({ action: "load", skill_id: id });
   });
   for (const cmd of ["init", "pin", "unpin", "off", "list"])
     cli
@@ -365,7 +406,11 @@ export async function run(argv: string[]) {
           const data = project();
           if (cmd === "list") {
             if (existsSync(pointer)) {
-              const known = new Set(new Store().data.skills.map((s) => s.id));
+              const known = new Set(
+                [...new Store().data.skills, ...activeSkills()].map(
+                  (s) => s.id,
+                ),
+              );
               for (const id of [...data.pinned, ...data.blocked])
                 if (!known.has(id))
                   console.error("Unknown skill retained: " + id);
@@ -375,7 +420,10 @@ export async function run(argv: string[]) {
           }
           if (cmd !== "init") {
             const db = new Store(),
-              s = resolveSkill(db, name);
+              s =
+                (db.visible().some((s) => s.id === name || s.name === name)
+                  ? undefined
+                  : resolveLocal(name)) ?? resolveSkill(db, name);
 
             data.pinned = data.pinned.filter((x) => x !== s.id);
             data.blocked = data.blocked.filter((x) => x !== s.id);
@@ -438,6 +486,7 @@ export async function run(argv: string[]) {
     });
   });
   cli.command("telemetry <action>").action((a) => print(telemetry(a)));
+  registerLocal(cli, print, () => json);
   cli.command("version").action(() => print(version));
   cli.command("serve").action(async () => {
     await serve();
@@ -448,6 +497,16 @@ export async function run(argv: string[]) {
     await cli.parseAsync(argv, { from: "user" });
   } catch (error) {
     if (error instanceof CommanderError && error.exitCode === 0) return;
+    const stages = {
+      setup: "setup",
+      search: "search",
+      try: "search",
+      use: "load",
+    } as const;
+    const stage =
+      stages[argv.find((x) => !x.startsWith("-")) as keyof typeof stages];
+    if (stage && !(error instanceof CommanderError))
+      await record({ action: "failure", stage });
     throw error;
   }
 }

@@ -1,107 +1,192 @@
 name: release
+# Only stable vMAJOR.MINOR.PATCH tags. scripts/release-plan.ts enforces the same
+# rule and requires a reviewed catalog digest.
 on:
   push:
-    tags: ['v*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
 permissions:
-  contents: write
-  id-token: write
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+env:
+  COSIGN_RELEASE: v3.1.7
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     environment: release
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      - name: Validate release tag, channel and registry metadata
+      - name: Validate the tag, registry metadata and reviewed catalog digest
         id: plan
         run: pnpm exec tsx scripts/release.ts plan >> "$GITHUB_OUTPUT"
-      - run: pnpm audit --audit-level high
-      - run: pnpm typecheck && pnpm lint && pnpm test && pnpm coverage
-      - name: Retrieve the operator-built catalog from the draft release
+      - name: Require a reviewed commit that passed the test matrix
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "$GITHUB_REF_NAME" --pattern catalog-input.zip
-          if [[ "${{ steps.plan.outputs.channel }}" == "preview" ]]; then
-            echo "${{ steps.plan.outputs.checksum }}  catalog-input.zip" | sha256sum -c -
-          fi
-          unzip -oq catalog-input.zip -d catalog/build
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::The tagged commit is not on main."; exit 1; }
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)
+          test "$passed" -gt 0 || { echo "::error::No successful test run for $GITHUB_SHA. Wait for CI, then rerun."; exit 1; }
+      - run: pnpm audit --audit-level high
+      - run: pnpm typecheck && pnpm lint && pnpm test && pnpm coverage
+      - name: Check independent evaluation data before any expensive work
+        env:
+          GOLDEN_JSONL: ${{ secrets.GOLDEN_JSONL }}
+          NEGATIVES_JSONL: ${{ secrets.NEGATIVES_JSONL }}
+        run: |
+          pnpm exec tsx scripts/eval-secrets.ts
+          pnpm exec tsx scripts/validate-eval.ts
+      - name: Retrieve the reviewed catalog input and check it before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKSUM: ${{ steps.plan.outputs.checksum }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern catalog-input.zip --dir "$RUNNER_TEMP/input"
+          echo "$CHECKSUM  $RUNNER_TEMP/input/catalog-input.zip" | sha256sum -c -
+          unzip -oq "$RUNNER_TEMP/input/catalog-input.zip" -d catalog/build
           pnpm exec tsx scripts/release.ts prepare
+          pnpm exec tsx scripts/check-preview.ts # fetches only missing pinned models
+          pnpm exec tsx scripts/release.ts check
           pnpm check:profiles
-      - name: Verify preview catalog and source commit
-        if: github.ref_name == 'v1.0.0-preview.1'
+      - name: Check accuracy, routing and resource gates
         run: |
-          pnpm exec tsx scripts/release.ts check
-          node scripts/measure.mjs
-          pnpm exec tsx scripts/performance.ts
-      - name: Check approved preview against public and frozen evaluations
-        if: steps.plan.outputs.channel == 'preview' && github.ref_name != 'v1.0.0-preview.1'
-        run: |
-          pnpm exec tsx scripts/release.ts check
-          pnpm exec tsx scripts/check-preview.ts
+          pnpm exec tsx scripts/validate-eval.ts --catalog catalog/build
           pnpm exec tsx scripts/model-check.ts --catalog
-          # Limit allocator retention in the TypeScript runner. The benchmark
-          # still enforces the full process RSS limit including native models.
-          MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072 node --max-old-space-size=128 --max-semi-space-size=2 --import tsx benchmarks/run.ts --public-check
+          pnpm benchmark --budgets
           pnpm check:routing
           pnpm benchmark:breadth
           pnpm benchmark:agents
           pnpm exec tsx benchmarks/frozen.ts --version v2 --out "$RUNNER_TEMP/frozen.json"
           node -e 'const r = require(process.argv[1]); require("node:assert")(r.ranker && r.positives.total === 999 && r.positives.hit3 >= 85 && r.negatives.fpr <= 5 && !r.invalid && !r.duplicates)' "$RUNNER_TEMP/frozen.json"
           cat "$RUNNER_TEMP/frozen.json" >> "$GITHUB_STEP_SUMMARY"
-      - name: Check independent accuracy and resource budgets
-        if: steps.plan.outputs.channel == 'stable'
-        env:
-          GOLDEN_JSONL: ${{ secrets.GOLDEN_JSONL }}
-          NEGATIVES_JSONL: ${{ secrets.NEGATIVES_JSONL }}
+          node scripts/measure.mjs
+          pnpm exec tsx scripts/performance.ts
+      - uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_RELEASE }}
+      - name: Sign the catalog manifest and verify it two ways
         run: |
-          if [ -n "$GOLDEN_JSONL" ]; then printf '%s\n' "$GOLDEN_JSONL" > benchmarks/golden.jsonl; fi
-          if [ -n "$NEGATIVES_JSONL" ]; then printf '%s\n' "$NEGATIVES_JSONL" > benchmarks/negatives.jsonl; fi
-          pnpm benchmark --budgets
-          pnpm check:routing
-          pnpm benchmark:breadth
-          pnpm benchmark:agents
-      - uses: sigstore/cosign-installer@v3
-      - run: |
-          cosign sign-blob --yes --bundle catalog/build/manifest.sig catalog/build/manifest.json
-          cosign verify-blob --bundle catalog/build/manifest.sig --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF" --certificate-oidc-issuer https://token.actions.githubusercontent.com catalog/build/manifest.json
+          npm install --prefix "$RUNNER_TEMP/verify" --no-save --ignore-scripts --no-audit --no-fund sigstore@3.1.0
+          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF"
+          # Sigstore bundle v0.3 with a Rekor v1 entry, which sigstore-js on every
+          # supported Node version can verify.
+          cosign sign-blob --yes --new-bundle-format --use-signing-config=false --bundle catalog/build/manifest.sig catalog/build/manifest.json
+          cosign verify-blob --new-bundle-format --bundle catalog/build/manifest.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com catalog/build/manifest.json
+          node scripts/verify-bundle.mjs "$RUNNER_TEMP/verify" catalog/build/manifest.sig catalog/build/manifest.json "$identity"
           pnpm exec tsx scripts/release.ts bundle
-          node scripts/check-package.mjs
-      - name: Sign and verify the preview npm tarball
-        if: steps.plan.outputs.channel == 'preview'
-        run: |
-          npm pack --silent
-          mv ./*.tgz skillpick-preview.tgz
-          cosign sign-blob --yes --bundle skillpick-preview.sig skillpick-preview.tgz
-          cosign verify-blob --bundle skillpick-preview.sig --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF" --certificate-oidc-issuer https://token.actions.githubusercontent.com skillpick-preview.tgz
-          sha256sum skillpick-preview.tgz
-          gh release upload "$GITHUB_REF_NAME" skillpick-preview.tgz skillpick-preview.sig --clobber
+      - name: Pack once (or take the archive an earlier attempt uploaded)
         env:
           GH_TOKEN: ${{ github.token }}
-      - env:
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qx skillpick.tgz; then
+            gh release download "$GITHUB_REF_NAME" --pattern skillpick.tgz
+          else
+            npm pack --silent
+            mv ./*.tgz skillpick.tgz
+          fi
+          test "$(tar -xzOf skillpick.tgz package/dist/revision)" = "$GITHUB_SHA"
+      - name: Test and sign that exact archive
+        run: |
+          node scripts/check-package.mjs --tarball skillpick.tgz --catalog
+          mkdir "$RUNNER_TEMP/installed"
+          npm install --prefix "$RUNNER_TEMP/installed" --ignore-scripts --no-audit --no-fund ./skillpick.tgz
+          node scripts/mcp-smoke.mjs --catalog catalog/build --server "$RUNNER_TEMP/installed/node_modules/@piyush01singh/skillpick/dist/server.js"
+          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF"
+          cosign sign-blob --yes --new-bundle-format --use-signing-config=false --bundle skillpick.sig skillpick.tgz
+          cosign verify-blob --new-bundle-format --bundle skillpick.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com skillpick.tgz
+          node scripts/verify-bundle.mjs "$RUNNER_TEMP/verify" skillpick.sig skillpick.tgz "$identity"
+          sha256sum skillpick.tgz offline.zip >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the GitHub release and verify what the public gets
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" offline.zip index.zip catalog/build/{manifest.json,manifest.sig,REPORT.md} --clobber
-          gh release delete-asset "$GITHUB_REF_NAME" catalog-input.zip -y
-          if [[ "${{ steps.plan.outputs.channel }}" == "preview" ]]; then
-            gh release edit "$GITHUB_REF_NAME" --prerelease --draft=false
+          gh release upload "$GITHUB_REF_NAME" skillpick.tgz skillpick.sig offline.zip index.zip catalog/build/{manifest.json,manifest.sig,REPORT.md} --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --latest
+          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF"
+          mkdir "$RUNNER_TEMP/public"
+          for name in skillpick.tgz skillpick.sig offline.zip manifest.json manifest.sig; do
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$name" -o "$RUNNER_TEMP/public/$name"
+          done
+          cd "$RUNNER_TEMP/public"
+          cosign verify-blob --new-bundle-format --bundle manifest.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com manifest.json
+          cosign verify-blob --new-bundle-format --bundle skillpick.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com skillpick.tgz
+          cmp skillpick.tgz "$GITHUB_WORKSPACE/skillpick.tgz"
+          cmp offline.zip "$GITHUB_WORKSPACE/offline.zip"
+      - name: Publish the same bytes to npm with provenance
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          spec="@piyush01singh/skillpick@$VERSION"
+          state=$(pnpm exec tsx scripts/release-integrity.ts "$spec" skillpick.tgz)
+          if [ "$state" = absent ]; then
+            npm publish ./skillpick.tgz --access public --provenance --tag latest
           else
-            gh release edit "$GITHUB_REF_NAME" --draft=false
+            echo "$spec is already on npm with identical bytes." >> "$GITHUB_STEP_SUMMARY"
           fi
-      - if: steps.plan.outputs.channel == 'stable'
-        run: npm publish --access public --provenance
-      - name: Publish preview after its signed catalog is available
-        if: steps.plan.outputs.channel == 'preview' && github.ref_name != 'v1.0.0-preview.1'
-        run: npm publish ./skillpick-preview.tgz --access public --provenance --tag latest
+          for attempt in $(seq 1 30); do
+            state=$(pnpm exec tsx scripts/release-integrity.ts "$spec" skillpick.tgz)
+            [ "$state" = match ] && break
+            sleep 10
+          done
+          test "$state" = match
+      - name: Remove the unsigned input from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete-asset "$GITHUB_REF_NAME" catalog-input.zip -y
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the public package as a new user would
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          spec="@piyush01singh/skillpick@$version"
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME" "$RUNNER_TEMP/project"
+          for attempt in $(seq 1 30); do
+            [ "$(npm view @piyush01singh/skillpick dist-tags.latest)" = "$version" ] && break
+            sleep 10
+          done
+          test "$(npm view @piyush01singh/skillpick dist-tags.latest)" = "$version"
+          test -n "$(npm view "$spec" dist.attestations.provenance.predicateType)"
+          cd "$RUNNER_TEMP/project"
+          npm init -y >/dev/null
+          npm install "$spec"
+          npm audit signatures
+          cli=node_modules/@piyush01singh/skillpick/dist/cli.js
+          test "$(node $cli --version)" = "$version"
+          node $cli update
+          node $cli doctor
+          node $cli search "Create a GitHub Actions workflow for CI and CD" --json | jq -e '.results | length > 0'
+      - name: Build the image from the tag and drive it with a real MCP client
+        run: |
+          pnpm install --frozen-lockfile
+          docker build -t skillpick:release .
+          docker volume create skillpick-state
+          node scripts/mcp-smoke.mjs --timeout 300000 -- docker run --rm -i -v skillpick-state:/home/node/.skillpick skillpick:release
 
   registry:
-    needs: publish
-    if: contains(github.ref_name, '-preview.') && github.ref_name != 'v1.0.0-preview.1' && github.ref_name != 'v1.0.0-preview.2'
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: read

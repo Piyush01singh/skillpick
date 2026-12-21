@@ -28,6 +28,7 @@
   "files": [
     "dist",
     "router-skill",
+    "collections",
     "NOTICE"
   ],
   "scripts": {
@@ -48,7 +49,8 @@
     "benchmark:routing": "tsx benchmarks/routing.ts",
     "check:routing": "tsx scripts/check-routing.ts",
     "check:profiles": "tsx scripts/check-profiles.ts",
-    "runtime": "node scripts/runtime.mjs"
+    "runtime": "node scripts/runtime.mjs",
+    "site:build": "tsx scripts/site-pages.ts"
   },
   "dependencies": {
     "@clack/prompts": "^0.11",

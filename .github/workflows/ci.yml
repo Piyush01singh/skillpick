@@ -49,3 +49,50 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
           PATH="$RUNNER_TEMP:$RUNNER_TEMP/semgrep/bin:$PATH" pnpm exec tsx scripts/scanner-check.ts
+
+  container:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate the MCP Registry metadata
+        run: |
+          curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.34/mcp-publisher_linux_amd64.tar.gz -o "$RUNNER_TEMP/publisher.tar.gz"
+          echo "30151c42b54148b753b35822aad96b3c408455adbd253a88a41acf94b00a8692  $RUNNER_TEMP/publisher.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" validate
+      - run: docker build -t skillpick:ci .
+      - name: Run as a non-root user without bundled catalog or models
+        run: |
+          test "$(docker run --rm skillpick:ci id -u)" != 0
+          docker run --rm skillpick:ci sh -c 'test -z "$(ls -A /home/node/.skillpick)" && test ! -d /app/catalog && test ! -d /app/benchmarks && test -s /app/dist/revision'
+      - name: Fail clearly on an empty cache without network, and on read-only storage
+        run: |
+          for extra in "--network none" "--network none -v ro-state:/home/node/.skillpick:ro"; do
+            set +e
+            timeout 90 docker run --rm -i $extra -e SKILLPICK_STARTUP_TIMEOUT=30 skillpick:ci </dev/null >out.txt 2>err.txt
+            status=$?
+            set -e
+            cat err.txt
+            test "$status" = 1
+            test ! -s out.txt
+            grep -q "^skillpick: " err.txt
+          done
+      - name: Seed a volume with a published, pinned catalog
+        run: |
+          curl -fsSL --retry 3 https://github.com/Piyush01singh/skillpick/releases/download/v1.0.0-preview.4/offline.zip -o "$RUNNER_TEMP/offline.zip"
+          echo "e39ced01cd82385b5431cb83068821b204b63f9cc0cce2720f7025499b27a359  $RUNNER_TEMP/offline.zip" | sha256sum -c -
+          id=$(unzip -p "$RUNNER_TEMP/offline.zip" manifest.json | sha256sum | cut -d' ' -f1)
+          mkdir -p "$RUNNER_TEMP/seed/versions/$id"
+          unzip -q "$RUNNER_TEMP/offline.zip" -d "$RUNNER_TEMP/seed/versions/$id"
+          printf %s "$id" > "$RUNNER_TEMP/seed/current"
+          chmod -R a+rX "$RUNNER_TEMP/seed"
+          docker run --rm -v skillpick-state:/home/node/.skillpick -v "$RUNNER_TEMP/seed:/seed:ro" skillpick:ci cp -R /seed/. /home/node/.skillpick/
+      - name: Drive the image with a real MCP client offline, then restart it
+        run: node scripts/mcp-smoke.mjs -- docker run --rm -i --network none --memory 1g -v skillpick-state:/home/node/.skillpick skillpick:ci

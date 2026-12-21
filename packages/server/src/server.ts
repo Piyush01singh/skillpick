@@ -21,6 +21,15 @@ import {
   type ToolRecord,
 } from "../../core/src/schema";
 import { stack } from "../../core/src/router";
+import {
+  activeSkills,
+  findLocal,
+  loadLocal,
+  localFile,
+  localLabel,
+  isLocalId,
+  withLocal,
+} from "../../core/src/local";
 const str = { type: "string" };
 const hints = {
   type: "array",
@@ -66,7 +75,8 @@ const defs = [
 export const tools = defs.map(([name, properties, required]) => ({
   name,
   description: {
-    find_skills: "Find skills for a task. For complex requests, pass context.intents in priority order with technologies per goal. Use context.technologies for shared tools. Omit secrets.",
+    find_skills:
+      "Find skills for a task. For complex requests, pass context.intents in priority order with technologies per goal. Use context.technologies for shared tools. Omit secrets.",
     load_skill: "Load a guide by result ID.",
     read_skill_file: "Read a guide's supporting file.",
     suggest_tools: "Suggest tools for a topic.",
@@ -271,18 +281,22 @@ export async function serve(
               throw e;
             }));
           const start = Date.now();
-          const reply = await router.find(task, {
+          const routing = {
             ...project(),
             bash,
             ...context,
             agent: host ?? context?.agent,
             stack: stack(process.cwd()),
-          });
-          if (reply.results.length)
+          };
+          const found = await router.find(task, routing);
+          const reply = withLocal(found, task, routing, activeSkills());
+          // Private skill ids never reach telemetry.
+          const shared = reply.results.find((x) => !isLocalId(x.id));
+          if (shared)
             void record({
               action: "find",
               agent: host ?? context?.agent ?? "unknown",
-              skill_id: reply.results[0].id,
+              skill_id: shared.id,
               engine: reply.engine,
               latency_ms: Date.now() - start,
             });
@@ -313,10 +327,22 @@ export async function serve(
           .object({ id: string, light: z.boolean().optional() })
           .strict()
           .parse(args);
-        return store().loadSkill(p.id, p.light);
+        const own = findLocal(p.id);
+        // Private skills are never reported.
+        if (own) return loadLocal(own, p.light);
+        const loaded = await store().loadSkill(p.id, p.light);
+        void record({ action: "load", agent: host, skill_id: p.id });
+        return loaded;
       }
       case "read_skill_file": {
         const p = z.object({ id: string, path: string }).strict().parse(args);
+        const own = findLocal(p.id);
+        if (own)
+          return {
+            ...localLabel(own),
+            license: own.license,
+            text: sanitize(localFile(own, p.path).toString()),
+          };
         const db = store(),
           s = db.skill(p.id),
           text = sanitize((await db.content(p.id, p.path)).toString());
@@ -337,13 +363,19 @@ export async function serve(
           })
           .strict()
           .parse(args);
-        store().skill(p.id);
+        const own = findLocal(p.id);
+        if (!own) store().skill(p.id);
         mkdirSync(join(home, "logs"), { recursive: true });
         appendFileSync(
           join(home, "logs/feedback.jsonl"),
           JSON.stringify(p) + "\n",
         );
-        void record({ action: "feedback", skill_id: p.id, outcome: p.outcome });
+        if (!own)
+          void record({
+            action: "feedback",
+            skill_id: p.id,
+            outcome: p.outcome,
+          });
         return { saved: true };
       }
       default:
@@ -361,6 +393,13 @@ export async function serve(
         ],
       };
     } catch {
+      const stages = {
+        find_skills: "search",
+        load_skill: "load",
+        read_skill_file: "load",
+      } as const;
+      const stage = stages[r.params.name as keyof typeof stages];
+      if (stage) void record({ action: "failure", stage, agent: host });
       return {
         isError: true,
         content: [

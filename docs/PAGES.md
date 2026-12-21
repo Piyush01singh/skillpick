@@ -1,25 +1,71 @@
-# Publish the static site
+# The public website
+
+The production origin is https://skillpick-site.vercel.app/. It is defined once, in `scripts/site-config.ts`; `test/site-pages.test.ts` rejects any other canonical origin. The old https://piyush01singh.github.io/skillpick/ address is not published.
+
+## How it is deployed
+
+The repository is connected to the Vercel project `skillpick-site` through Vercel's Git integration, with `site/` as the root directory. There is no build step and no GitHub workflow: pushing to `main` publishes the committed files. Vercel reports each deployment as a `Vercel` commit status.
+
+`site/vercel.json` sets trailing slashes, a same-origin Content Security Policy and `X-Robots-Tag: noindex` for every host except the production one, so preview deployments are not indexed.
 
 ## Preview locally
-
-From the repository root on a branch containing the site, run this with Python 3.7 or newer:
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Open [the local preview](http://127.0.0.1:8000/). Keep the terminal open and press Ctrl+C to stop. On systems where Python is named `python3`, use that command instead. If port 8000 is busy, change it in both places.
+Open http://127.0.0.1:8000/. Opening `index.html` as a file blocks the requests for the search index and examples. A plain server does not apply `vercel.json` headers.
 
-Serve only the public site directory. Opening index.html directly can block the playground's request for examples.json. No build, npm install, catalog or API keys are required.
+## Generated files
 
-## Refresh examples
+Everything under `site/skills`, `site/collections`, `site/workflows`, `site/agents`, `site/compare` and `site/licenses`, plus `404.html`, `sitemap.xml` and `robots.txt`, is generated. Do not edit it by hand. Edit `scripts/site-content.ts` or `scripts/site-pages.ts`, then run:
 
-The playground runs in the browser. It contains recorded results from preview.3. To refresh, run each query with `skillpick --json search` and compare ranking, reasons, warnings and link flags. Update the corresponding rows of `site/examples.json`, preserving query and title. Update the displayed version when changing releases. Keep guide bodies out of the site.
+```sh
+pnpm site:build
+```
 
-For the repository owner, after review:
+The command needs no catalog, and the tests fail when committed pages differ from its output. `site/index.html` is written by hand.
 
-1. Verify the project URL in site/index.html, sitemap.xml and robots.txt. If using a custom domain update those URLs together.
-2. Copy docs/pages.yml.example to .github/workflows/pages.yml in a workflow-authorized commit. Review the pinned action versions and merge on main. No external secrets are required.
-3. In Settings → Pages choose GitHub Actions. Restrict the github-pages environment to main. In Actions, run Publish Skillpick site from main and verify the deployment URL.
-4. Check navigation, screenshots, metadata, network requests, clipboard and keyboard behavior on HTTPS before adding the link to About or README. Project-level robots.txt does not control the entire github.io host. Submit the sitemap only with verified site ownership.
-5. To roll back, redeploy a reviewed revision from main that still contains a complete `site/` directory. If reverting removes that directory, unpublish the site in Pages settings instead.
+## Collections
+
+`scripts/site-pages.ts` reads `collections/<name>.json` for `saas`, `frontend`, `production-readiness`, `mobile` and `code-quality`:
+
+```json
+{
+  "name": "saas",
+  "title": "SaaS collection",
+  "description": "One or two sentences.",
+  "skills": [{ "id": "owner/repository/skill", "reason": "Why it is included." }]
+}
+```
+
+`name` must match the file name. Optional `compatibility`, and per skill `name`, `license`, `url` (GitHub only), `tier` and `has_scripts`, are shown when present. A page whose manifest is absent shows the draft selection in `scripts/site-content.ts` and says that it is not published. Run `pnpm site:build` after changing a manifest.
+
+## Browser search
+
+`site/search-index.json` holds names, descriptions and provenance of catalog skills under MIT, Apache-2.0 or CC BY 4.0. Link-only, disabled and unclear licenses are excluded, as are guide bodies. Refresh it from a verified catalog, then regenerate the pages:
+
+```sh
+pnpm exec tsx scripts/site-index.ts path/to/catalog/build
+pnpm site:build
+```
+
+The search in `site/search.js` is keyword ranking only. It is not the CLI's hybrid ranking and its results are not evidence of routing quality. What a visitor types stays in the page: no request, storage, analytics or address change depends on it.
+
+`site/sw.js` answers from its cache only when the network fails. Change its cache name if the list of core files changes.
+
+## At publication
+
+After npm `latest` serves 1.0.0, set `PUBLISHED_VERSION` in `scripts/site-config.ts`, run `pnpm site:build`, and update the hand-written version label, download size note and command examples in `site/index.html`. Confirm each advertised command against the published package first. Refresh `site/examples.json` by running each query with `skillpick --json search`.
+
+## Check production
+
+For every URL in `sitemap.xml`, confirm status 200, the content type, the canonical URL and the page body, and confirm a missing path returns 404. Check `social.png`. Indexing is separate from crawlability: submit the sitemap in a search console that has verified ownership, and read indexing status there.
+
+## Roll back
+
+Promote the previous deployment in the Vercel dashboard, or revert the change on `main`.
+
+## Optional GitHub Pages copy
+
+`docs/pages.yml.example` publishes the same directory to GitHub Pages. It is not enabled. Its pages keep their canonical URLs on the Vercel origin, so it acts as a mirror rather than a second indexed site.
