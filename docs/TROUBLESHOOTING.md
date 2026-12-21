@@ -4,6 +4,7 @@
 | --- | --- |
 | Command missing | Verify Node 20+ with `node -v`. Check `npm prefix -g` and your shell PATH, then reopen the terminal. Use `Get-Command skillpick` in PowerShell or `command -v skillpick` on Unix. |
 | Missing current catalog | Run `skillpick update` and then `skillpick doctor` as the same account your assistant uses. Installing the npm CLI alone does not fetch data. |
+| Offline first install | Obtain the matching signed `offline.zip` from the [GitHub release](https://github.com/Piyush01singh/skillpick/releases) on a connected computer. Transfer it and run `skillpick install --offline-bundle ./offline.zip --agent codex` from a stable install. This registers Codex and changes user settings. Substitute your assistant ID. A first-run dry run cannot preview changes until the catalog exists. Run `skillpick doctor` afterward. The preview archive excludes models. |
 | GitHub update failed | Check access to GitHub release assets, free disk space and the tag matching `skillpick --version`. Retry update when connected. A signed offline bundle must match your CLI version. |
 | Verification failed | Stop. Keep your working version. Confirm the npm tag and release match. Never edit the manifest, replace pins or bypass verification. Source builds require additional release tooling. |
 | Models unavailable | Keyword search remains available. Check Hugging Face connectivity and retry update. An offline search can still return a link-only skill. |

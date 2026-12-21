@@ -97,6 +97,16 @@ To inspect the optional router instructions with the [Skills CLI](https://skills
 
 If you already configured the MCP server manually, use `npx skills add Piyush01singh/skillpick --skill skillpick-router` to add just the instructions. Skip this if you used the assistant installer. [Inspection and directory verification](https://github.com/Piyush01singh/skillpick/blob/main/docs/DISTRIBUTION.md).
 
+## Guided setup and readable search
+
+Check `skillpick --help` and `skillpick search --help` for your installed version. The published preview.3 uses the steps above. In builds that list these options, `skillpick setup` walks you through local search and optional assistant connections. Use `skillpick setup --light` to skip new model downloads.
+
+```sh
+skillpick search --human "Create a GitHub Actions workflow for CI and CD"
+```
+
+Search still returns JSON by default. See [guided setup](https://github.com/Piyush01singh/skillpick/blob/main/docs/SETUP.md) and [troubleshooting](https://github.com/Piyush01singh/skillpick/blob/main/docs/TROUBLESHOOTING.md).
+
 ## Upgrade an existing installation
 
 Compare the registry version with your installed version.

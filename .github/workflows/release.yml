@@ -17,6 +17,9 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
+      - name: Validate release tag, channel and registry metadata
+        id: plan
+        run: pnpm exec tsx scripts/release.ts plan >> "$GITHUB_OUTPUT"
       - run: pnpm audit --audit-level high
       - run: pnpm typecheck && pnpm lint && pnpm test && pnpm coverage
       - name: Retrieve the operator-built catalog from the draft release
@@ -24,12 +27,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "$GITHUB_REF_NAME" --pattern catalog-input.zip
-          if [[ "$GITHUB_REF_NAME" == "v1.0.0-preview.1" ]]; then
-            echo "dad5f4472e1f76fb984e8e518098ca90b7df2b58be591152ac7652a993ebbfa6  catalog-input.zip" | sha256sum -c -
-          elif [[ "$GITHUB_REF_NAME" == "v1.0.0-preview.2" ]]; then
-            echo "eb297b5e2b8ecdefe1149f99f8c281a8587e9cd2e2dfa5630d34f91771a5f0a6  catalog-input.zip" | sha256sum -c -
-          elif [[ "$GITHUB_REF_NAME" == "v1.0.0-preview.3" ]]; then
-            echo "fc6c391c37c85fc261dbea12821e430741517d363744109602be9c74bb09eb1f  catalog-input.zip" | sha256sum -c -
+          if [[ "${{ steps.plan.outputs.channel }}" == "preview" ]]; then
+            echo "${{ steps.plan.outputs.checksum }}  catalog-input.zip" | sha256sum -c -
           fi
           unzip -oq catalog-input.zip -d catalog/build
           pnpm exec tsx scripts/release.ts prepare
@@ -41,7 +40,7 @@ jobs:
           node scripts/measure.mjs
           pnpm exec tsx scripts/performance.ts
       - name: Check approved preview against public and frozen evaluations
-        if: github.ref_name == 'v1.0.0-preview.2' || github.ref_name == 'v1.0.0-preview.3'
+        if: steps.plan.outputs.channel == 'preview' && github.ref_name != 'v1.0.0-preview.1'
         run: |
           pnpm exec tsx scripts/release.ts check
           pnpm exec tsx scripts/check-preview.ts
@@ -56,7 +55,7 @@ jobs:
           node -e 'const r = require(process.argv[1]); require("node:assert")(r.ranker && r.positives.total === 999 && r.positives.hit3 >= 85 && r.negatives.fpr <= 5 && !r.invalid && !r.duplicates)' "$RUNNER_TEMP/frozen.json"
           cat "$RUNNER_TEMP/frozen.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Check independent accuracy and resource budgets
-        if: github.ref_name != 'v1.0.0-preview.1' && github.ref_name != 'v1.0.0-preview.2' && github.ref_name != 'v1.0.0-preview.3'
+        if: steps.plan.outputs.channel == 'stable'
         env:
           GOLDEN_JSONL: ${{ secrets.GOLDEN_JSONL }}
           NEGATIVES_JSONL: ${{ secrets.NEGATIVES_JSONL }}
@@ -74,7 +73,7 @@ jobs:
           pnpm exec tsx scripts/release.ts bundle
           node scripts/check-package.mjs
       - name: Sign and verify the preview npm tarball
-        if: github.ref_name == 'v1.0.0-preview.1' || github.ref_name == 'v1.0.0-preview.2' || github.ref_name == 'v1.0.0-preview.3'
+        if: steps.plan.outputs.channel == 'preview'
         run: |
           npm pack --silent
           mv ./*.tgz skillpick-preview.tgz
@@ -84,25 +83,25 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" skillpick-preview.tgz skillpick-preview.sig --clobber
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: github.ref_name != 'v1.0.0-preview.1' && github.ref_name != 'v1.0.0-preview.2' && github.ref_name != 'v1.0.0-preview.3'
-        run: npm publish --access public --provenance
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "$GITHUB_REF_NAME" offline.zip index.zip catalog/build/{manifest.json,manifest.sig,REPORT.md} --clobber
           gh release delete-asset "$GITHUB_REF_NAME" catalog-input.zip -y
-          if [[ "$GITHUB_REF_NAME" == "v1.0.0-preview.1" || "$GITHUB_REF_NAME" == "v1.0.0-preview.2" || "$GITHUB_REF_NAME" == "v1.0.0-preview.3" ]]; then
+          if [[ "${{ steps.plan.outputs.channel }}" == "preview" ]]; then
             gh release edit "$GITHUB_REF_NAME" --prerelease --draft=false
           else
             gh release edit "$GITHUB_REF_NAME" --draft=false
           fi
+      - if: steps.plan.outputs.channel == 'stable'
+        run: npm publish --access public --provenance
       - name: Publish preview after its signed catalog is available
-        if: github.ref_name == 'v1.0.0-preview.2' || github.ref_name == 'v1.0.0-preview.3'
+        if: steps.plan.outputs.channel == 'preview' && github.ref_name != 'v1.0.0-preview.1'
         run: npm publish ./skillpick-preview.tgz --access public --provenance --tag latest
 
   registry:
     needs: publish
-    if: github.ref_name == 'v1.0.0-preview.3'
+    if: contains(github.ref_name, '-preview.') && github.ref_name != 'v1.0.0-preview.1' && github.ref_name != 'v1.0.0-preview.2'
     runs-on: ubuntu-latest
     permissions:
       contents: read
