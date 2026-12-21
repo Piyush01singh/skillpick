@@ -186,6 +186,12 @@ describe("collection manifests", () => {
       description: "d",
       skills: [{ id: 'a/b/c"><x', reason: "r" }],
     },
+    {
+      name: "saas",
+      title: "t",
+      description: "d",
+      skills: [{ id: "a/b/c", reason: "r", url: "javascript:alert(1)" }],
+    },
   ])("rejects an invalid manifest", (data) => {
     const dir = root();
     write(dir, data);

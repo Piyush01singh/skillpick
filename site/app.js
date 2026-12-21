@@ -226,7 +226,9 @@ async function loadExamples() {
     task.disabled = false;
     const retried = !get("load-error").hidden;
     get("load-error").hidden = true;
-    for (const el of document.querySelectorAll(".screen > .results, .pager, .replay"))
+    for (const el of document.querySelectorAll(
+      ".screen > .results, .pager, .replay",
+    ))
       el.hidden = false;
     if (retried) task.focus({ preventScroll: true });
   } catch {

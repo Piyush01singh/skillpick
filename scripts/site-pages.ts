@@ -110,7 +110,10 @@ export function readCollections(root: string) {
       !data.description ||
       !data.skills?.length ||
       !data.skills.every(
-        (s) => /^[\w.-]+(\/[\w.-]+){2}$/.test(s.id) && s.reason,
+        (s) =>
+          /^[\w.-]+(\/[\w.-]+){2}$/.test(s.id) &&
+          s.reason &&
+          (!s.url || s.url.startsWith("https://github.com/")),
       )
     )
       throw Error(`Invalid collection manifest: ${name}`);
@@ -387,23 +390,29 @@ ${cards(workflows.map((w) => [`${w.slug}/`, w.title, w.summary]))}
 <thead><tr><th>Skill</th><th>Why it is here</th><th>License and source</th></tr></thead>
 <tbody>
 ${c.skills
-  .map(({ id, reason }) => {
+  .map((entry) => {
+    const { id, reason } = entry;
     const s = index.get(id);
     const g = guideById.get(id);
     const [owner, repo] = id.split("/");
     const name = g
       ? link(`../../skills/${g.slug}/`, g.title)
-      : escape(s?.name ?? id);
-    const source = s
-      ? `${escape(s.license)}, ${link(s.url, s.repo)}${s.scripts ? ", includes scripts" : ""}${s.caution ? ", review before use" : ""}`
-      : `${link(`https://github.com/${owner}/${repo}`, `${owner}/${repo}`)} (check its license)`;
-    return `<tr><td>${name}</td><td>${escape(reason)}</td><td>${source}</td></tr>`;
+      : escape(entry.name ?? s?.name ?? id);
+    // The manifest is what gets installed, so its pins win over the index.
+    const license = entry.license ?? s?.license ?? "Check the license";
+    const url = entry.url ?? s?.url ?? `https://github.com/${owner}/${repo}`;
+    const notes = [
+      (entry.has_scripts ?? s?.scripts) && "includes scripts",
+      (entry.tier ? entry.tier === "caution" : s?.caution) &&
+        "review before use",
+    ].filter(Boolean);
+    return `<tr><td>${name}</td><td>${escape(reason)}</td><td>${[escape(license), link(url, `${owner}/${repo}`), ...notes].join(", ")}</td></tr>`;
   })
   .join("\n")}
 </tbody>
 </table>
 </div>
-<h2>Add or remove it</h2>
+${c.compatibility?.length ? `<h2>Compatibility</h2>\n<p>The manifest lists these assistant IDs: ${escape(c.compatibility.join(", "))}.</p>\n` : ""}<h2>Add or remove it</h2>
 ${unreleased}${c.published ? "" : "<p>This list is a proposed selection. Its installable manifest has not been published.</p>\n"}${code(`skillpick collection list\nskillpick collection add ${c.name}\nskillpick collection remove ${c.name}`)}
 <p>Today you can read any entry with <code>skillpick use</code> followed by its ID:</p>
 ${code(c.skills.map((s) => `skillpick use ${s.id}`).join("\n"))}

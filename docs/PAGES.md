@@ -39,7 +39,7 @@ The command needs no catalog, and the tests fail when committed pages differ fro
 }
 ```
 
-`name` must match the file name. A page whose manifest is absent shows the draft selection in `scripts/site-content.ts` and says that it is not published. Run `pnpm site:build` after changing a manifest.
+`name` must match the file name. Optional `compatibility`, and per skill `name`, `license`, `url` (GitHub only), `tier` and `has_scripts`, are shown when present. A page whose manifest is absent shows the draft selection in `scripts/site-content.ts` and says that it is not published. Run `pnpm site:build` after changing a manifest.
 
 ## Browser search
 

@@ -667,7 +667,17 @@ export interface Collection {
   name: string;
   title: string;
   description: string;
-  skills: { id: string; reason: string }[];
+  // Optional fields written by the manifests in collections/.
+  compatibility?: string[];
+  skills: {
+    id: string;
+    reason: string;
+    name?: string;
+    license?: string;
+    url?: string;
+    has_scripts?: boolean;
+    tier?: string;
+  }[];
 }
 
 const pick = (slug: string, reason: string) => ({
