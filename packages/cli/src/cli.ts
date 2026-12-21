@@ -1,7 +1,7 @@
 import { fetchPreviewModels } from "./preview-models-download";
 import { formatSearch } from "./format";
 import { version } from "../../../package.json";
-import { telemetry } from "../../core/src/telemetry";
+import { record, telemetry } from "../../core/src/telemetry";
 import { Command, CommanderError } from "commander";
 import { downloadFile, progress } from "./download";
 import { confirm, multiselect, isCancel } from "@clack/prompts";
@@ -73,6 +73,16 @@ export async function run(argv: string[]) {
         "Install with npm install -g @piyush01singh/skillpick@latest before connecting assistants. Temporary npx paths can expire.",
       );
   }
+  async function askConsent(interactive: boolean) {
+    if (existsSync(join(home, "telemetry"))) return;
+    const yes =
+      interactive &&
+      (await confirm({
+        message: "Share anonymous usage statistics?",
+        initialValue: false,
+      })) === true;
+    atomic(join(home, "telemetry"), yes ? "on" : "off");
+  }
   cli
     .command("setup")
     .description("Prepare local search and optionally connect assistants")
@@ -127,7 +137,9 @@ export async function run(argv: string[]) {
           })) !== true
         )
           return;
+        await askConsent(true);
       }
+      await record({ action: "setup_start" });
       if (!existing) await onlineCatalog(o.light);
       const db = new Store();
       const manifest = join(db.root, "manifest.json");
@@ -155,6 +167,7 @@ export async function run(argv: string[]) {
           query,
           example,
         });
+        await record({ action: "setup" });
         if (!json) {
           console.error("Example search complete (" + example.engine + ").");
           if (example.engine === "keyword-only")
@@ -194,18 +207,10 @@ export async function run(argv: string[]) {
       if (o.offlineBundle && !o.dryRun) activate(readFileSync(o.offlineBundle));
       else if (!existsSync(pointer)) await onlineCatalog();
       const result = install(ids, new Store(), false, o.dryRun);
-      if (!o.dryRun && !existsSync(join(home, "telemetry"))) {
-        const yes =
-          !o.yes &&
-          !json &&
-          !process.env.CI &&
-          process.stdin.isTTY &&
-          (await confirm({
-            message: "Share anonymous usage statistics?",
-            initialValue: false,
-          })) === true;
-        atomic(join(home, "telemetry"), yes ? "on" : "off");
-      }
+      if (!o.dryRun)
+        await askConsent(
+          !o.yes && !json && !process.env.CI && !!process.stdin.isTTY,
+        );
       print(result);
     });
   cli
@@ -228,6 +233,9 @@ export async function run(argv: string[]) {
           "logs",
           "telemetry",
           "pending.jsonl",
+          "install-id",
+          "last-sent",
+          "first-search",
         ])
           rmSync(join(home, name), { recursive: true, force: true });
       }
@@ -279,12 +287,20 @@ export async function run(argv: string[]) {
     .option("--human", "show plain-text matches and warnings")
     .action(async (q: string[], options) => {
       const { router, model } = await new Store().router();
+      const start = Date.now();
       try {
         const reply = await router.find(q.join(" "), {
           ...project(),
           stack: stack(process.cwd()),
         });
         print(options.human && !json ? formatSearch(reply) : reply);
+        if (reply.results.length)
+          await record({
+            action: "find",
+            skill_id: reply.results[0].id,
+            engine: reply.engine,
+            latency_ms: Date.now() - start,
+          });
       } finally {
         await model?.close();
       }
@@ -307,7 +323,9 @@ export async function run(argv: string[]) {
   });
   cli.command("use <skill>").action(async (name) => {
     const db = new Store();
-    print(await db.loadSkill(resolveSkill(db, name).id));
+    const { id } = resolveSkill(db, name);
+    print(await db.loadSkill(id));
+    await record({ action: "load", skill_id: id });
   });
   for (const cmd of ["init", "pin", "unpin", "off", "list"])
     cli
@@ -400,6 +418,11 @@ export async function run(argv: string[]) {
     await cli.parseAsync(argv, { from: "user" });
   } catch (error) {
     if (error instanceof CommanderError && error.exitCode === 0) return;
+    const stages = { setup: "setup", search: "search", use: "load" } as const;
+    const stage =
+      stages[argv.find((x) => !x.startsWith("-")) as keyof typeof stages];
+    if (stage && !(error instanceof CommanderError))
+      await record({ action: "failure", stage });
     throw error;
   }
 }
