@@ -1,16 +1,23 @@
 import { execa } from "execa";
 import { zipSync } from "fflate";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 import { version } from "../package.json";
 import { downloadFile, proxyHint } from "../packages/cli/src/download";
 import { temporaryInstall } from "../packages/cli/src/temporary";
+import { install } from "../packages/cli/src/adapters";
 import { activate, activeRoot, verify } from "../packages/cli/src/update";
 import { verifyReleaseSignature } from "../packages/cli/src/verify";
 import { sha } from "../packages/core/src/router";
-import { read } from "../packages/core/src/store";
+import { atomic, read, Store } from "../packages/core/src/store";
 import { fake } from "./fixtures/home";
 
 const model = "models/test/model.onnx";
@@ -227,4 +234,36 @@ it("aborts a stalled download and explains configured proxies", async () => {
   expect(proxyHint({ HTTPS_PROXY: "http://p", NODE_USE_ENV_PROXY: "1" })).toBe(
     "",
   );
+});
+
+it("reuses an identical router installed by the Skills CLI", () => {
+  const f = fake();
+  try {
+    const router = resolve("router-skill/SKILL.md");
+    const shared = join(f.dir, ".agents/skills/skillpick-router");
+    atomic(join(shared, "SKILL.md"), read(router));
+    mkdirSync(join(f.dir, ".claude/skills"), { recursive: true });
+    const link = join(f.dir, ".claude/skills/skillpick-router");
+    symlinkSync(shared, link, "junction");
+    const run = (remove: boolean) =>
+      install(
+        ["codex", "claude-code"],
+        new Store(f.root),
+        remove,
+        false,
+        f.dir,
+        f.home,
+        resolve("dist/server.js"),
+        router,
+      );
+    expect(run(false).hints.join()).toContain("identical linked skill");
+    run(true);
+    // Neither the Skills CLI's file nor its link is removed or replaced.
+    expect(read(join(shared, "SKILL.md"))).toBe(read(router));
+    expect(lstatSync(link).isSymbolicLink()).toBe(true);
+    atomic(join(shared, "SKILL.md"), "someone else's router");
+    expect(() => run(false)).toThrow(/already exists|Linked/);
+  } finally {
+    f.cleanup();
+  }
 });

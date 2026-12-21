@@ -140,6 +140,11 @@ export function transaction<T>(dir: string, run: () => T) {
     release();
   }
 }
+function linked(path: string, base: string) {
+  for (let p = path; p !== base && p !== dirname(p); p = dirname(p))
+    if (lstatSync(p).isSymbolicLink()) return true;
+  return false;
+}
 export function install(
   ids: Agent[],
   db: Store | undefined,
@@ -199,6 +204,18 @@ export function install(
         desired.set(a.mcpConfig(), "");
       }
       for (const p of new Set([...old.map((f) => f.path), ...desired.keys()])) {
+        // The Skills CLI may already have installed the very same router,
+        // often as a link. Reuse it instead of reporting a collision.
+        const identical =
+          !old.some((f) => f.path === p) &&
+          p !== a.mcpConfig() &&
+          desired.has(p) &&
+          existsSync(p) &&
+          read(p) === desired.get(p);
+        if (identical && linked(p, base)) {
+          hints.push("Using the identical linked skill " + p);
+          continue;
+        }
         let ancestor = dirname(p);
         while (ancestor !== base && ancestor !== dirname(ancestor)) {
           if (existsSync(ancestor) && lstatSync(ancestor).isSymbolicLink())
@@ -219,6 +236,7 @@ export function install(
         if (desired.has(p)) {
           if (
             !prior &&
+            !identical &&
             current !== null &&
             (!config || decode(id, current) !== undefined)
           )
