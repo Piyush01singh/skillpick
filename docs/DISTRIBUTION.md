@@ -1,19 +1,88 @@
-# Inspect the published preview
+# Distribution
 
-The root Dockerfile runs the npm preview, independent of the source checkout. Review the package pin on each release. The base image follows Node 22 security patches. Record its resolved digest for repeatable inspections.
+## Container image
+
+The root `Dockerfile` builds the server from the source tree, packs it the way
+npm would and adds only the locked runtime dependencies. It does not install a
+published Skillpick package. No catalog, models or secrets are in the image.
 
 ```sh
-docker build -t skillpick-inspect .
-docker run --rm -i skillpick-inspect
+git checkout v1.0.0
+docker build -t skillpick .
+docker run --rm -i -v skillpick-state:/home/node/.skillpick skillpick
 ```
 
-Use the second command as an MCP client's stdio process. Keep stdin open without a TTY. Allow a cold start for the first download. The node user needs a writable /home/node and outbound HTTPS to GitHub release assets and Hugging Face. A fresh container starts clean. Reuse a dedicated volume mounted at /home/node/.skillpick only for the same preview. Never mount your personal profile.
+Use the last command as an MCP client's stdio process, with stdin open and no
+TTY. The build reads the commit from `.git` so the container accepts that
+release's signed catalog. Without Git metadata pass
+`--build-arg SKILLPICK_REVISION=<tag commit>`. An image built from any other
+commit can serve an existing volume but refuses to download a release catalog.
 
-Startup runs the package's verified update before serving. A failed catalog download stops startup. Unavailable models allow keyword search. Diagnostics go to stderr. No API key, network listener, assistant installation or model redistribution is needed. Check the catalog NOTICE and upstream model terms before considering any preloaded image.
+At start the container checks that `/home/node/.skillpick` is writable, then:
 
-## Maintainer checks
+| Cache | Behaviour |
+| --- | --- |
+| Empty | Downloads and verifies the signed catalog before serving. Exits with status 1 if it cannot. |
+| Same version | Serves at once, without network. |
+| Other version | Tries to update. Serves the installed catalog if that fails. |
 
-1. Verify the synchronized commit, MIT license and README in [Glama](https://glama.ai/mcp/servers/Piyush01singh/skillpick). Check the build log and confirm the free inspection environment permits those downloads, storage and startup time. If blocked, keep local installation instructions and report the constraint.
-2. Review the root recipe under Admin → Dockerfile. Only run a free build. Inspect initialize and tools/list for find_skills, load_skill, read_skill_file, suggest_tools and skill_feedback. Call find_skills with a GitHub Actions task, then load_skill on a returned non-link-only ID. Confirm JSON-RPC only on stdout. Check [schema](https://glama.ai/mcp/servers/Piyush01singh/skillpick/schema) and the separate quality grade before following up on [the existing submission](https://github.com/punkpeye/awesome-mcp-servers/pull/23533).
-3. For Skills CLI discovery run `npx skills add Piyush01singh/skillpick --list`. The router is a companion to the MCP server. The [directory](https://skills.sh/docs/faq) uses install telemetry. A list command or local assistant setup does not establish a public listing. Check the repository, skill page and audits independently. Report persistent listing issues through [Skills contact](https://skills.sh/contact). Do not repeat installs for ranking.
-4. To roll back, restore the prior Glama configuration and remove the inspection container. Keep the npm and MCP release workflows independent.
+Set `SKILLPICK_STARTUP_TIMEOUT` (seconds, default 300) and
+`SKILLPICK_UPDATE_ATTEMPTS` (default 3) to change the limits. The first start
+needs outbound HTTPS to github.com, its release asset host and, when the
+catalog has no models, huggingface.co. Allow about 1 GiB of memory. stdout
+carries JSON-RPC only; diagnostics go to stderr. Never mount your own
+`~/.skillpick` into a container.
+
+To check an image with a real client:
+
+```sh
+node scripts/mcp-smoke.mjs --timeout 300000 -- docker run --rm -i -v skillpick-state:/home/node/.skillpick skillpick
+```
+
+CI builds the image on every change and drives it offline against a pinned
+published catalog. The release workflow repeats this from the tag with an empty
+volume.
+
+## Glama
+
+As of 22 December 2026 the [listing](https://glama.ai/mcp/servers/Piyush01singh/skillpick)
+shows no deployable release, so Glama reports no tools. Listing text is not
+evidence of a working deployment. Owner steps, after the release is public:
+
+1. Sign in to Glama with the GitHub account that owns the repository and claim
+   the server.
+2. Under Admin, sync the repository and configure the build from the release
+   tag's commit. Glama's Dockerfile settings may differ from the root file; keep
+   the same source build and start command (`node /app/entrypoint.mjs`).
+3. Run a free build only. Read the build log. Confirm the sandbox allows the
+   first-start downloads, storage and startup time.
+4. Create the release, then check the
+   [schema](https://glama.ai/mcp/servers/Piyush01singh/skillpick/schema) lists
+   find_skills, load_skill, read_skill_file, suggest_tools and skill_feedback.
+5. Check the quality grade before following up on
+   [the existing submission](https://github.com/punkpeye/awesome-mcp-servers/pull/23533).
+
+If Glama cannot run it, record the constraint from the log and use the
+[support draft](launch/support-requests.md). Local installation is unaffected.
+
+## Skills CLI
+
+`router-skill/SKILL.md` is the only copy of the router. It needs the MCP server
+and prints setup steps when the tools are missing.
+
+```sh
+npx skills add Piyush01singh/skillpick --list
+npx skills add Piyush01singh/skillpick --skill skillpick-router
+npx skills update
+npx skills remove skillpick-router
+```
+
+Set `DISABLE_TELEMETRY=1` for tests. Skills installed from a local path are not
+updated by `skills update`; add them again. `skillpick setup` installs the
+router itself and refuses to overwrite one installed globally by the Skills
+CLI, so remove that copy first with `npx skills remove -g skillpick-router`.
+
+The [directory](https://skills.sh/docs/faq) ranks and lists from install
+telemetry. A successful `--list` or install does not mean a public listing
+exists: open the skill page and read it, since an error page can return a
+success status. Never repeat installs to influence ranking.
