@@ -13,6 +13,12 @@
 | Download fails behind a proxy | Node's built-in `fetch` ignores `HTTP_PROXY` and `HTTPS_PROXY` by default. On Node 24+, or 22.21+, set `NODE_USE_ENV_PROXY=1`, which also honors `NO_PROXY`. Older Node versions, including Node 20, cannot use a proxy this way: upgrade Node or use the offline installation. |
 | TLS or certificate error | For a company TLS proxy set `NODE_EXTRA_CA_CERTS=/path/to/company-ca.pem`, or on Node 22.19+ and 24.6+ set `NODE_USE_SYSTEM_CA=1`. Never set `NODE_TLS_REJECT_UNAUTHORIZED=0`. |
 | Setup was interrupted | Run the same command again. A partial catalog is never activated and an unfinished settings change is rolled back on the next run. |
+| Setup says the catalog version differs | The CLI was upgraded but the catalog was not. Run `skillpick update`, then setup again. See [migration](MIGRATION.md). |
+| `rollback` fails with `ENOENT ... previous` | No earlier catalog is retained, for example on a first install. Nothing was changed. |
+| Install is slow or runs out of space | The npm package is about 76 MB to download and 92 MB unpacked, before the catalog and models. Use a disk with several hundred MB free. |
+| Your own skill is not suggested | Private skills are searched only after `skillpick scan` in that project. Matching is by keyword, so use words from the skill's name or description. Run `skillpick refresh` after editing a skill. |
+| `update` or `try` returns HTTP 404 | No release exists for your CLI's version, which is normal for a source build. Install a published version, or use `update --offline-bundle`. |
+| Is the assistant really connected? | Claude Code: `claude mcp list` should show `skillpick ... Connected`. Codex: `codex mcp list` should list `skillpick`. For other apps, look for the five tools in the app's MCP settings. |
 | Another command is writing | Wait 30 seconds for a stale lock to expire and retry. |
 | Upgrade problem | `skillpick rollback` restores the previous catalog when retained. Install the corresponding published CLI version separately if needed. Restart clients. |
 
