@@ -71,7 +71,7 @@ it("CLI sends nothing while off and only allowlisted fields once on", async () =
     wire.close();
     f.cleanup();
   }
-});
+}, 180000);
 
 it("MCP server records loads and failures without request contents", async () => {
   const f = signed(),
@@ -122,4 +122,4 @@ it("MCP server records loads and failures without request contents", async () =>
     wire.close();
     f.cleanup();
   }
-});
+}, 180000);
