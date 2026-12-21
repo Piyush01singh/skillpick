@@ -1262,6 +1262,9 @@ footer img {
 #live label {
   font-weight: 600;
 }
+#live input::placeholder {
+  color: #abaec7;
+}
 #own-task {
   flex: 1;
   min-width: 0;
@@ -1271,6 +1274,7 @@ footer img {
   outline: none;
 }
 .note {
+  color: #b9bbd1;
   font-size: 0.85rem;
   margin-block: 6px;
 }
@@ -1293,6 +1297,7 @@ footer img {
 #own-hits .command {
   margin-top: 8px;
   max-width: 100%;
+  color: var(--ink);
 }
 #own-hits .command code {
   overflow-wrap: anywhere;
@@ -1370,6 +1375,7 @@ footer img {
   vertical-align: top;
 }
 .crumbs {
+  gap: 8px;
   font-size: 0.9rem;
   margin-bottom: 20px;
 }
