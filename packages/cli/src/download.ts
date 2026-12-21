@@ -2,6 +2,21 @@ import { setTimeout as wait } from "node:timers/promises";
 
 class PermanentError extends Error {}
 
+function reason(error: unknown) {
+  if (!(error instanceof Error)) return "network error";
+  const code = (error.cause as { code?: string } | undefined)?.code;
+  return code ? error.message + ": " + code : error.message;
+}
+
+// Node's fetch ignores proxy variables unless it is told to use them.
+export function proxyHint(env = process.env) {
+  const proxy =
+    env.HTTPS_PROXY || env.https_proxy || env.HTTP_PROXY || env.http_proxy;
+  return proxy && env.NODE_USE_ENV_PROXY !== "1"
+    ? " A proxy is configured. Set NODE_USE_ENV_PROXY=1 (Node 22.21+ or 24+) or see docs/TROUBLESHOOTING.md."
+    : "";
+}
+
 export function progress(message: string) {
   if (process.stderr.isTTY && !process.argv.includes("--json"))
     console.error(message);
@@ -14,14 +29,19 @@ export async function downloadFile(
   limit: number,
   pause: (ms: number) => Promise<void> = wait,
   random = Math.random,
+  idleMs = 60000,
 ) {
   for (let attempt = 1; ; attempt++) {
     let delay = 500 * 2 ** (attempt - 1) + Math.floor(random() * 250);
+    // Time out on a stalled connection, not on a slow one that keeps moving.
+    const stall = new AbortController();
+    const expire = () =>
+      stall.abort(new DOMException("No data received", "TimeoutError"));
+    const idle = setTimeout(expire, idleMs);
+    const cap = setTimeout(expire, 30 * 60000);
     try {
       progress(`Downloading ${label} (attempt ${attempt}/3)`);
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(120000),
-      });
+      const response = await fetch(url, { signal: stall.signal });
       if (!response.ok) {
         await response.body?.cancel().catch(() => {});
         const status = response.status;
@@ -60,6 +80,7 @@ export async function downloadFile(
         while (true) {
           const part = await reader.read();
           if (part.done) break;
+          idle.refresh();
           size += part.value.byteLength;
           if (size > limit) throw new PermanentError("Oversized " + label);
           chunks.push(part.value);
@@ -82,9 +103,13 @@ export async function downloadFile(
         throw error;
       if (attempt === 3)
         throw Error(
-          `${label} download failed after 3 attempts. Check your connection and retry skillpick update. (${error instanceof Error ? error.message : "network error"})`,
+          `${label} download failed after 3 attempts. Check your connection and retry skillpick update. (${reason(error)})` +
+            proxyHint(),
         );
       await pause(delay);
+    } finally {
+      clearTimeout(idle);
+      clearTimeout(cap);
     }
   }
 }

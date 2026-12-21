@@ -1,9 +1,11 @@
-import { fetchPreviewModels } from "./preview-models-download";
 import { formatSearch } from "./format";
 import { version } from "../../../package.json";
 import { telemetry } from "../../core/src/telemetry";
 import { Command, CommanderError } from "commander";
-import { downloadFile, progress } from "./download";
+import { progress } from "./download";
+import { addModels, download, onlineCatalog } from "./catalog";
+import { registerTry } from "./try";
+import { temporaryInstall } from "./temporary";
 import { confirm, multiselect, isCancel } from "@clack/prompts";
 
 import {
@@ -28,7 +30,29 @@ import { agent, agents } from "../../core/src/schema";
 import { stack, sha } from "../../core/src/router";
 import { serve, cards } from "../../server/src/server";
 import { adapter, install, transaction } from "./adapters";
-import { activate, rollback, release, preview } from "./update";
+import { activate, rollback, verify } from "./update";
+function setupSteps(ids: string[], detected: string[], temporary: boolean) {
+  const steps = temporary
+    ? ["npm install -g @piyush01singh/skillpick@latest", "skillpick setup"]
+    : ids.length
+      ? [
+          "Restart " + ids.join(", ") + " to load Skillpick.",
+          "Disconnect: skillpick uninstall --agent " +
+            ids.join(" ") +
+            " --keep-data",
+        ]
+      : [
+          "Connect an assistant: skillpick setup --yes --agent " +
+            (detected.join(" ") || "<id>"),
+        ];
+  if (!temporary)
+    steps.push(
+      'Search: skillpick search --human "Add Stripe payments"',
+      "Check: skillpick doctor",
+      "Refresh: skillpick update (skillpick rollback restores the previous catalog)",
+    );
+  return steps;
+}
 export async function run(argv: string[]) {
   let json = false;
   const cli = new Command("skillpick")
@@ -51,22 +75,9 @@ export async function run(argv: string[]) {
     );
   const agentOpt = "--agent <id...>";
   const selected = (xs: string[] = []) => xs.map((x) => agent.parse(x));
-  async function download(name: string) {
-    return downloadFile(
-      release + name,
-      name,
-      name === "manifest.json" ? 64 * 1024 ** 2 : 1024 ** 3,
-    );
-  }
-  async function onlineCatalog(light = false) {
-    const bundle = await download("offline.zip");
-    progress("Verifying catalog before activation…");
-    const id = activate(bundle);
-    if (preview && !light) await fetchPreviewModels(join(home, "versions", id));
-    return id;
-  }
   const pointer = join(home, "current");
-  const temporary = /(?:^|[\\/])_npx[\\/]/i.test(dist);
+  const temporary = temporaryInstall(dist);
+  registerTry(cli, print);
   function requireStablePath() {
     if (temporary)
       throw Error(
@@ -77,8 +88,9 @@ export async function run(argv: string[]) {
     .command("setup")
     .description("Prepare local search and optionally connect assistants")
     .option(agentOpt)
-    .option("--light", "skip optional preview model downloads")
+    .option("--light", "skip optional model downloads")
     .option("--yes", "use only the assistants explicitly selected")
+    .option("--dry-run", "show planned assistant changes without writing")
     .action(async (o) => {
       let ids = selected(o.agent);
       const interactive =
@@ -89,6 +101,14 @@ export async function run(argv: string[]) {
         process.stdout.isTTY;
       const existing = existsSync(pointer);
       const detected = agents.filter((id) => adapter(id).detect());
+      if (o.dryRun) {
+        print(
+          !existing || !ids.length
+            ? { agents: ids, detected, needsCatalog: !existing }
+            : { agents: ids, ...install(ids, new Store(), false, true) },
+        );
+        return;
+      }
       if (ids.length) requireStablePath();
       if (interactive) {
         console.error(
@@ -96,9 +116,9 @@ export async function run(argv: string[]) {
             ? "Reusing the installed catalog."
             : "Download the verified catalog from GitHub (~31 MB).",
         );
-        if (preview && !o.light)
+        if (!o.light)
           console.error(
-            "Missing models from Hugging Face may add ~59 MB. Allow extra disk space for unpacking and backups.",
+            "Missing models may add ~59 MB of downloads (--light skips them). Allow extra disk space for unpacking and backups.",
           );
         if (temporary)
           console.error(
@@ -139,13 +159,34 @@ export async function run(argv: string[]) {
         throw Error(
           "Catalog version differs from this CLI. Run skillpick update before setup.",
         );
-      if (existing && preview && !o.light) await fetchPreviewModels(db.root);
+      if (existing && !o.light) await addModels(db.root);
       progress("Initializing local search…");
       const { router, model } = await db.router();
       const query = "Create a GitHub Actions workflow for CI and CD";
       try {
         const example = await router.find(query, {});
+        if (!example.results.length)
+          console.error(
+            "The verification search returned no matches. Run skillpick update if this persists.",
+          );
+        if (interactive && ids.length) {
+          const plan = install(ids, db, false, true);
+          console.error(
+            plan.changed.length
+              ? "Planned changes:\n  " +
+                  plan.changed.join("\n  ") +
+                  "\nPrevious files are backed up in " +
+                  join(home, "backups")
+              : "Assistant settings are already up to date.",
+          );
+          if (
+            plan.changed.length &&
+            (await confirm({ message: "Apply these changes?" })) !== true
+          )
+            return;
+        }
         const connection = ids.length ? install(ids, db) : undefined;
+        const nextSteps = setupSteps(ids, detected, temporary);
         print({
           skills: db.data.skills.length,
           models: !!model,
@@ -154,20 +195,13 @@ export async function run(argv: string[]) {
           connection,
           query,
           example,
+          nextSteps,
         });
         if (!json) {
           console.error("Example search complete (" + example.engine + ").");
           if (example.engine === "keyword-only")
             console.error("Run skillpick update to add verified models.");
-          if (ids.length)
-            console.error(
-              "Restart connected assistants. Disconnect with skillpick uninstall --agent " +
-                ids.join(" ") +
-                " --keep-data.",
-            );
-          console.error(
-            "Check with skillpick doctor. Run skillpick update to refresh, or skillpick rollback if a previous catalog exists.",
-          );
+          console.error("Next steps:\n  " + nextSteps.join("\n  "));
         }
       } finally {
         await model?.close();
@@ -177,6 +211,7 @@ export async function run(argv: string[]) {
     .command("install")
     .option(agentOpt)
     .option("--offline-bundle <path>")
+    .option("--light", "the offline bundle carries no models")
     .option("--dry-run")
     .option("--yes")
     .action(async (o) => {
@@ -191,8 +226,11 @@ export async function run(argv: string[]) {
         });
         return;
       }
-      if (o.offlineBundle && !o.dryRun) activate(readFileSync(o.offlineBundle));
-      else if (!existsSync(pointer)) await onlineCatalog();
+      if (o.offlineBundle && !o.dryRun)
+        activate(readFileSync(o.offlineBundle), home, verify, {
+          light: o.light,
+        });
+      else if (!existsSync(pointer)) await onlineCatalog(o.light);
       const result = install(ids, new Store(), false, o.dryRun);
       if (!o.dryRun && !existsSync(join(home, "telemetry"))) {
         const yes =
@@ -213,11 +251,13 @@ export async function run(argv: string[]) {
     .option(agentOpt)
     .option("--keep-data")
     .action((o) => {
-      const result = install(selected(o.agent), undefined, true);
+      const ids = selected(o.agent);
+      const result = install(ids, undefined, true);
+      const ledger = join(home, "installed.json");
+      // A search-only installation never wrote a ledger.
       if (
         !o.keepData &&
-        existsSync(join(home, "installed.json")) &&
-        read(join(home, "installed.json")) === "{}"
+        (existsSync(ledger) ? read(ledger) === "{}" : !ids.length)
       ) {
         for (const name of [
           "current",
@@ -228,6 +268,9 @@ export async function run(argv: string[]) {
           "logs",
           "telemetry",
           "pending.jsonl",
+          ...(existsSync(home)
+            ? readdirSync(home).filter((x) => /^versions-.{6}$/.test(x))
+            : []),
         ])
           rmSync(join(home, name), { recursive: true, force: true });
       }
@@ -259,8 +302,9 @@ export async function run(argv: string[]) {
     });
   cli
     .command("update")
-    .option("--light", "skip optional preview model downloads")
+    .option("--light", "skip optional model downloads")
     .option("--check")
+    .option("--offline-bundle <path>", "activate a downloaded signed bundle")
     .action(async (o) =>
       print(
         o.check
@@ -270,7 +314,11 @@ export async function run(argv: string[]) {
                 sha(Buffer.from(await download("manifest.json"))) !==
                   read(pointer),
             }
-          : await onlineCatalog(o.light),
+          : o.offlineBundle
+            ? activate(readFileSync(o.offlineBundle), home, verify, {
+                light: o.light,
+              })
+            : await onlineCatalog(o.light),
       ),
     );
   cli.command("rollback").action(() => print(rollback()));

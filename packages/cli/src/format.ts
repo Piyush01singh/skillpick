@@ -36,3 +36,49 @@ export function formatSearch(reply: {
   lines.push("", "Local search · " + plain(reply.engine));
   return lines.join("\n");
 }
+
+export function formatTry(
+  result: Parameters<typeof formatSearch>[0] & {
+    query: string;
+    catalog: { version: string; cliVersion: string; skills: number };
+    cache: { path: string; bytes: number; remove: string };
+    nextSteps: string[];
+  },
+  { cached, connected }: { cached: boolean; connected: boolean },
+) {
+  const { catalog, cache } = result;
+  const lines = [
+    'Task: "' + plain(result.query) + '"',
+    "",
+    formatSearch(result),
+    "",
+    "Source: " +
+      (catalog.version === "unknown"
+        ? "local catalog without a release manifest, "
+        : "signed Skillpick " +
+          plain(catalog.version) +
+          " catalog from GitHub, ") +
+      catalog.skills +
+      " skills (" +
+      (cached ? "already cached, no download" : "downloaded and verified now") +
+      ")",
+    result.engine === "hybrid"
+      ? "Mode: hybrid (keyword search and local models)"
+      : "Mode: keyword-only (no models downloaded)",
+    "Cached: " +
+      cache.path +
+      " (" +
+      (cache.bytes / 1048576).toFixed(1) +
+      " MiB)",
+    "Remove: " +
+      cache.remove +
+      (connected ? " (also disconnects your connected assistants)" : ""),
+    "No assistant settings were changed.",
+  ];
+  if (catalog.version !== "unknown" && catalog.version !== catalog.cliVersion)
+    lines.push(
+      "This cache is older or newer than this CLI. Run skillpick update to match.",
+    );
+  lines.push("", "Keep it:", ...result.nextSteps.map((x) => "  " + x));
+  return lines.join("\n");
+}

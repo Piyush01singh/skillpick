@@ -1,0 +1,71 @@
+import type { Command } from "commander";
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { version } from "../../../package.json";
+import { stack } from "../../core/src/router";
+import { home, project, read, Store } from "../../core/src/store";
+import { onlineCatalog } from "./catalog";
+import { formatTry } from "./format";
+
+function size(path: string): number {
+  if (!existsSync(path)) return 0;
+  return readdirSync(path, { withFileTypes: true }).reduce((sum, item) => {
+    const child = join(path, item.name);
+    if (item.isDirectory()) return sum + size(child);
+    return item.isFile() ? sum + statSync(child).size : sum;
+  }, 0);
+}
+
+// Search only: it never touches assistant settings or project files.
+export function registerTry(cli: Command, print: (value: unknown) => void) {
+  cli
+    .command("try <task...>")
+    .description("Search real skills for a task without connecting assistants")
+    .action(async (words: string[]) => {
+      const cached = existsSync(join(home, "current"));
+      if (!cached) {
+        console.error("Downloading the signed catalog once, without models…");
+        await onlineCatalog(true);
+      }
+      const db = new Store();
+      const manifest = join(db.root, "manifest.json");
+      const { router, model } = await db.router();
+      try {
+        const query = words.join(" ");
+        const reply = await router.find(query, {
+          ...project(),
+          stack: stack(process.cwd()),
+        });
+        const connected =
+          existsSync(join(home, "installed.json")) &&
+          read(join(home, "installed.json")) !== "{}";
+        const result = {
+          query,
+          ...reply,
+          catalog: {
+            version: existsSync(manifest)
+              ? String(JSON.parse(read(manifest)).version)
+              : "unknown",
+            cliVersion: version,
+            skills: db.data.skills.length,
+            source: cached ? "cached" : "downloaded",
+          },
+          cache: {
+            path: home,
+            bytes: size(home),
+            remove: "npx -y @piyush01singh/skillpick@latest uninstall",
+          },
+          assistantsChanged: false,
+          nextSteps: [
+            "npm install -g @piyush01singh/skillpick@latest",
+            "skillpick setup",
+          ],
+        };
+        print(
+          cli.opts().json ? result : formatTry(result, { cached, connected }),
+        );
+      } finally {
+        await model?.close();
+      }
+    });
+}
