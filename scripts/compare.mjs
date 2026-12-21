@@ -449,6 +449,7 @@ if (wanted("install")) {
 if (wanted("first")) {
   // Cold npm cache and empty HOME to the first answer for one task.
   const samples = {};
+  const failures = [];
   const add = (name, v) => (samples[name] ??= []).push(v);
   for (let i = 0; i < runs; i++) {
     for (const [name, query] of [
@@ -525,14 +526,18 @@ if (wanted("first")) {
           "skillpick",
           ...a,
         );
-      const a = check(await exec("update"), "preview update");
-      const b = check(await exec("search", FIRST_QUERY), "preview search");
-      add("skillpickPreview4", {
-        ms: a.ms + b.ms,
-        bytes: a.bytes + b.bytes,
-        disk: size(box.root),
-        top: JSON.parse(b.stdout).results.map((x) => x.name),
-      });
+      const a = await exec("update");
+      // A failed catalog download is counted, not timed.
+      if (a.code !== 0) failures.push(a.stderr.trim().slice(-300));
+      else {
+        const b = check(await exec("search", FIRST_QUERY), "preview search");
+        add("skillpickPreview4", {
+          ms: a.ms + b.ms,
+          bytes: a.bytes + b.bytes,
+          disk: size(box.root),
+          top: JSON.parse(b.stdout).results.map((x) => x.name),
+        });
+      }
       box.done();
     }
     {
@@ -564,7 +569,9 @@ if (wanted("first")) {
     console.error(
       "first",
       i + 1,
-      Object.fromEntries(Object.entries(samples).map(([k, v]) => [k, v[i].ms])),
+      Object.fromEntries(
+        Object.entries(samples).map(([k, v]) => [k, v.at(-1).ms]),
+      ),
     );
   }
   results.first = {};
@@ -574,6 +581,7 @@ if (wanted("first")) {
       diskBytes: median(s.map((x) => x.disk)),
       samples: s,
     };
+  results.first.previewDownloadFailures = failures;
   save();
 }
 
