@@ -113,7 +113,7 @@ describe("index contents", () => {
       skill({ name: "tier", tier: "link-only" }),
       skill({ name: "pack", tier: "pack:security-research" }),
       skill({ name: "unknown", license: "Unknown" }),
-      skill({ name: "copy", canonical: false }),
+      skill({ name: "kept", id: "o/r/kept-0123456789ab" }),
     ]);
     expect(built.skills.map((row) => row[1])).toEqual(["kept"]);
   });

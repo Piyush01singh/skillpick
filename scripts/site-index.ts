@@ -13,7 +13,6 @@ export interface CatalogSkill {
   description: string;
   tier: string;
   link_only?: boolean;
-  canonical?: boolean;
   license: string;
   category: string;
   has_scripts: boolean;
@@ -36,14 +35,17 @@ const mostlyLatin = (text: string) =>
   (text.match(/[^\x20-\x7e\u2010-\u2027]/g)?.length ?? 0) < text.length * 0.02;
 
 export function buildIndex(skills: CatalogSkill[]) {
+  // One entry per repository and name: translations and editor specific
+  // copies of a guide would only crowd the results. Ids without a hash suffix
+  // sort first, which keeps the original.
+  const names = new Set<string>();
   const picked = skills
-    .filter(
-      (s) =>
-        redistributable(s) &&
-        s.canonical !== false &&
-        mostlyLatin(s.description),
-    )
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
+    .filter((s) => redistributable(s) && mostlyLatin(s.description))
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+    .filter((s) => {
+      const key = s.source.repo + " " + s.name;
+      return !names.has(key) && !!names.add(key);
+    });
   const repos: [string, string][] = [];
   const rows = picked.map((s) => {
     let repo = repos.findIndex(
