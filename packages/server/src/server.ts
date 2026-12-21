@@ -313,7 +313,9 @@ export async function serve(
           .object({ id: string, light: z.boolean().optional() })
           .strict()
           .parse(args);
-        return store().loadSkill(p.id, p.light);
+        const loaded = await store().loadSkill(p.id, p.light);
+        void record({ action: "load", agent: host, skill_id: p.id });
+        return loaded;
       }
       case "read_skill_file": {
         const p = z.object({ id: string, path: string }).strict().parse(args);
@@ -361,6 +363,13 @@ export async function serve(
         ],
       };
     } catch {
+      const stages = {
+        find_skills: "search",
+        load_skill: "load",
+        read_skill_file: "load",
+      } as const;
+      const stage = stages[r.params.name as keyof typeof stages];
+      if (stage) void record({ action: "failure", stage, agent: host });
       return {
         isError: true,
         content: [

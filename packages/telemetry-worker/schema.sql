@@ -4,3 +4,4 @@ CREATE TABLE IF NOT EXISTS batches (
   events TEXT NOT NULL,
   PRIMARY KEY (install_id,day)
 );
+CREATE INDEX IF NOT EXISTS batches_day ON batches (day);

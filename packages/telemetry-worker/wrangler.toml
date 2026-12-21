@@ -1,0 +1,20 @@
+# Template only. Replace database_id before deploying. See
+# docs/TELEMETRY_OPERATOR.md.
+name = "skillpick-telemetry"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skillpick-telemetry"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+RETENTION_DAYS = "90"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+# Request logs would record IP addresses.
+[observability]
+enabled = false

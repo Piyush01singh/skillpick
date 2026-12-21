@@ -55,7 +55,11 @@ Sections 19 and 20 of the build brief. The initial audit found 20 Vitest cases. 
 | Runtime | Script skill without Bash | test/router.test.ts | filters and chains |
 | Runtime | Light fallback | test/audit.test.ts | returns light mode when bash is unavailable |
 | Runtime | Offline search | test/audit.test.ts | reports keyword-only offline and does not log a query secret |
-| Runtime | Clock skew | test/telemetry.test.ts | consent, clock skew, strict event data, rate limit and deletion |
+| Runtime | Clock skew and failed delivery | test/telemetry.test.ts | keeps the queue when delivery fails and keeps events recorded meanwhile |
+| Privacy | Telemetry off by default | test/telemetry.test.ts | collects and sends nothing until the user opts in |
+| Privacy | Private skill IDs | test/telemetry.test.ts | drops ids outside the signed public catalog |
+| Privacy | Outbound traffic, consent off and on | test/telemetry-wire.test.ts | CLI sends nothing while off and only allowlisted fields once on |
+| Privacy | Server-side retention | test/telemetry-worker.test.ts | deletes batches past retention on schedule |
 | Tools | Already installed | test/faults.test.ts | never launches a tool to detect it, discloses RTK ambiguity and account needs |
 | Tools | RTK collision | test/faults.test.ts | never launches a tool to detect it, discloses RTK ambiguity and account needs |
 | Tools | Detection never runs the tool | test/faults.test.ts | never launches a tool to detect it, discloses RTK ambiguity and account needs |
