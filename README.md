@@ -31,7 +31,7 @@ skillpick search "Make a website with Stripe payments and deploy it to Vercel"
 
 ## 1. Install Skillpick
 
-**Skillpick is in public preview.** Use `@latest` to get the current [npm release](https://www.npmjs.com/package/@piyush01singh/skillpick). Version `1.0.0-preview.3` adds MCP Registry support and keeps the multi-step search introduced in preview.2. Check your installed version before trying the example below.
+**Skillpick is in public preview.** Use `@latest` to get the current [npm release](https://www.npmjs.com/package/@piyush01singh/skillpick). Version `1.0.0-preview.4` introduces guided setup, download retries and optional human-readable search results. Check your installed version before trying the example below.
 
 You need [Node.js](https://nodejs.org/) 20 or newer and npm. Open PowerShell or a terminal and run:
 
@@ -42,7 +42,7 @@ skillpick update
 skillpick doctor
 ```
 
-**First run** · Budget about 31 MB for the preview.3 catalog and 59 MB for model downloads, plus the CLI and disk space for unpacking. Search works without an assistant. For a temporary trial with Node 20+, run these commands from the same account:
+**First run** · Budget about 31 MB for the preview.4 catalog and 59 MB for model downloads, plus the CLI and disk space for unpacking. Search works without an assistant. For a temporary trial with Node 20+, run these commands from the same account:
 
 ```sh
 npx -y @piyush01singh/skillpick@latest update
@@ -99,7 +99,7 @@ If you already configured the MCP server manually, use `npx skills add Piyush01s
 
 ## Guided setup and readable search
 
-Check `skillpick --help` and `skillpick search --help` for your installed version. The published preview.3 uses the steps above. In builds that list these options, `skillpick setup` walks you through local search and optional assistant connections. Use `skillpick setup --light` to skip new model downloads.
+Check `skillpick --help` and `skillpick search --help` for your installed version. On preview.3, use the steps above. Starting in preview.4, `skillpick setup` walks you through local search and optional assistant connections. Use `skillpick setup --light` to skip new model downloads.
 
 ```sh
 skillpick search --human "Create a GitHub Actions workflow for CI and CD"

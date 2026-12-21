@@ -6,6 +6,8 @@ const pins: Record<string, string> = {
     "eb297b5e2b8ecdefe1149f99f8c281a8587e9cd2e2dfa5630d34f91771a5f0a6",
   "v1.0.0-preview.3":
     "fc6c391c37c85fc261dbea12821e430741517d363744109602be9c74bb09eb1f",
+  "v1.0.0-preview.4":
+    "987075685f352c816611bbc2f37e28b299f86af25a7c0f30baffb38944a3f671",
 };
 
 export function releasePlan(

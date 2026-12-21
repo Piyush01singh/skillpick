@@ -7,12 +7,12 @@
     "url": "https://github.com/Piyush01singh/skillpick",
     "source": "github"
   },
-  "version": "1.0.0-preview.3",
+  "version": "1.0.0-preview.4",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@piyush01singh/skillpick",
-      "version": "1.0.0-preview.3",
+      "version": "1.0.0-preview.4",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },
       "packageArguments": [{ "type": "positional", "value": "serve" }]
