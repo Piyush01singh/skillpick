@@ -58,9 +58,11 @@ export function formatTry(
     "Source: " +
       (catalog.version === "unknown"
         ? "local catalog without a release manifest, "
-        : "signed Skillpick " +
-          plain(catalog.version) +
-          " catalog from GitHub, ") +
+        : cached
+          ? "Skillpick " + plain(catalog.version) + " catalog on this computer, "
+          : "signed Skillpick " +
+            plain(catalog.version) +
+            " catalog from GitHub, ") +
       catalog.skills +
       " skills (" +
       (cached ? "already cached, no download" : "downloaded and verified now") +

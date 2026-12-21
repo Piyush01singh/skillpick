@@ -441,8 +441,9 @@ ${cards(collections.map((c) => [`${c.name}/`, c.title, c.description]))}
 <tbody>
 ${rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join("")}</tr>`).join("\n")}
 </tbody></table></div>`;
+  const COMPARISON = REPOSITORY + "/blob/main/docs/COMPARISON.md";
   const reviewed =
-    "Checked against each project's public README on December 22, 2026. Tools change, so confirm details at the source. No speed, size or accuracy measurements are claimed here.";
+    "Checked against each project's public README on December 22, 2026. Tools change, so confirm details at the source. Speed and size measurements, including where Skillpick loses, are published separately in the repository.";
   pages.push({
     path: "compare/vercel-skills/",
     title: "Skillpick and Vercel Skills compared | Skillpick",
@@ -453,6 +454,7 @@ ${rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join("")}</tr>`).
       "Vercel Skills, run as npx skills, is a package manager for skills: you add them from git repositories or local paths, update them and remove them. Skillpick is a search and routing tool: you describe a task and it suggests up to three guides from a catalog, without installing them all.",
       reviewed,
     )}
+<p>${link(COMPARISON, "Measured results, method and limits")}</p>
 ${table(
   ["Question", "Vercel Skills 1.12", "Skillpick"],
   [
@@ -475,6 +477,16 @@ ${table(
       "Source of skills",
       "Any repository or local path you choose",
       "A signed catalog snapshot",
+    ],
+    [
+      "Private skills",
+      "Installs from local paths and private repositories",
+      "Searches local folders after skillpick scan (1.0.0, not released yet)",
+    ],
+    [
+      "Download size",
+      "About 1 MB",
+      "About 76 MB, plus the catalog on first use",
     ],
     [
       "Telemetry",
@@ -514,6 +526,7 @@ ${list([
       "OpenSkills installs SKILL.md folders and lists them in AGENTS.md, so agents that read that file can load a skill with a shell command. Skillpick keeps a searchable catalog outside your project and answers a task description with a short list over the command line or MCP.",
       reviewed,
     )}
+<p>${link(COMPARISON, "Measured results, method and limits")}</p>
 ${table(
   ["Question", "OpenSkills 1.5", "Skillpick"],
   [
@@ -535,7 +548,7 @@ ${table(
     [
       "Private skills",
       "Installs from local paths and private repositories",
-      "Preview releases search the catalog only",
+      "Searches local folders after skillpick scan (1.0.0, not released yet)",
     ],
     ["License", "Apache-2.0", "MIT"],
   ],

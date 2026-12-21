@@ -167,7 +167,7 @@ export function rollback(state = home) {
   return transaction(state, () => {
     const p = join(state, "current"),
       old = join(state, "previous"),
-      id = read(old);
+      id = existsSync(old) ? read(old) : "";
     if (!/^[0-9a-f]{64}$/.test(id)) throw Error("No valid previous version");
     new Store(join(state, "versions", id));
     const was = read(p);

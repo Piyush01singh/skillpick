@@ -32,7 +32,8 @@
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Compare</a></nav>
 <h1>Skillpick and Vercel Skills</h1>
 <p>Vercel Skills, run as npx skills, is a package manager for skills: you add them from git repositories or local paths, update them and remove them. Skillpick is a search and routing tool: you describe a task and it suggests up to three guides from a catalog, without installing them all.</p>
-<p>Checked against each project's public README on December 22, 2026. Tools change, so confirm details at the source. No speed, size or accuracy measurements are claimed here.</p>
+<p>Checked against each project's public README on December 22, 2026. Tools change, so confirm details at the source. Speed and size measurements, including where Skillpick loses, are published separately in the repository.</p>
+<p><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/COMPARISON.md">Measured results, method and limits</a></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
 <thead><tr><th>Question</th><th>Vercel Skills 1.12</th><th>Skillpick</th></tr></thead>
 <tbody>
@@ -40,6 +41,8 @@
 <tr><td>Finding skills</td><td>skills find searches the skills.sh directory</td><td>Searches a catalog stored on your computer</td></tr>
 <tr><td>Assistants</td><td>78, according to its README</td><td>7 with tested configuration writers</td></tr>
 <tr><td>Source of skills</td><td>Any repository or local path you choose</td><td>A signed catalog snapshot</td></tr>
+<tr><td>Private skills</td><td>Installs from local paths and private repositories</td><td>Searches local folders after skillpick scan (1.0.0, not released yet)</td></tr>
+<tr><td>Download size</td><td>About 1 MB</td><td>About 76 MB, plus the catalog on first use</td></tr>
 <tr><td>Telemetry</td><td>Anonymous, on unless disabled by environment variable</td><td>Off unless you opt in</td></tr>
 <tr><td>Node.js</td><td>22.20 or later</td><td>20 or later</td></tr>
 </tbody></table></div>
