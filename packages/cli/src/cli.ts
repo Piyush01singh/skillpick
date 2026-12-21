@@ -94,7 +94,7 @@ export async function run(argv: string[]) {
         console.error(
           existing
             ? "Reusing the installed catalog."
-            : "Download the verified catalog from GitHub (~31 MB in preview.3).",
+            : "Download the verified catalog from GitHub (~31 MB).",
         );
         if (preview && !o.light)
           console.error(

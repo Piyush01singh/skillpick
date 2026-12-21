@@ -1,6 +1,6 @@
-# Guided setup from a build containing the setup command
+# Guided setup in preview.4 and later
 
-Check `skillpick --help` first. Published preview.3 uses `skillpick update`, `skillpick doctor` and `skillpick install --agent codex` instead.
+Check `skillpick --help` first. Older preview.3 uses `skillpick update`, `skillpick doctor` and `skillpick install --agent codex` instead.
 
 - Run `skillpick setup` from a stable installation. Leave the assistant selection empty for search only. Confirm before writing. The CLI checks the catalog, reports model availability and runs a real example.
 - Run `skillpick setup --yes --agent codex cursor` for explicit unattended configuration. Restart those applications. With CI=true, setup skips interactive prompts even in a terminal. Without an explicit list unattended setup configures no assistants. Telemetry consent stays unchanged.
