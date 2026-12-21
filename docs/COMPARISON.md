@@ -58,7 +58,8 @@ node scripts/compare.mjs --candidate piyush01singh-skillpick-1.0.0.tgz \
 
 It needs a copy of the built catalog, downloads about 1.5 GB at five runs and
 takes about half an hour. Raw results: [run1](comparison/run1.json),
-[run2](comparison/run2.json).
+[run2](comparison/run2.json); [run3](comparison/run3.json) repeats only the
+relevance section after the last routing changes.
 
 ## Clean global install
 
@@ -131,7 +132,9 @@ Read with care:
 - The two tools search different catalogs.
 - Name matching misses good answers, for example `pr-review-expert` for a
   security review.
-- The candidate shows no gain over preview.4 here. Re-run after routing changes.
+- The candidate shows no gain over preview.4 here. A rerun of this section with
+  the routing changes included gave the same totals
+  ([run3](comparison/run3.json)).
 
 ## Private skills
 

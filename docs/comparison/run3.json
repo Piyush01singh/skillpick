@@ -1,0 +1,542 @@
+{
+  "environment": {
+    "date": "2026-12-21T22:33:22.800Z",
+    "node": "v22.16.0",
+    "os": "win32 10.0.26300",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11300H @ 3.10GHz x8",
+    "memoryGiB": 16,
+    "runs": 5,
+    "pins": {
+      "skills": "skills@1.12.1",
+      "openskills": "openskills@1.5.0",
+      "preview": "@piyush01singh/skillpick@1.0.0-preview.4",
+      "candidate": "local npm pack, unpublished"
+    },
+    "candidateTarballBytes": 75641264
+  },
+  "relevance": {
+    "tasks": 12,
+    "goals": 27,
+    "modes": {
+      "candidate": {
+        "goalsCovered": 18,
+        "tasksFullyCovered": 5
+      },
+      "preview4": {
+        "goalsCovered": 18,
+        "tasksFullyCovered": 5
+      },
+      "skillsTask": {
+        "goalsCovered": 4,
+        "tasksFullyCovered": 0
+      },
+      "skillsTaskAll": {
+        "goalsCovered": 4,
+        "tasksFullyCovered": 0
+      },
+      "skillsPerGoal": {
+        "goalsCovered": 27,
+        "tasksFullyCovered": 12
+      }
+    },
+    "rows": [
+      {
+        "task": "Build a Next.js landing page, take payments with Stripe and deploy it to Vercel",
+        "goals": 3,
+        "results": {
+          "candidate": [
+            "landing-page-generator",
+            "stripe-integration",
+            "vercel-deploy"
+          ],
+          "preview4": [
+            "landing-page-generator",
+            "stripe-integration",
+            "vercel-deploy"
+          ],
+          "skillsTask": [
+            "vercel-react-best-practices"
+          ],
+          "skillsTaskAll": [
+            "vercel-react-best-practices"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "vercel-react-best-practices",
+            "vercel-react-view-transitions",
+            "vercel-optimize"
+          ],
+          [
+            "stripe-payments",
+            "stripe-dunning-failed-payments",
+            "stripe-payments"
+          ],
+          [
+            "deploy-to-vercel",
+            "access-protected-vercel-deployment",
+            "vercel-deploy"
+          ]
+        ],
+        "covered": {
+          "candidate": 3,
+          "preview4": 3,
+          "skillsTask": 2,
+          "skillsTaskAll": 2,
+          "skillsPerGoal": 3
+        }
+      },
+      {
+        "task": "Write Playwright tests for checkout and run them in GitHub Actions",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "e2e-testing-patterns"
+          ],
+          "preview4": [
+            "e2e-testing-patterns"
+          ],
+          "skillsTask": [
+            "tdd",
+            "code-review"
+          ],
+          "skillsTaskAll": [
+            "tdd",
+            "code-review"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "playwright-testing",
+            "playwright-testing",
+            "playwright-e2e-testing"
+          ],
+          [
+            "github-actions",
+            "github-actions-hardening",
+            "github-actions-templates"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Design a PostgreSQL schema and speed up our slow queries",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "postgresql-table-design",
+            "postgres-patterns",
+            "sql-database-assistant"
+          ],
+          "preview4": [
+            "postgresql-table-design",
+            "postgres-patterns",
+            "sql-database-assistant"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "postgresql-code-review",
+            "postgresql-table-design",
+            "postgres-patterns"
+          ],
+          [
+            "sql-query-optimization",
+            "sql-query-optimization",
+            "sql-query-optimization"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Containerize our Node service with Docker and deploy it to Kubernetes",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "docker-patterns",
+            "docker-project-foundations",
+            "senior-devops"
+          ],
+          "preview4": [
+            "docker-patterns",
+            "docker-project-foundations",
+            "senior-devops"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "multi-stage-dockerfile",
+            "docker-patterns",
+            "docker-compose-patterns"
+          ],
+          [
+            "azure-kubernetes",
+            "kubernetes-specialist",
+            "kubernetes-patterns"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Add authentication to a FastAPI app and write API documentation",
+        "goals": 3,
+        "results": {
+          "candidate": [
+            "fastapi-patterns",
+            "spec-to-repo",
+            "technical-writer"
+          ],
+          "preview4": [
+            "fastapi-patterns",
+            "spec-to-repo",
+            "technical-writer"
+          ],
+          "skillsTask": [
+            "entra-app-registration",
+            "appinsights-instrumentation",
+            "entra-agent-id"
+          ],
+          "skillsTaskAll": [
+            "entra-app-registration",
+            "appinsights-instrumentation",
+            "entra-agent-id"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "fastapi",
+            "fastapi-templates",
+            "fastapi-python"
+          ],
+          [
+            "two-factor-authentication-best-practices",
+            "authentication",
+            "authentication"
+          ],
+          [
+            "spring-boot-openapi-documentation",
+            "api-documentation-generator",
+            "api-documentation"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 3
+        }
+      },
+      {
+        "task": "Review this pull request for security problems and performance regressions",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "pr-review-expert",
+            "code-review-and-quality",
+            "ponytail-review"
+          ],
+          "preview4": [
+            "pr-review-expert",
+            "code-review-and-quality",
+            "ponytail-review"
+          ],
+          "skillsTask": [
+            "diagnosing-bugs",
+            "code-review",
+            "cpp-review"
+          ],
+          "skillsTaskAll": [
+            "diagnosing-bugs",
+            "code-review",
+            "cpp-review"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "security-review",
+            "security-review",
+            "security-review"
+          ],
+          [
+            "performance-review",
+            "vercel-react-best-practices",
+            "code-review"
+          ]
+        ],
+        "covered": {
+          "candidate": 0,
+          "preview4": 0,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Make our React dashboard accessible and add dark mode",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "ui-styling",
+            "react-patterns",
+            "tailwindcss-development"
+          ],
+          "preview4": [
+            "ui-styling",
+            "react-patterns",
+            "tailwindcss-development"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "accessibility",
+            "better-accessibility",
+            "flutter-improving-accessibility"
+          ],
+          [
+            "dark-mode-theming",
+            "frontend-theming-dark-light-mode",
+            "dark-mode-theming"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Create an Expo mobile app with push notifications and publish it to the app stores",
+        "goals": 3,
+        "results": {
+          "candidate": [
+            "react-native-architecture",
+            "mobile-release",
+            "appllama-app-design-skill"
+          ],
+          "preview4": [
+            "react-native-architecture",
+            "mobile-release",
+            "appllama-app-design-skill"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "expo-react-native-typescript",
+            "expo-react-native-performance",
+            "expo-react-native-javascript-best-practices"
+          ],
+          [
+            "push-notifications",
+            "capacitor-push-notifications",
+            "capacitor-push-notifications"
+          ],
+          [
+            "ios-app-store-release",
+            "asc-appstore-release",
+            "app-store-release"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 3
+        }
+      },
+      {
+        "task": "Set up error monitoring and write an incident runbook",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "incident-runbook-templates",
+            "shipping-and-launch",
+            "runbook-generator"
+          ],
+          "preview4": [
+            "incident-runbook-templates",
+            "shipping-and-launch",
+            "runbook-generator"
+          ],
+          "skillsTask": [
+            "incidents"
+          ],
+          "skillsTaskAll": [
+            "incidents"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "monitoring-terminal-errors",
+            "error-monitoring",
+            "error-monitoring"
+          ],
+          [
+            "incident-runbook-templates",
+            "incident-runbook-generator",
+            "incident-runbook-templates"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "preview4": 1,
+          "skillsTask": 1,
+          "skillsTaskAll": 1,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Send transactional email from our app and track product analytics",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "product-analytics",
+            "email-template-builder",
+            "analytics"
+          ],
+          "preview4": [
+            "product-analytics",
+            "email-template-builder",
+            "analytics"
+          ],
+          "skillsTask": [
+            "appinsights-instrumentation"
+          ],
+          "skillsTaskAll": [
+            "appinsights-instrumentation"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "transactional-email",
+            "sending-transactional-emails",
+            "sending-transactional-emails"
+          ],
+          [
+            "instrument-product-analytics",
+            "product-analytics",
+            "cx-product-analytics"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Debug a failing test, fix the bug and commit with a clear message",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "debugging-and-error-recovery",
+            "diagnosing-bugs",
+            "commit"
+          ],
+          "preview4": [
+            "debugging-and-error-recovery",
+            "diagnosing-bugs",
+            "commit"
+          ],
+          "skillsTask": [
+            "tdd",
+            "diagnosing-bugs",
+            "code-review"
+          ],
+          "skillsTaskAll": [
+            "tdd",
+            "diagnosing-bugs",
+            "code-review"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "systematic-debugging",
+            "debugging-and-error-recovery",
+            "supabase"
+          ],
+          [
+            "commit-message-storyteller",
+            "nestjs-git-commit-pr-message",
+            "git-commit-message"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "preview4": 2,
+          "skillsTask": 1,
+          "skillsTaskAll": 1,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Write Terraform for AWS and keep cloud costs under control",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "terraform-module-library",
+            "cost-optimization",
+            "aws-solution-architect"
+          ],
+          "preview4": [
+            "terraform-module-library",
+            "cost-optimization",
+            "aws-solution-architect"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "terraform-style-guide",
+            "terraform-test",
+            "terraform-azurerm-set-diff-analyzer"
+          ],
+          [
+            "google-cloud-waf-cost-optimization",
+            "database-cloud-optimization-cost-optimize",
+            "cloud-cost-optimization"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      }
+    ]
+  }
+}
