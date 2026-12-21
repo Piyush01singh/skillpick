@@ -1,0 +1,47 @@
+# Changelog
+
+## 1.0.0
+
+First stable release. To move from a preview, read [Migration](docs/MIGRATION.md).
+
+### Added
+
+- `skillpick try` searches the real catalog in one command without connecting an
+  assistant.
+- `skillpick setup --dry-run` shows the files setup would change.
+- `skillpick scan` and `refresh` make skills on your machine searchable.
+  `import` adds skills from a public GitHub repository at a pinned commit,
+  `recommend` suggests skills for a project and `collection` installs five
+  pinned sets. See [private skills](docs/LOCAL_SKILLS.md).
+- Stable releases ship `light.zip`, the catalog without model weights.
+- Stable catalogs are verified in Node with the Sigstore libraries in the
+  package. Cosign is not needed. Models are part of the signed release bundle.
+- Optional telemetry, off by default, with `telemetry show` and
+  `telemetry delete`. No collector address ships with Skillpick. See
+  [privacy](docs/PRIVACY.md).
+- A container build from source, and a website with a search that runs in the
+  browser.
+
+### Changed
+
+- Private skills can appear in search results and MCP replies after you run
+  `skillpick scan`. Their ids start with `local/`.
+- Setup stops before writing assistant settings if the installed catalog and the
+  CLI have different versions. Run `skillpick update` first.
+- A router skill already installed by the Skills CLI is adopted instead of
+  reported as a conflict.
+
+### Compatibility
+
+The command names, JSON search output and the five MCP tools from
+1.0.0-preview.4 remain. Search results can differ from the preview.
+
+## 1.0.0-preview.4
+
+Guided `setup`, download retries and `search --human`.
+
+## Earlier previews
+
+`1.0.0-preview.1` to `preview.3`: the signed catalog, hybrid search, the MCP
+server and assistant installers. See the
+[GitHub releases](https://github.com/Piyush01singh/skillpick/releases).
