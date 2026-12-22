@@ -104,6 +104,16 @@ const skills = [
 describe("Natural-language edge cases & robustness", () => {
   const router = new Router(skills);
 
+  it("leaves real words that resemble technical terms alone", () => {
+    for (const q of [
+      "nestjs guard for the preview route",
+      "add motion to the iphone screen",
+      "call openai from a kotlin coroutine",
+      "wine tasting on the vineyard page",
+    ])
+      expect(normalizeQuery(q)).toBe(q);
+  });
+
   it("handles typos and informal language via general edit-distance normalization", async () => {
     expect(normalizeQuery("buld me a webiste")).toContain("build");
     expect(normalizeQuery("buld me a webiste")).toContain("website");

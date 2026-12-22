@@ -643,6 +643,13 @@ const langBridges: [RegExp, string][] = [
   [/を|に|する/g, " "],
 ];
 
+// Real words one letter away from a technical term. Correcting them changes the
+// request: "nestjs" is not a typo of "nextjs".
+const realWords = new Set(
+  "action backed clutter commerce coroutine coroutines fasting flatter guild iphone lasting motion motions nestjs nesting notions openai pasting postures preact preview previews reach reacts reactor reactors redact resting sparks strip strips tasting texting vesting wasting".split(
+    " ",
+  ),
+);
 export function normalizeQuery(q: string) {
   let out = q;
   for (const [re, rep] of langBridges) out = out.replace(re, rep);
@@ -653,7 +660,12 @@ export function normalizeQuery(q: string) {
     .replace(/\beror\b/g, "error")
     .replace(/\bpls\b/g, "please");
   out = out.replace(/\b([a-z]{5,18})\b/g, (word) => {
-    if (domainSet.has(word) || informative(word) === false) return word;
+    if (
+      domainSet.has(word) ||
+      realWords.has(word) ||
+      informative(word) === false
+    )
+      return word;
     if (word.length === 5) {
       const shortTargets = ["vercel", "stripe", "phone", "react", "build"];
       const match = shortTargets.find((v) => edit1(word, v));

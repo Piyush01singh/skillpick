@@ -7,7 +7,10 @@ import { options } from "./router";
 import { EvidenceIndex, informative, tokens } from "./evidence";
 import { CapabilityIndex, type CapabilityLookup } from "./capabilities";
 import {
+  detailed,
+  isDetailed,
   promoteNamed,
+  rankDetailed,
   rankCandidates,
   type CandidateSignals,
   type RankerWeights,
@@ -340,7 +343,7 @@ export class AdaptiveIndex {
     }
     this.trace?.(q, shortlist);
     if (this.ranker && this.intents && this.vocabulary)
-      return this.fuse(this.ranker, shortlist, cascade, picks);
+      return this.fuse(this.ranker, shortlist, cascade, picks, isDetailed(q));
     return cascade;
   }
 
@@ -809,6 +812,7 @@ export class AdaptiveIndex {
     { list, terms: termCount }: ReturnType<AdaptiveIndex["collect"]>,
     cascade: Map<string, number> & { uncertain?: boolean },
     picks: string[],
+    long: boolean,
   ) {
     const result: Map<string, number> & {
       uncertain?: boolean;
@@ -820,7 +824,8 @@ export class AdaptiveIndex {
       ? promoteNamed(rankCandidates(w, signals, termCount), signals)
       : [];
     const top = order[0]?.[0] ?? 0;
-    if (top < w.suppress) {
+    const sentence = long && list.length ? rankDetailed(signals, termCount) : undefined;
+    if (top < w.suppress || sentence?.weak) {
       // Confident that no skill applies: block every fallback too.
       result.learned = true;
       result.uncertain = true;
@@ -831,6 +836,7 @@ export class AdaptiveIndex {
     // Only a cascade pick the router would display counts as an answer
     // (router score 0.86 * relevance + quality >= 0.56 needs ~0.64).
     if (picks.length && cascade.get(picks[0])! >= 0.64) {
+      if (sentence) return this.fuseDetailed(list, sentence.order, cascade, picks);
       const id = picks[0];
       const value = cascade.get(id)!;
       result.certainty =
@@ -870,6 +876,42 @@ export class AdaptiveIndex {
       if (result.has(id) || families.has(family)) continue;
       families.add(family);
       result.set(id, Math.min(cascade.get(id)!, ceiling - 0.01 * result.size));
+    }
+    return result;
+  }
+
+  // A detailed request: order by the weighted signals. The cascade's pick stays
+  // when it is close to the best score or the request names it.
+  private fuseDetailed(
+    list: ReturnType<AdaptiveIndex["collect"]>["list"],
+    order: (readonly [number, number])[],
+    cascade: Map<string, number>,
+    picks: string[],
+  ) {
+    const result: Map<string, number> & {
+      uncertain?: boolean;
+      learned?: boolean;
+      certainty?: number;
+    } = new Map();
+    const at = order.findIndex(([, i]) => list[i].s.id === picks[0]);
+    const keep =
+      at >= 0 &&
+      (list[order[at][1]].signals.exact === 2 ||
+        Math.log(order[0][0] / order[at][0]) < detailed.lead);
+    const first = keep ? order[at] : order[0];
+    const id = list[first[1]].s.id;
+    result.learned = true;
+    result.certainty = first[0];
+    let ceiling = keep ? cascade.get(id)! : 0.68 + 0.31 * first[0];
+    result.set(id, ceiling);
+    const families = new Set([list[first[1]].s.family]);
+    for (const [p, i] of order) {
+      if (result.size >= 3) break;
+      const { s } = list[i];
+      if (families.has(s.family)) continue;
+      families.add(s.family);
+      ceiling = Math.min(0.68 + 0.31 * p, ceiling - 0.01);
+      result.set(s.id, ceiling);
     }
     return result;
   }

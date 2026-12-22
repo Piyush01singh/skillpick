@@ -236,6 +236,50 @@ export function promoteNamed(
   return out;
 }
 
+// Requests of a full sentence or more carry enough evidence for a plain
+// weighted sum of the retrieval signals to order guides better than the rule
+// cascade, whose rules suit short keyword requests. Weights were fitted on
+// catalog prompts and situational requests (benchmarks/ROUTING.md).
+export const detailed = {
+  words: 12,
+  dense: 0.35,
+  header: 0.2,
+  support: 0.025,
+  best: 0.27,
+  // Turns score differences into probabilities.
+  scale: 26.7,
+  // Lead, in the same scaled units, needed to replace the cascade's pick.
+  lead: 0.5,
+  // Below this no guide is close enough to answer.
+  floor: 1.1,
+};
+
+export const isDetailed = (q: string) =>
+  q.split(/\s+/).filter(Boolean).length >= detailed.words;
+
+// Returns [probability, candidate index] pairs, best first, and whether even
+// the best candidate is too weak.
+export function rankDetailed(list: CandidateSignals[], terms: number) {
+  const scores = list.map(
+    (c) =>
+      c.intent +
+      detailed.dense * c.dense +
+      detailed.header * c.header +
+      (detailed.support * c.support) / Math.sqrt(Math.max(1, terms)) +
+      detailed.best * c.best,
+  );
+  const { probabilities } = softmax(
+    scores.map((x) => x * detailed.scale),
+    -Infinity,
+  );
+  return {
+    weak: Math.max(-Infinity, ...scores) < detailed.floor,
+    order: probabilities
+      .map((p, i) => [p, i] as const)
+      .sort((a, b) => b[0] - a[0] || a[1] - b[1]),
+  };
+}
+
 function validStage(w: StageWeights | undefined) {
   const finite = (xs: unknown): xs is number[] =>
     Array.isArray(xs) && xs.every((x) => Number.isFinite(x));
