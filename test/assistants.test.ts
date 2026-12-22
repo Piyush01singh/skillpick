@@ -304,3 +304,58 @@ it("reports assistants the telemetry collector does not know as unknown", async 
     "codex",
   ]);
 });
+
+describe("an entry the assistant or user added settings to", () => {
+  const path = (id: Agent) => adapter(id, f.dir).mcpConfig();
+  const edit = (id: Agent, key: string, value: unknown) => {
+    const raw = JSON.parse(read(path(id)));
+    raw.mcpServers.skillpick[key] = value;
+    atomic(path(id), JSON.stringify(raw, null, 2));
+  };
+
+  it("keeps the settings on reinstall and never blocks uninstall", () => {
+    run(["cursor", "kiro"]);
+    edit("kiro", "autoApprove", ["find_skills"]);
+    run(["cursor", "kiro"]);
+    expect(JSON.parse(read(path("kiro"))).mcpServers.skillpick).toEqual({
+      ...value("kiro", process.execPath, server),
+      autoApprove: ["find_skills"],
+    });
+    run([], true);
+    for (const id of ["cursor", "kiro"] as const)
+      expect(existsSync(path(id)) ? read(path(id)) : "").not.toContain(
+        "skillpick",
+      );
+  });
+
+  it("leaves a replaced entry alone but disconnects the others", () => {
+    run(["cursor", "kiro"]);
+    edit("kiro", "command", "their-own-server");
+    expect(() => run(["kiro"])).toThrow(/edited skillpick entry for kiro/);
+    expect(run([], true).hints.join()).toContain("Kept the changed");
+    expect(read(path("kiro"))).toContain("their-own-server");
+    expect(existsSync(path("cursor"))).toBe(false);
+    expect(JSON.parse(read(join(f.home, "installed.json")))).toEqual({});
+  });
+
+  it("handles extra Codex keys and sub-tables without touching its neighbours", () => {
+    const before =
+      '# mine\nmodel = "x"\n\n[mcp_servers.other]\ncommand = "o"\n';
+    atomic(path("codex"), before);
+    run(["codex"]);
+    const after =
+      '\n# about tools\n[tools]\nweb = true\n\n[[list]]\nname = "a"\n';
+    atomic(
+      path("codex"),
+      read(path("codex")) +
+        'startup_timeout_sec = 20\n\n[mcp_servers.skillpick.env]\nA = "1"\n' +
+        after,
+    );
+    run(["codex"]);
+    expect(read(path("codex"))).toContain("startup_timeout_sec = 20");
+    run(["codex"], true);
+    expect(read(path("codex"))).not.toMatch(/skillpick|timeout|A = /);
+    expect(read(path("codex")).startsWith(before)).toBe(true);
+    expect(read(path("codex")).endsWith(after)).toBe(true);
+  });
+});

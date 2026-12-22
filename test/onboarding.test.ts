@@ -5,6 +5,7 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
@@ -91,6 +92,24 @@ it("opens a light catalog without vectors and combines light and index bundles",
     );
     expect(existsSync(vectors())).toBe(true);
     expect(read(join(activeRoot(state)!, model))).toBe("weights");
+  } finally {
+    f.cleanup();
+  }
+});
+
+it("repairs damaged files when the same release is downloaded again", () => {
+  const f = fake();
+  try {
+    const state = join(f.dir, "state");
+    const catalog = read(join(f.root, "catalog.json"));
+    activate(release(catalog), state, trust);
+    const root = activeRoot(state)!;
+    atomic(join(root, "bm25.json"), "damaged");
+    rmSync(join(root, model));
+    expect(() => new Store(root)).toThrow("Corrupt index");
+    activate(release(catalog), state, trust);
+    new Store(root);
+    expect(read(join(root, model))).toBe("weights");
   } finally {
     f.cleanup();
   }

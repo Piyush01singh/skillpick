@@ -72,7 +72,9 @@ Import downloads one archive of a public GitHub repository and records the
 commit it came from, the source URL and the license. The review lists each
 skill, its license and any scripts. Without a terminal, `--yes` is required.
 Skills without a recognized license are skipped unless you pass
-`--allow-unknown-license`. Running import again shows what changed and asks
+`--allow-unknown-license`. Running import again updates only the skills you
+chose before and lists new ones under `available`; add `--skill <name>` or `--all`
+to import those. It shows what changed and asks
 again before replacing it. `skillpick refresh --check-imports` compares
 imports with upstream without changing them.
 

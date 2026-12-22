@@ -139,9 +139,9 @@ export function activate(
         if (preview && prior) reusePreviewModels(prior, temp);
         renameSync(temp, target);
       } else
-        // A full download of the same release completes a light install.
+        // The same release again: complete a light install and repair damage.
         for (const f of manifest.files)
-          if (semantic(f.path) && !cachedFile(target, f)) {
+          if (!cachedFile(target, f)) {
             const data = cachedFile(temp, f);
             if (data) atomic(join(target, f.path), data);
           }

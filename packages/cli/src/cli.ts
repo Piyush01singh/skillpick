@@ -3,6 +3,7 @@ import { version } from "../../../package.json";
 import { record, telemetry } from "../../core/src/telemetry";
 import { Command, CommanderError } from "commander";
 import { progress } from "./download";
+import { missingFiles } from "./catalog";
 import { addModels, download, offlineCatalog, onlineCatalog } from "./catalog";
 import { addRuntime, installRuntime } from "./runtime";
 import { nativeAvailable } from "../../core/src/native";
@@ -18,6 +19,7 @@ import {
   rmSync,
 } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { zipSync } from "fflate";
 import {
   Store,
@@ -272,6 +274,7 @@ export async function run(argv: string[]) {
         !o.keepData &&
         (existsSync(ledger) ? read(ledger) === "{}" : !ids.length)
       ) {
+        const busy: string[] = [];
         for (const name of [
           "current",
           "previous",
@@ -290,7 +293,18 @@ export async function run(argv: string[]) {
             ? readdirSync(home).filter((x) => /^versions-.{6}$/.test(x))
             : []),
         ])
-          rmSync(join(home, name), { recursive: true, force: true });
+          try {
+            rmSync(join(home, name), { recursive: true, force: true });
+          } catch {
+            // Windows locks libraries that a running assistant has loaded.
+            busy.push(name);
+          }
+        if (busy.length)
+          throw Error(
+            "Assistants are disconnected, but some files are in use: " +
+              busy.join(", ") +
+              ". Close your assistants and run uninstall again.",
+          );
       }
       print(result);
     });
@@ -305,8 +319,10 @@ export async function run(argv: string[]) {
       );
       if (o.fix && ids.length) requireStablePath();
       const repair = o.fix && ids.length ? install(ids, db) : undefined;
+      if (o.fix && !missingFiles(db.root).length) await addRuntime();
       const { model } = await db.router();
       const ready = !!model;
+      const backend = model?.backend;
       await model?.close();
       print({
         node: process.execPath,
@@ -315,11 +331,7 @@ export async function run(argv: string[]) {
         skills: db.data.skills.length,
         models: ready,
         engine: ready ? "hybrid" : "keyword-only",
-        runtime: !ready
-          ? undefined
-          : nativeAvailable(dist)
-            ? "native"
-            : "portable",
+        runtime: backend,
         repair,
       });
     });
@@ -348,7 +360,17 @@ export async function run(argv: string[]) {
     .action(async (bundle?: string) => {
       if (bundle) installRuntime(readFileSync(bundle));
       else await addRuntime();
-      print({ runtime: nativeAvailable(dist) ? "native" : "portable" });
+      // Loading it is the only proof that it works on this computer.
+      const native =
+        nativeAvailable(dist) &&
+        (await import(pathToFileURL(join(dist, "cpu.mjs")).href).then(
+          () => true,
+          (error: Error) => {
+            console.error("The native runtime did not load: " + error.message);
+            return false;
+          },
+        ));
+      print({ runtime: native ? "native" : "portable" });
     });
   cli.command("rollback").action(() => print(rollback()));
   cli

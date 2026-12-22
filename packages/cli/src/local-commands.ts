@@ -189,6 +189,7 @@ export function registerLocal(
     )
     .option("--ref <ref>", "branch, tag or commit to pin")
     .option("-s, --skill <name...>", "import only these skills")
+    .option("--all", "also import skills not chosen before")
     .option("-y, --yes", "confirm without prompting")
     .option("--dry-run", "show the review without importing")
     .option("--allow-unknown-license")
@@ -199,12 +200,15 @@ export function registerLocal(
         ref: o.ref,
         skills: o.skill,
         allowUnknownLicense: o.allowUnknownLicense,
+        all: o.all,
       });
       const summary = {
         repo: plan.repo,
         commit: plan.commit,
         skills: plan.review,
         skipped: plan.skipped,
+        // Importing again updates earlier choices only.
+        ...(plan.available.length ? { available: plan.available } : {}),
       };
       if (o.dryRun) return print({ ...summary, imported: [] });
       if (!plan.items.length)

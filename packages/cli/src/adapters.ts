@@ -112,7 +112,9 @@ export function adapter(
   id: Agent,
   base = homedir(),
   // Another base is a sandbox, so this machine's folders do not apply to it.
-  env: NodeJS.ProcessEnv = base === homedir() ? process.env : {},
+  env: NodeJS.ProcessEnv = resolve(base) === resolve(homedir())
+    ? process.env
+    : {},
   platform: string = process.platform,
 ) {
   const restartHint = "Restart " + id + " to reload skills and MCP.";
@@ -200,32 +202,92 @@ function decode(id: Agent, raw: string) {
   const item = obj[key(id)]?.skillpick;
   return item === undefined ? undefined : JSON.parse(JSON.stringify(item));
 }
+type Entry = Record<string, unknown>;
+// Assistants add their own switches (disabled, autoApprove, timeouts) to the
+// entry. It is still ours while it starts the same program.
+const launch = (x: unknown) => [
+  (x as Entry | undefined)?.command,
+  (x as Entry | undefined)?.args,
+];
+const ours = (prev: unknown, owned: unknown) =>
+  !!prev &&
+  typeof prev === "object" &&
+  !!owned &&
+  isDeepStrictEqual(launch(prev), launch(owned));
+
+function mergeToml(raw: string, next: Entry | undefined, prev: unknown) {
+  const lines = raw.split(/(?<=\n)/);
+  const start = lines.findIndex((l) =>
+    /^\[mcp_servers\.skillpick\]/.test(l.trim()),
+  );
+  let end = start < 0 ? -1 : start + 1;
+  while (start >= 0 && end < lines.length) {
+    // The entry's own sub-tables, such as its env, belong to it.
+    const line = lines[end].trim();
+    if (/^\[/.test(line) && !/^\[mcp_servers\.skillpick\./.test(line)) break;
+    end++;
+  }
+  // Blank lines and comments before the next table belong to that table.
+  while (end > start + 1 && /^(#.*)?$/.test(lines[end - 1].trim())) end--;
+  if (!next) {
+    if (start >= 0) lines.splice(start, end - start);
+    return lines.join("");
+  }
+  const own = ["command", "args"].map(
+    (k) => k + " = " + JSON.stringify(next[k]) + "\n",
+  );
+  if (prev === undefined || start < 0)
+    return raw + "\n[mcp_servers.skillpick]\n" + own.join("");
+  const kept = lines
+    .slice(start + 1, end)
+    .filter((l) => !/^\s*(command|args)\s*=/.test(l));
+  lines.splice(start + 1, end - start - 1, ...own, ...kept);
+  return lines.join("");
+}
+// Everything in the file except our entry.
+function others(id: Agent, raw: string) {
+  const obj = (
+    id === "codex"
+      ? toml(raw)
+      : (parse(raw || "{}", [], { allowTrailingComma: true }) ?? {})
+  ) as Entry;
+  const rest = { ...((obj[key(id)] as Entry | undefined) ?? {}) };
+  delete rest.skillpick;
+  return { ...obj, [key(id)]: rest };
+}
 export function merge(id: Agent, raw: string, next: unknown, owned?: unknown) {
   const prev = decode(id, raw);
   if (isDeepStrictEqual(prev, next)) return raw;
-  if (!isDeepStrictEqual(prev, owned))
-    throw Error("Existing or edited skillpick entry for " + id);
-  let updated: string;
-  if (id === "codex") {
-    updated = raw.replace(
-      /^\[mcp_servers\.skillpick\][^\n]*\n(?:^(?:command|args) = .*\r?\n?){2}/m,
-      "",
+  // A missing entry was removed by hand, so there is nothing to protect.
+  if (prev !== undefined && !ours(prev, owned))
+    throw Error(
+      "Existing or edited skillpick entry for " +
+        id +
+        ". Remove that entry from its settings and retry.",
     );
-    if (next) {
-      const v = next as ReturnType<typeof value>;
-      updated +=
-        "\n[mcp_servers.skillpick]\ncommand = " +
-        JSON.stringify(v.command) +
-        "\nargs = " +
-        JSON.stringify(v.args) +
-        "\n";
-    }
-  } else
-    updated = applyEdits(
-      raw || "{}",
-      modify(raw || "{}", [key(id), "skillpick"], next, {}),
-    );
-  if (!isDeepStrictEqual(decode(id, updated), next))
+  const wanted = next
+    ? {
+        ...(next as Entry),
+        ...(prev as Entry | undefined),
+        ...Object.fromEntries(
+          ["command", "args"]
+            .filter((k) => k in (next as Entry))
+            .map((k) => [k, (next as Entry)[k]]),
+        ),
+      }
+    : undefined;
+  if (isDeepStrictEqual(prev, wanted)) return raw;
+  const updated =
+    id === "codex"
+      ? mergeToml(raw, wanted, prev)
+      : applyEdits(
+          raw || "{}",
+          modify(raw || "{}", [key(id), "skillpick"], wanted, {}),
+        );
+  if (
+    !isDeepStrictEqual(decode(id, updated), wanted) ||
+    !isDeepStrictEqual(others(id, raw), others(id, updated))
+  )
     throw Error("Cannot safely modify " + id);
   return updated;
 }
@@ -396,9 +458,15 @@ export function install(
           });
           for (const f of shared) f.after = after;
         } else if (prior && current === prior.after) after = prior.before;
-        else if (config && current && prior)
+        else if (config && current && prior) {
+          const found = decode(id, current);
+          if (found !== undefined && !ours(found, prior.entry)) {
+            // Now someone else's entry. It must not block other assistants.
+            hints.push("Kept the changed skillpick entry in " + p);
+            continue;
+          }
           after = merge(id, current, undefined, prior.entry);
-        else {
+        } else {
           hints.push("Preserved edited file " + p);
           continue;
         }

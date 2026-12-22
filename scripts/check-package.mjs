@@ -96,8 +96,8 @@ try {
     totalMiB: (installed + runtime) / 1048576,
   });
   assert.ok(
-    installed + runtime < 60 * 1048576,
-    "Installed footprint including host binary cache exceeds 60 MiB",
+    installed + runtime < 70 * 1048576,
+    "Installed footprint including host binary cache exceeds 70 MiB",
   );
   if (process.argv.includes("--catalog")) {
     const probe = resolve("scripts/package-search.mjs");

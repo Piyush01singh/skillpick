@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -8,11 +8,36 @@ import { names, type Models } from "./models";
 
 export const runtimeTarget = process.platform + "-" + process.arch;
 
+// The published libraries need glibc. Alpine and other musl systems do not
+// have it and use the portable build.
+let usesMusl: boolean | undefined;
+function musl() {
+  if (process.platform !== "linux") return false;
+  if (usesMusl === undefined) {
+    const report = process.report as typeof process.report & {
+      excludeNetwork?: boolean;
+    };
+    report.excludeNetwork = true;
+    const { header } = report.getReport() as {
+      header?: { glibcVersionRuntime?: string };
+    };
+    usesMusl = !header?.glibcVersionRuntime;
+  }
+  return usesMusl;
+}
+// A quick check. The loader and installer also compare digests.
+function complete(root: string, files: { file: string; bytes: number }[]) {
+  return files.every(
+    ({ file, bytes }) =>
+      statSync(join(root, file), { throwIfNoEntry: false })?.size === bytes,
+  );
+}
+
 // Where the native libraries pinned by this build live. Keep in step with
 // scripts/native-loader.cjs, which checks every digest before loading them.
 export function nativeRuntime(dist: string) {
   const list = join(dist, "ort", "files.json");
-  if (!existsSync(list)) return;
+  if (!existsSync(list) || musl()) return;
   const files: { file: string; bytes: number; hash: string }[] | undefined =
     JSON.parse(readFileSync(list, "utf8"))[runtimeTarget];
   if (!files) return;
@@ -22,7 +47,8 @@ export function nativeRuntime(dist: string) {
     files,
     root,
     // Local builds and the container image carry the libraries themselves.
-    ready: existsSync(root) || existsSync(join(dist, "ort", runtimeTarget)),
+    ready:
+      complete(root, files) || existsSync(join(dist, "ort", runtimeTarget)),
   };
 }
 // Without the pin list (tests, source runs) the installed module is used.
@@ -82,6 +108,7 @@ export async function nativeModels(
       return session.run(feeds);
     }
     return {
+      backend: "native",
       async embed(q) {
         const data = (await run(sessions[0], q)).last_hidden_state.data;
         if (!(data instanceof Float32Array) || data.length < 384)

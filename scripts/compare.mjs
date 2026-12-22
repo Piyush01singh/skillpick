@@ -413,6 +413,7 @@ function seed(box, light = false) {
 }
 
 const results = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : {};
+const earlier = results.environment;
 const save = () => writeFileSync(out, JSON.stringify(results, null, 2) + "\n");
 results.environment = {
   date: new Date().toISOString(),
@@ -425,6 +426,16 @@ results.environment = {
   candidateVersion: /-(\d+\.\d+\.\d+.*)\.tgz$/.exec(candidate)?.[1],
   candidateTarballBytes: statSync(candidate).size,
 };
+// One environment describes the whole file, so sections must share it.
+for (const field of ["pins", "candidateTarballBytes", "node", "cpu"])
+  if (
+    earlier &&
+    JSON.stringify(earlier[field]) !==
+      JSON.stringify(results.environment[field])
+  )
+    throw Error(
+      `${out} was measured with a different ${field}. Use a new --out`,
+    );
 const wanted = (name) => !only || only.includes(name);
 
 if (wanted("bundles")) {
@@ -688,11 +699,12 @@ if (wanted("relevance")) {
   const skills = await install("skills");
   const skillpick = await install("candidate");
   seed(skillpick.box);
+  const light = await install("candidate");
+  seed(light.box, true);
   const preview = await install("preview");
   check(await run(preview.box, [preview.cli, "update"]), "preview update");
   const ask = async (tool, query) => {
-    const t =
-      tool === "skills" ? skills : tool === "candidate" ? skillpick : preview;
+    const t = { skills, candidate: skillpick, light }[tool] ?? preview;
     const r = check(
       await run(t.box, [t.cli, tool === "skills" ? "find" : "search", query]),
       tool + " search",
@@ -705,6 +717,7 @@ if (wanted("relevance")) {
   for (const [task, intents] of TASKS) {
     const got = {
       candidate: (await ask("candidate", task)).slice(0, 3),
+      candidateLight: (await ask("light", task)).slice(0, 3),
       preview4: (await ask("preview", task)).slice(0, 3),
     };
     const all = await ask("skills", task);
@@ -738,7 +751,7 @@ if (wanted("relevance")) {
       goalsCovered: rows.reduce((a, r) => a + r.covered[mode], 0),
       tasksFullyCovered: rows.filter((r) => r.covered[mode] === r.goals).length,
     };
-  for (const x of [skills, skillpick, preview]) x.box.done();
+  for (const x of [skills, skillpick, light, preview]) x.box.done();
   save();
 }
 

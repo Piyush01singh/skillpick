@@ -1,5 +1,5 @@
 import { zipSync } from "fflate";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { sha } from "../packages/core/src/router";
@@ -54,6 +54,14 @@ it("installs a runtime bundle that matches the pinned digests, once", async () =
     expect(run.nativeAvailable(run.dist)).toBe(true);
     // Already installed: the bundle is not even opened.
     expect(run.installRuntime(Buffer.from("junk"), run.dist)).toBe(root);
+    // A truncated, altered or missing file is replaced.
+    for (const damage of ["more", "MORE code", undefined]) {
+      if (damage === undefined) rmSync(join(root, "library.bin"));
+      else atomic(join(root, "library.bin"), damage);
+      expect(run.nativeAvailable(run.dist)).toBe(damage === "MORE code");
+      run.installRuntime(zip(files), run.dist);
+      expect(read(join(root, "library.bin"))).toBe("more code");
+    }
   } finally {
     f.cleanup();
   }

@@ -151,6 +151,7 @@ export async function planImport(
     fetch?: typeof fetch;
     state?: string;
     allowUnknownLicense?: boolean;
+    all?: boolean;
   } = {},
 ) {
   const state = o.state ?? home;
@@ -165,6 +166,11 @@ export async function planImport(
       .map((s) => s.id),
   );
   const base = join(state, "imports", ...source.repo.split("/"));
+  // Importing a repository again updates what was chosen before. Anything new
+  // is only listed, so an update never adds skills nobody asked for.
+  const mine = registry.imports.filter((s) => s.source?.repo === source.repo);
+  const updating = !!mine.length && !o.all && !o.skills?.length;
+  const available: string[] = [];
   for (const skill of source.found) {
     const path = skill.dir || ".";
     if (skill.oversized || skill.files.size > 200 || skill.size > 10485760) {
@@ -185,6 +191,10 @@ export async function planImport(
         !o.skills.includes(path)
       )
         continue;
+      if (updating && !mine.some((s) => s.name === meta.name)) {
+        available.push(meta.name);
+        continue;
+      }
       const license =
         meta.license !== "unknown"
           ? meta.license
@@ -235,10 +245,18 @@ export async function planImport(
       rmSync(staging, { recursive: true, force: true });
     }
   }
+  if (updating)
+    for (const s of mine)
+      if (!items.some((x) => x.id === s.id))
+        skipped.push({
+          path: s.name,
+          reason: "not updated; the earlier copy is kept",
+        });
   return {
     repo: source.repo,
     commit: source.commit,
     state,
+    available,
     items,
     skipped,
     review: items.map((s) => ({

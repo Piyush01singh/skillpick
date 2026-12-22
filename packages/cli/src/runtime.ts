@@ -20,11 +20,24 @@ import { release } from "./update";
 // SHA-256 digests, so a download is checked against this exact build.
 export const runtimeAsset = () => "runtime-" + runtimeTarget + ".zip";
 
+type Plan = NonNullable<ReturnType<typeof nativeRuntime>>;
+// Every digest, so that a damaged copy is replaced instead of reported ready.
+function intact({ files, root, ready }: Plan) {
+  if (!ready) return false;
+  if (!existsSync(root)) return true; // carried by a local build
+  try {
+    return files.every((f) => sha(readFileSync(join(root, f.file))) === f.hash);
+  } catch {
+    return false;
+  }
+}
+
 export function installRuntime(bytes: Uint8Array, runtime = dist) {
   const plan = nativeRuntime(runtime);
   if (!plan) throw Error("No native runtime for " + runtimeTarget);
-  if (plan.ready) return plan.root;
   const { files, root } = plan;
+  if (intact(plan)) return root;
+  const damaged = existsSync(root);
   const pinned = new Map(files.map((f) => [f.file, f]));
   const unpacked = unzipSync(bytes, {
     filter: (f) => {
@@ -41,6 +54,13 @@ export function installRuntime(bytes: Uint8Array, runtime = dist) {
   }
   const parent = dirname(root);
   mkdirSync(parent, { recursive: true, mode: 0o700 });
+  try {
+    if (damaged) rmSync(root, { recursive: true, force: true });
+  } catch {
+    throw Error(
+      "The damaged native runtime is in use. Close your assistants and retry",
+    );
+  }
   const temp = mkdtempSync(join(parent, "staging-"));
   try {
     for (const { file } of files)
@@ -64,7 +84,7 @@ export function installRuntime(bytes: Uint8Array, runtime = dist) {
 // failed download never fails the command.
 export async function addRuntime(offlineBundle?: string) {
   const plan = nativeRuntime(dist);
-  if (!plan || plan.ready) return;
+  if (!plan || intact(plan)) return;
   const name = runtimeAsset();
   try {
     let bytes: Uint8Array;

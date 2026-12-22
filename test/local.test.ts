@@ -257,6 +257,28 @@ it("imports at a pinned commit with provenance, license and conflicts", async ()
     expect(loadLocal(alpha).body).toContain("Body of alpha");
     const again = await planImport("acme/tools", { fetch, state: w.state });
     expect(again.review.every((x) => x.change === "unchanged")).toBe(true);
+    // A later import updates what was chosen and only lists the rest.
+    removeImport("beta", w.state);
+    const update = await planImport("acme/tools", { fetch, state: w.state });
+    expect(update.review.map((x) => x.name)).toEqual(["alpha"]);
+    expect(update.available).toEqual(["beta"]);
+    const all = await planImport("acme/tools", {
+      fetch,
+      state: w.state,
+      all: true,
+    });
+    expect(all.review.map((x) => x.name)).toEqual(["alpha", "beta"]);
+    const gone = await planImport("acme/tools", {
+      fetch: github({
+        LICENSE: license,
+        "skills/beta/SKILL.md": skillMd("beta", "Beta guide"),
+      }),
+      state: w.state,
+    });
+    expect(gone.items).toEqual([]);
+    expect(gone.skipped).toEqual([
+      { path: "alpha", reason: "not updated; the earlier copy is kept" },
+    ]);
     const other = await planImport("zed/tools", {
       fetch,
       state: w.state,
