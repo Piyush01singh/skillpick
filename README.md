@@ -4,14 +4,6 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Piyush01singh/skillpick/blob/main/LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-Skillpick-286b57)](https://registry.modelcontextprotocol.io/v0.1/servers?search=skillpick)
 
-<!-- release-status: delete this block once 1.0.0 is on npm -->
-
-> **Status:** these instructions describe 1.0.0, which is not published yet.
-> `@latest` currently installs `1.0.0-preview.4`, which has no `try`, `scan`,
-> `add`, `local`, `recommend` or `collection` command.
-
-<!-- /release-status -->
-
 **Describe a coding task and get up to three relevant agent skills.** Skillpick
 searches a signed catalog of 1,200 skills, and your own, on your computer. Use
 it from the command line or connect it to your assistant over MCP.
