@@ -102,11 +102,11 @@ and updates skills. Skillpick helps choose one for a task.
 |  | Vercel Skills | Skillpick | Ahead |
 | --- | --- | --- | --- |
 | Purpose | Installs skills into your assistants' folders, then updates and removes them | Picks up to three skills for a task you describe, then loads the one you choose | Depends |
-| Several goals typed as one sentence | 4 of 27 goals covered | 18 of 27 goals covered | **Skillpick** |
-| One short keyword search per goal | 27 of 27 goals covered | Not measured this way. One sentence covered 18 of 27 | **Vercel Skills** |
+| Several goals typed as one sentence | 4 of 27 goals covered | 19 of 27 goals covered with semantic search, 14 of 27 with the light download | **Skillpick** |
+| One short keyword search per goal | 27 of 27 goals covered | Not measured this way. One sentence covered 19 of 27 | **Vercel Skills** |
 | Search works offline | No: 0 of 10 searches succeeded | Yes, once the catalog is downloaded: 10 of 10 succeeded | **Skillpick** |
 | Finding your private skills by task | 0 of 5 found, because the search covers the public directory. It can install and list private skills | 5 of 5 in the top three after `skillpick scan` | **Skillpick** |
-| Install size (download) | 1.1 MB | 76.5 MB | **Vercel Skills** |
+| Package download | 1.1 MB | 8.5 MB. Searching also needs a catalog, see the next rows | **Vercel Skills** |
 | Assistants supported | 78 documented | 17 configured | **Vercel Skills** |
 | Where skills can come from | Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages | A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan | **Vercel Skills** |
 

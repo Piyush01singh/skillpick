@@ -330,6 +330,13 @@ function check(r, what) {
     throw Error(what + " failed: " + (r.stderr || r.stdout).slice(-1500));
   return r;
 }
+// Preparation, not a measurement, so a dropped download may be repeated.
+async function updatePreview({ box, cli }) {
+  for (let i = 1; ; i++) {
+    const r = await run(box, [cli, "update"]);
+    if (r.code === 0 || i === 4) return check(r, "preview update");
+  }
+}
 const npm = (box, ...a) => run(box, [npmCli, ...a]);
 function packageDir(box, name) {
   return join(box.prefix, windows ? "node_modules" : "lib/node_modules", name);
@@ -639,7 +646,7 @@ if (wanted("repeat")) {
   const skillpick = await install("candidate");
   seed(skillpick.box);
   const preview = await install("preview");
-  check(await run(preview.box, [preview.cli, "update"]), "preview update");
+  await updatePreview(preview);
   const open = await install("openskills");
   check(
     await run(open.box, [open.cli, "install", "anthropics/skills", "--yes"]),
@@ -702,7 +709,7 @@ if (wanted("relevance")) {
   const light = await install("candidate");
   seed(light.box, true);
   const preview = await install("preview");
-  check(await run(preview.box, [preview.cli, "update"]), "preview update");
+  await updatePreview(preview);
   const ask = async (tool, query) => {
     const t = { skills, candidate: skillpick, light }[tool] ?? preview;
     const r = check(

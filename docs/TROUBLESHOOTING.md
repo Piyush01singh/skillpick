@@ -17,6 +17,8 @@
 | Setup says the catalog version differs | The CLI was upgraded but the catalog was not. Run `skillpick update`, then setup again. See [migration](MIGRATION.md). |
 | `rollback` fails with `ENOENT ... previous` | No earlier catalog is retained, for example on a first install. Nothing was changed. |
 | Install is slow or runs out of space | The npm package is about 8 MB to download and 25 MB installed. The keyword catalog adds about 16 MB of download, or semantic search about 80 MB in all. Use a disk with several hundred MB free. |
+| Catalog or native library files are damaged | Run `skillpick update`. It downloads damaged files of the same release again. `skillpick doctor --fix` also restores the native libraries. |
+| `uninstall` says files are in use | Your assistant settings are already cleaned. Close your assistants and run `skillpick uninstall` again to remove the remaining files. |
 | `doctor` shows `"runtime":"portable"` | Search works, only slower. Run `skillpick runtime` to download the native libraries, or `skillpick runtime ./runtime-<platform>.zip` with a file from the matching release. |
 | Your own skill is not suggested | Private skills are searched only after `skillpick scan` in that project. Matching is by keyword, so use words from the skill's name or description. Run `skillpick refresh` after editing a skill. |
 | `update` or `try` returns HTTP 404 | No release exists for your CLI's version, which is normal for a source build. Install a published version, or use `update --offline-bundle`. |

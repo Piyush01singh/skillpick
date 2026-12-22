@@ -145,6 +145,20 @@ export function summarize(root = "."): Summary {
     });
   }
 
+  // What `setup` or `update` fetches when semantic search is included.
+  const deps = install.data.candidate;
+  light.add("semantic.bytes", "candidate", {
+    ...bytes(
+      deps.bytes +
+        install.environment.candidateTarballBytes +
+        light.data.offlineZipBytes +
+        light.data.runtimeZipBytes,
+      deps,
+    ),
+    calculated:
+      "measured dependencies + package tarball + full catalog archive + native runtime for one platform",
+  });
+
   const repeat = section("repeat");
   for (const [key, x] of Object.entries<any>(repeat.data))
     for (const mode of ["online", "offline"]) {
@@ -286,6 +300,7 @@ export function compareRows(summary: Summary): Row[] {
   ) => row(id, label, skills, skillpick, ahead(...metrics, options), metrics);
   const higher = { higher: true };
   const sentence = "relevance.candidate.goals";
+  const keywordOnly = "relevance.candidateLight.goals";
   const install: [string, string] = [
     "install.skills.bytes",
     "install.candidate.bytes",
@@ -317,8 +332,8 @@ export function compareRows(summary: Summary): Row[] {
       "sentence",
       "Several goals typed as one sentence",
       `${show("relevance.skillsTask.goals")} goals covered`,
-      `${show(sentence)} goals covered`,
-      ["relevance.skillsTask.goals", sentence],
+      `${show(sentence)} goals covered with semantic search, ${show(keywordOnly)} with the light download`,
+      ["relevance.skillsTask.goals", keywordOnly],
       higher,
     ),
     measured(
@@ -347,17 +362,24 @@ export function compareRows(summary: Summary): Row[] {
     ),
     measured(
       "install",
-      "Install size (download)",
+      "Package download",
       show(install[0]),
-      show(install[1]),
+      `${show(install[1])}. Searching also needs a catalog, see the next rows`,
       install,
     ),
     measured(
       "first",
       "Download up to the first search result",
       show(first[0]),
-      `About ${show(first[1])}, catalog included (calculated)`,
+      `About ${show(first[1])} with \`try\` or \`--light\`, keyword matching only (calculated)`,
       first,
+    ),
+    measured(
+      "semantic",
+      "Download for the best search quality",
+      `${show(first[0])}. Its search runs on skills.sh`,
+      `About ${show("semantic.bytes")}, because the models run on your computer (calculated)`,
+      [first[0], "semantic.bytes"],
     ),
     row(
       "assistants",
@@ -446,7 +468,7 @@ export const COMMANDS: [string, string, string, string][] = [
     "Update",
     "npx skills update",
     "skillpick add owner/repo",
-    "Adding again shows what changed and asks first. `skillpick update` is different: it refreshes the public catalog.",
+    "Adding again updates the skills you chose before, shows what changed and asks first. `skillpick update` is different: it refreshes the public catalog.",
   ],
   [
     "Remove",

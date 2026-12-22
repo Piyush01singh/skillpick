@@ -53,9 +53,9 @@ describe("comparison data", () => {
       mkdirSync(join(dir, "docs/comparison"), { recursive: true });
       const put = (name: string, data: unknown) =>
         writeFileSync(join(dir, "docs/comparison", name), JSON.stringify(data));
-      const old = JSON.parse(text("docs/comparison/run1.json"));
-      put("run1.json", old);
-      put("run4.json", {
+      const old = JSON.parse(text("docs/comparison/run4.json"));
+      put("run4.json", old);
+      put("run5.json", {
         environment: {
           ...old.environment,
           date: "2027-01-05T00:00:00.000Z",
@@ -69,10 +69,10 @@ describe("comparison data", () => {
         value: old.install.candidate.bytes + 1000,
         date: "2027-01-05",
         tool: PACKAGE + "@1.2.3 (local pack)",
-        run: "run4.json",
+        run: "run5.json",
       });
-      expect(metrics["setup.skills.ms"].run).toBe("run1.json");
-      rmSync(join(dir, "docs/comparison/run1.json"));
+      expect(metrics["setup.skills.ms"].run).toBe("run4.json");
+      rmSync(join(dir, "docs/comparison/run4.json"));
       expect(() => summarize(dir)).toThrow('has a "bundles" section');
     } finally {
       rmSync(dir, { recursive: true, force: true });

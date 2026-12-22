@@ -45,6 +45,12 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   CLI have different versions. Run `skillpick update` first.
 - A router skill already installed by the Skills CLI is adopted instead of
   reported as a conflict.
+- Requests such as "build a website" now fill all three results, and a request
+  with more goals than results keeps the surest matches. See the
+  [measurements](benchmarks/ROUTING.md).
+- `update` repairs damaged files of the installed release, and `uninstall`
+  finishes what it can while an assistant is open.
+- Settings you add to Skillpick's MCP entry are kept when you run setup again.
 
 ### Compatibility
 
