@@ -65,6 +65,37 @@ it("stores no models in light mode and adds them from a full bundle later", () =
   }
 });
 
+it("opens a light catalog without vectors and combines light and index bundles", () => {
+  const f = fake();
+  try {
+    const state = join(f.dir, "state");
+    const catalog = read(join(f.root, "catalog.json"));
+    const vectors = () => join(activeRoot(state)!, "vectors.f32");
+    activate(release(catalog, 0, [model, "vectors.f32"]), state, trust, {
+      light: true,
+    });
+    expect(existsSync(vectors())).toBe(false);
+    new Store(activeRoot(state)!);
+    // A full update still refuses a bundle without them.
+    expect(() =>
+      activate(release(catalog, 0, ["vectors.f32"]), state, trust),
+    ).toThrow("Incomplete release bundle: vectors.f32");
+    activate(
+      [
+        release(catalog, 0, [model, "vectors.f32"]),
+        release(catalog, 0, [model, "catalog.json"]),
+        release(catalog, 0, ["catalog.json"]),
+      ],
+      state,
+      trust,
+    );
+    expect(existsSync(vectors())).toBe(true);
+    expect(read(join(activeRoot(state)!, model))).toBe("weights");
+  } finally {
+    f.cleanup();
+  }
+});
+
 it("keeps the last good catalog when a bundle is incomplete or interrupted", () => {
   const f = fake();
   try {

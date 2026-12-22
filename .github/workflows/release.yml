@@ -87,6 +87,7 @@ jobs:
           cosign verify-blob --new-bundle-format --bundle catalog/build/manifest.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com catalog/build/manifest.json
           node scripts/verify-bundle.mjs "$RUNNER_TEMP/verify" catalog/build/manifest.sig catalog/build/manifest.json "$identity"
           pnpm exec tsx scripts/release.ts bundle
+          node scripts/runtime-bundles.mjs .
       - name: Pack once (or take the archive an earlier attempt uploaded)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -98,6 +99,8 @@ jobs:
             mv ./*.tgz skillpick.tgz
           fi
           test "$(tar -xzOf skillpick.tgz package/dist/revision)" = "$GITHUB_SHA"
+          # The archive pins the digests of the runtime bundles built above.
+          tar -xzOf skillpick.tgz package/dist/ort/files.json | cmp - dist/ort/files.json
       - name: Test and sign that exact archive
         run: |
           node scripts/check-package.mjs --tarball skillpick.tgz --catalog
@@ -113,25 +116,29 @@ jobs:
           for bundle in "offline.zip" "light.zip --light"; do
             state=$(mktemp -d)
             HOME="$state" node "$cli" update --offline-bundle $bundle --json
+            HOME="$state" node "$cli" doctor --json | tee -a "$RUNNER_TEMP/doctor.jsonl"
           done
-          sha256sum skillpick.tgz offline.zip light.zip >> "$GITHUB_STEP_SUMMARY"
+          # offline.zip finds runtime-linux-x64.zip beside it. light.zip is keyword search.
+          jq -se '.[0].runtime == "native" and .[1].engine == "keyword-only"' "$RUNNER_TEMP/doctor.jsonl"
+          sha256sum skillpick.tgz offline.zip light.zip index.zip runtime-*.zip >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the GitHub release and verify what the public gets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" skillpick.tgz skillpick.sig offline.zip light.zip index.zip catalog/build/{manifest.json,manifest.sig,REPORT.md} --clobber
+          gh release upload "$GITHUB_REF_NAME" skillpick.tgz skillpick.sig offline.zip light.zip index.zip runtime-*.zip catalog/build/{manifest.json,manifest.sig,REPORT.md} --clobber
           gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --latest
           identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF"
           mkdir "$RUNNER_TEMP/public"
-          for name in skillpick.tgz skillpick.sig offline.zip light.zip manifest.json manifest.sig; do
+          bundles="offline.zip light.zip index.zip $(ls runtime-*.zip | tr '\n' ' ')"
+          for name in skillpick.tgz skillpick.sig manifest.json manifest.sig $bundles; do
             curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$name" -o "$RUNNER_TEMP/public/$name"
           done
           cd "$RUNNER_TEMP/public"
           cosign verify-blob --new-bundle-format --bundle manifest.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com manifest.json
           cosign verify-blob --new-bundle-format --bundle skillpick.sig --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com skillpick.tgz
-          cmp skillpick.tgz "$GITHUB_WORKSPACE/skillpick.tgz"
-          cmp offline.zip "$GITHUB_WORKSPACE/offline.zip"
-          cmp light.zip "$GITHUB_WORKSPACE/light.zip"
+          for name in skillpick.tgz $bundles; do
+            cmp "$name" "$GITHUB_WORKSPACE/$name"
+          done
       - name: Publish the same bytes to npm with provenance
         env:
           VERSION: ${{ steps.plan.outputs.version }}
@@ -183,7 +190,7 @@ jobs:
           cli=node_modules/@piyush01singh/skillpick/dist/cli.js
           test "$(node $cli --version)" = "$version"
           node $cli update
-          test "$(node $cli doctor --json | jq -r .models)" = true
+          node $cli doctor --json | jq -e '.models and .runtime == "native"'
           node $cli search "Create a GitHub Actions workflow for CI and CD" --json | jq -e '.results | length > 0'
       - name: Build the image from the tag and drive it with a real MCP client
         run: |

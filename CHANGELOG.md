@@ -13,7 +13,11 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   `import` adds skills from a public GitHub repository at a pinned commit,
   `recommend` suggests skills for a project and `collection` installs five
   pinned sets. See [private skills](docs/LOCAL_SKILLS.md).
-- Stable releases ship `light.zip`, the catalog without model weights.
+- The npm package is about 8 MB instead of 76 MB. Native search libraries are
+  downloaded for one platform only and checked against digests pinned in the
+  package. New `skillpick runtime` command; `doctor` shows which one is used.
+- Stable releases ship `light.zip`, about 16 MB: the catalog without model
+  weights, vectors and the passage index.
 - Stable catalogs are verified in Node with the Sigstore libraries in the
   package. Cosign is not needed. Models are part of the signed release bundle.
 - Optional telemetry, off by default, with `telemetry show` and

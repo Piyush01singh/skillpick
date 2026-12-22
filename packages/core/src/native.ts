@@ -1,8 +1,33 @@
 import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { InferenceSession } from "onnxruntime-common";
 import { names, type Models } from "./models";
+
+export const runtimeTarget = process.platform + "-" + process.arch;
+
+// Where the native libraries pinned by this build live. Keep in step with
+// scripts/native-loader.cjs, which checks every digest before loading them.
+export function nativeRuntime(dist: string) {
+  const list = join(dist, "ort", "files.json");
+  if (!existsSync(list)) return;
+  const files: { file: string; bytes: number; hash: string }[] | undefined =
+    JSON.parse(readFileSync(list, "utf8"))[runtimeTarget];
+  if (!files) return;
+  const id = createHash("sha256").update(JSON.stringify(files)).digest("hex");
+  const root = join(homedir(), ".skillpick", "runtime", id);
+  return {
+    files,
+    root,
+    // Local builds and the container image carry the libraries themselves.
+    ready: existsSync(root) || existsSync(join(dist, "ort", runtimeTarget)),
+  };
+}
+// Without the pin list (tests, source runs) the installed module is used.
+export const nativeAvailable = (dist: string) =>
+  !existsSync(join(dist, "ort", "files.json")) || !!nativeRuntime(dist)?.ready;
 
 // The pinned encoders share one BERT vocabulary. Open their quantized
 // graphs by path so the JS heap never holds copies of both model files.
@@ -11,7 +36,7 @@ export async function nativeModels(
   dist: string,
 ): Promise<Models | undefined> {
   const files = names.map((n) => join(dir, n, "tokenizer.json"));
-  if (!files.every((f) => existsSync(f))) return;
+  if (!files.every((f) => existsSync(f)) || !nativeAvailable(dist)) return;
   const sessions: InferenceSession[] = [];
   const close = async () => {
     await Promise.all(sessions.splice(0).map((s) => s.release()));

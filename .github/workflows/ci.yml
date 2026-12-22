@@ -38,6 +38,9 @@ jobs:
       - run: pnpm test
       - name: Load packaged native and portable runtimes
         run: node --input-type=module -e "await import('./dist/cpu.mjs'); await import('./dist/wasm.mjs')"
+      - name: Test the packed archive with its separate native runtime
+        if: matrix.node == 22
+        run: node scripts/check-package.mjs
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: pnpm coverage && pnpm exec tsx scripts/performance.ts
       - name: Exercise both scanners against temporary controls

@@ -27,6 +27,8 @@
   },
   "files": [
     "dist",
+    "!dist/ort/*-x64",
+    "!dist/ort/*-arm64",
     "router-skill",
     "collections",
     "NOTICE"

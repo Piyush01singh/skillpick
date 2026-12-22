@@ -3,7 +3,9 @@ import { version } from "../../../package.json";
 import { record, telemetry } from "../../core/src/telemetry";
 import { Command, CommanderError } from "commander";
 import { progress } from "./download";
-import { addModels, download, onlineCatalog } from "./catalog";
+import { addModels, download, offlineCatalog, onlineCatalog } from "./catalog";
+import { addRuntime, installRuntime } from "./runtime";
+import { nativeAvailable } from "../../core/src/native";
 import { registerTry } from "./try";
 import { temporaryInstall } from "./temporary";
 import { confirm, multiselect, isCancel } from "@clack/prompts";
@@ -37,7 +39,7 @@ import {
   loadLocal,
   withLocal,
 } from "../../core/src/local";
-import { activate, rollback, verify } from "./update";
+import { rollback } from "./update";
 function setupSteps(ids: string[], detected: string[], temporary: boolean) {
   const steps = temporary
     ? ["npm install -g @piyush01singh/skillpick@latest", "skillpick setup"]
@@ -131,11 +133,11 @@ export async function run(argv: string[]) {
         console.error(
           existing
             ? "Reusing the installed catalog."
-            : "Download the verified catalog from GitHub (~31 MB).",
+            : "Download the verified catalog from GitHub (~16 MB).",
         );
         if (!o.light)
           console.error(
-            "Missing models may add ~59 MB of downloads (--light skips them). Allow extra disk space for unpacking and backups.",
+            "Semantic search adds ~65 MB of downloads (--light skips it). Allow extra disk space for unpacking and backups.",
           );
         if (temporary)
           console.error(
@@ -247,9 +249,7 @@ export async function run(argv: string[]) {
         return;
       }
       if (o.offlineBundle && !o.dryRun)
-        activate(readFileSync(o.offlineBundle), home, verify, {
-          light: o.light,
-        });
+        await offlineCatalog(o.offlineBundle, o.light);
       else if (!existsSync(pointer)) await onlineCatalog(o.light);
       const result = install(ids, new Store(), false, o.dryRun);
       if (!o.dryRun)
@@ -314,6 +314,11 @@ export async function run(argv: string[]) {
         skills: db.data.skills.length,
         models: ready,
         engine: ready ? "hybrid" : "keyword-only",
+        runtime: !ready
+          ? undefined
+          : nativeAvailable(dist)
+            ? "native"
+            : "portable",
         repair,
       });
     });
@@ -332,12 +337,18 @@ export async function run(argv: string[]) {
                   read(pointer),
             }
           : o.offlineBundle
-            ? activate(readFileSync(o.offlineBundle), home, verify, {
-                light: o.light,
-              })
+            ? await offlineCatalog(o.offlineBundle, o.light)
             : await onlineCatalog(o.light),
       ),
     );
+  cli
+    .command("runtime [bundle]")
+    .description("Install the native runtime for faster semantic search")
+    .action(async (bundle?: string) => {
+      if (bundle) installRuntime(readFileSync(bundle));
+      else await addRuntime();
+      print({ runtime: nativeAvailable(dist) ? "native" : "portable" });
+    });
   cli.command("rollback").action(() => print(rollback()));
   cli
     .command("search <query...>")

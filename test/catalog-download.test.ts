@@ -22,7 +22,10 @@ async function stable(root: string | undefined, missing: string[]) {
     activeRoot: () => root,
   }));
   const manifest = {
-    files: [{ path: "models/a", bytes: 1, sha256: sha("a") }],
+    files: [
+      { path: "models/a", bytes: 1, sha256: sha("a") },
+      { path: "vectors.f32", bytes: 1, sha256: sha("v") },
+    ],
   };
   vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
     const name = String(url).split("/").pop()!;
@@ -52,7 +55,13 @@ it("does not download models that are already cached", async () => {
   const f = fake();
   try {
     atomic(join(f.root, "models/a"), "a");
+    // Cached models with new vectors need the index, not the weights.
     let run = await stable(f.root, []);
+    await run.catalog.onlineCatalog();
+    expect(run.requested).toEqual(["manifest.json", "light.zip", "index.zip"]);
+    expect(run.activate.mock.calls[0][0]).toHaveLength(2);
+    atomic(join(f.root, "vectors.f32"), "v");
+    run = await stable(f.root, []);
     await run.catalog.onlineCatalog();
     expect(run.requested).toEqual(["manifest.json", "light.zip"]);
     atomic(join(f.root, "models/a"), "b");
