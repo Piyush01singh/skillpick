@@ -18,13 +18,15 @@ Open http://127.0.0.1:8000/. Opening `index.html` as a file blocks the requests 
 
 ## Generated files
 
-Everything under `site/skills`, `site/collections`, `site/workflows`, `site/agents`, `site/compare` and `site/licenses`, plus `404.html`, `sitemap.xml` and `robots.txt`, is generated. Do not edit it by hand. Edit `scripts/site-content.ts` or `scripts/site-pages.ts`, then run:
+Everything under `site/skills`, `site/collections`, `site/workflows`, `site/agents`, `site/compare` and `site/licenses`, plus `404.html`, `sitemap.xml`, `robots.txt` and `llms.txt`, is generated. Do not edit it by hand. Edit `scripts/site-content.ts` or `scripts/site-pages.ts`, then run:
 
 ```sh
 pnpm site:build
 ```
 
 The command needs no catalog, and the tests fail when committed pages differ from its output. `site/index.html` is written by hand.
+
+The Vercel Skills page reads its figures from `docs/comparison/summary.json`. After a new run of `scripts/compare.mjs`, run `pnpm compare:summary` and then `pnpm site:build`; see [Run it again](COMPARISON.md#run-it-again). The wording and the documented facts about Vercel Skills are in `scripts/comparison.ts`.
 
 ## Collections
 
@@ -56,7 +58,7 @@ The search in `site/search.js` is keyword ranking only. It is not the CLI's hybr
 
 ## At publication
 
-After npm `latest` serves 1.0.0, set `PUBLISHED_VERSION` in `scripts/site-config.ts`, run `pnpm site:build`, and update the hand-written version label, download size note and command examples in `site/index.html`. Confirm each advertised command against the published package first. Refresh `site/examples.json` by running each query with `skillpick --json search`.
+After npm `latest` serves 1.0.0, set `PUBLISHED_VERSION` in `scripts/site-config.ts`, run `pnpm compare:summary` and `pnpm site:build`, and update the hand-written version label, download size note and command examples in `site/index.html`. Confirm each advertised command against the published package first. Refresh `site/examples.json` by running each query with `skillpick --json search`.
 
 ## Check production
 

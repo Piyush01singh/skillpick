@@ -155,6 +155,11 @@ describe("collection manifests", () => {
     const dir = mkdtempSync(join(tmpdir(), "skp-site-"));
     mkdirSync(join(dir, "site"));
     mkdirSync(join(dir, "collections"));
+    mkdirSync(join(dir, "docs/comparison"), { recursive: true });
+    copyFileSync(
+      "docs/comparison/summary.json",
+      join(dir, "docs/comparison/summary.json"),
+    );
     copyFileSync("site/search-index.json", join(dir, "site/search-index.json"));
     return dir;
   };
