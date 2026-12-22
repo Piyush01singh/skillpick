@@ -28,13 +28,13 @@ Second set of changes: branch `v1-publish-ready`. Status values: **Passed**, **F
 | `benchmark:breadth` | Passed | Keyword profile: 17/20 top three, 0/10 unrelated |
 | `benchmark:agents` | Passed | 91.3% precision, 97.3% top three, 0% unrelated, p95 70 to 108 ms |
 | `benchmark --public-check` | Passed | 90.7% first, 97.3% top three, cold 1.2 s, p95 106 ms, 314 MiB, 231 tokens. The cold limit can fail on a busy machine |
-| Frozen v2 | Passed its release assertion | 87.39% top three, 2.07% unrelated, but **78.67% precision** (76.54% before the change for [detailed requests](../benchmarks/ROUTING.md#detailed-requests)) |
+| Frozen v2 | Passed its release assertion | 87.59% top three, 2.07% unrelated, but **78.77% precision** |
 | `performance.ts`, `measure.mjs` | Passed | Reply 157 tokens; server startup 196 ms, 54 MiB |
 | `release.ts check`, `model-check --catalog` | Passed | 1,200 skills, 80 tools, 8 core |
 | `check-package --catalog` | Passed | 7.4 MiB package (limit 10), 41 MiB installed with the native runtime (limit 70); was 72 MiB and 123.6 MiB |
 | `npm pack --dry-run` | Passed | |
 | Real MCP client (`scripts/mcp-smoke.mjs`) | Passed | Initialize, search, load, restart |
-| `benchmark --budgets` | **Blocked** | No independent data |
+| `benchmark --budgets` | **Failed** | 168 tasks with a skill and 56 without: **63.35% precision** (needs over 90%), 89.88% top three (passes), **41.07% unrelated** (at most 5%). Speed and memory pass. The set is private and not yet a GitHub secret |
 | `scan:source` (Semgrep) | Pending external verification | Not run locally |
 
 ## Checklist
