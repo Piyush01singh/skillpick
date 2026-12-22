@@ -12,7 +12,7 @@ import { encode, decode } from "gpt-tokenizer";
 import { parse } from "yaml";
 import { atomic, read, guarded } from "../../core/src/store";
 import {
-  agents,
+  catalogAgents,
   skill,
   catalog,
   tool,
@@ -208,7 +208,9 @@ export async function build(
         );
         const quality = Math.min(1, body.length / 1800),
           clarity = Math.min(1, meta.description.length / 120);
-        const refs = agents.filter((a) => body.toLowerCase().includes(a));
+        const refs = catalogAgents.filter((a) =>
+          body.toLowerCase().includes(a),
+        );
         const family =
           overrides[id]?.family ||
           groups.find((g) => g.test(meta.name))?.source.split("|")[0] ||
@@ -251,7 +253,7 @@ export async function build(
             env_keys: [],
           },
           compat: Object.fromEntries(
-            agents.map((a) => [
+            catalogAgents.map((a) => [
               a,
               refs.length && !refs.includes(a) ? "partial" : "ok",
             ]),

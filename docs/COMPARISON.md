@@ -25,7 +25,7 @@ Skillpick helps you or your assistant choose a skill for a task. You can
 | Finding your private skills by task | 0 of 5 found, because the search covers the public directory. It can install and list private skills | 5 of 5 in the top three after `skillpick scan` | **Skillpick** |
 | Install size (download) | 1.1 MB | 76.5 MB | **Vercel Skills** |
 | Download up to the first search result | 1.2 MB | About 108 MB, catalog included (calculated) | **Vercel Skills** |
-| Assistants supported | 78 documented | 7 configured | **Vercel Skills** |
+| Assistants supported | 78 documented | 17 configured | **Vercel Skills** |
 | Where skills can come from | Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages | A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan | **Vercel Skills** |
 | Keeping installed skills current | `skills check` and `skills update`, and a lock file that restores the same set elsewhere | The catalog updates as a whole. Import a repository again to update its skills | **Vercel Skills** |
 | Integrity checking | Records a commit and content hash for project skills, can fail on a mismatch, and shows skills.sh audit results for public GitHub sources | Checks the catalog's release signature and each file's SHA-256 before use. Imports record the exact commit | Depends |

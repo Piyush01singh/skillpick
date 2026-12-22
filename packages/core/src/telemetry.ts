@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { lockSync } from "proper-lockfile";
 import { version } from "../../../package.json";
 import { event, type Event } from "./event";
+import { catalogAgent, type Agent } from "./schema";
 import { home, atomic, read } from "./store";
 export const day = 86400000;
 const queueDays = 30;
@@ -89,11 +90,8 @@ function allowedEndpoint(endpoint: string | undefined) {
 
 export type Activity = Pick<Event, "action"> &
   Partial<
-    Pick<
-      Event,
-      "skill_id" | "stage" | "agent" | "outcome" | "engine" | "latency_ms"
-    >
-  >;
+    Pick<Event, "skill_id" | "stage" | "outcome" | "engine" | "latency_ms">
+  > & { agent?: Agent | "unknown" };
 
 export async function record(
   data: Activity,
@@ -126,7 +124,8 @@ export async function record(
           stage: a.stage,
           skill_id:
             a.skill_id && publicSkill(dir, a.skill_id) ? a.skill_id : undefined,
-          agent: a.agent ?? "unknown",
+          // Assistants the collector does not list are counted as unknown.
+          agent: catalogAgent.safeParse(a.agent).data ?? "unknown",
           outcome: a.outcome ?? "unknown",
           engine: a.engine ?? "unknown",
           latency_ms: Math.min(600000, Math.max(0, a.latency_ms ?? 0)),

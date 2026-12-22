@@ -68,8 +68,10 @@ skillpick setup --dry-run --agent claude-code codex
 skillpick setup --yes --agent claude-code codex
 ```
 
-IDs: `antigravity`, `claude-code`, `codex`, `copilot`, `cursor`, `gemini-cli`,
-`opencode`. Restart the app, then ask:
+IDs: `amp`, `antigravity`, `claude-code`, `cline`, `codex`, `copilot`, `cursor`,
+`devin`, `droid`, `gemini-cli`, `junie`, `kilo`, `kiro`, `opencode`,
+`qwen-code`, `warp`, `zed`. [File locations and sources](docs/AGENTS.md).
+Restart the app, then ask:
 
 > Use Skillpick to find a guide for running tests on every pull request. Show me
 > the top matches and wait.
@@ -105,7 +107,7 @@ and updates skills. Skillpick helps choose one for a task.
 | Search works offline | No: 0 of 10 searches succeeded | Yes, once the catalog is downloaded: 10 of 10 succeeded | **Skillpick** |
 | Finding your private skills by task | 0 of 5 found, because the search covers the public directory. It can install and list private skills | 5 of 5 in the top three after `skillpick scan` | **Skillpick** |
 | Install size (download) | 1.1 MB | 76.5 MB | **Vercel Skills** |
-| Assistants supported | 78 documented | 7 configured | **Vercel Skills** |
+| Assistants supported | 78 documented | 17 configured | **Vercel Skills** |
 | Where skills can come from | Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages | A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan | **Vercel Skills** |
 
 <!-- /comparison -->

@@ -3,6 +3,7 @@
 // Inputs are all committed (no catalog needed): scripts/site-content.ts,
 // site/search-index.json, docs/comparison/summary.json and, when present,
 // collections/<name>.json.
+import { agents as supported } from "../packages/core/src/schema";
 import {
   existsSync,
   mkdirSync,
@@ -364,7 +365,9 @@ ${guideLinks(g.related)}`,
 ${cards(guides.map((g) => [`${g.slug}/`, g.title, g.summary]))}`,
   });
 
-  for (const a of assistants) {
+  // The rest share the agents/ page, which keeps the site from filling up
+  // with near-identical pages.
+  for (const a of assistants.filter((a) => !a.sources)) {
     pages.push({
       path: `agents/${a.id}/`,
       title: `Set up Skillpick for ${a.name} | Skillpick`,
@@ -401,15 +404,29 @@ ${list([
   pages.push({
     path: "agents/",
     title: "Supported coding assistants | Skillpick",
-    description:
-      "Skillpick connects to seven assistants. See the files each setup changes and how to preview and undo it.",
+    description: `Skillpick connects to ${assistants.length} assistants. See the files each setup changes and how to preview and undo it.`,
     heading: "Supported assistants",
     type: "CollectionPage",
     body: `${paragraphs(
-      "Skillpick works from the command line on its own. Connecting an assistant lets it search for a skill while it works. Each page lists the exact files involved.",
+      "Skillpick works from the command line on its own. Connecting an assistant lets it search for a skill while it works. The pages and sections below list the exact files involved.",
       "Every setup can be previewed with --dry-run and removed with skillpick uninstall. Installation is at user scope. Paths are relative to your home directory, including the Linux home when you run under WSL.",
     )}
-${cards(assistants.map((a) => [`${a.id}/`, a.name, `Configures ${a.config}.`]))}
+${cards(assistants.map((a) => [a.sources ? `#${a.id}` : `${a.id}/`, a.name, `Configures ${a.config}.`]))}
+<p>Skillpick's tests check the files it writes and restores for every assistant below. They do not run these apps. The locations come from the linked documentation, read on 22 December 2026.</p>
+${assistants
+  .filter((a) => a.sources)
+  .map(
+    (a) => `<h2 id="${a.id}">${escape(a.name)}</h2>
+${paragraphs(a.note, a.tip)}
+${code(`skillpick install --agent ${a.id} --dry-run\nskillpick install --agent ${a.id}`)}
+<dl>
+<dt>Skills directory</dt><dd><code>${escape(a.skills)}</code></dd>
+<dt>MCP configuration</dt><dd><code>${escape(a.config)}</code></dd>
+<dt>Entry added</dt><dd>${escape(a.entry)}</dd>
+<dt>Sources</dt><dd>${a.sources!.map(([label, url]) => link(url, label)).join(", ")}</dd>
+</dl>`,
+  )
+  .join("\n")}
 <p>${link("../workflows/", "See task walkthroughs")} once an assistant is connected.</p>`,
   });
 
@@ -528,7 +545,7 @@ ${rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join("")}</tr>`).
   const chooseSkills = [
     "You know which repository or skill you want, or a short keyword for it.",
     "You want skills installed as files, shared through a lock file and updated one by one.",
-    "Your assistant is not one of the seven that Skillpick configures.",
+    `Your assistant is not one of the ${supported.length} that Skillpick configures.`,
     "You want skills from any repository, not only a fixed catalog.",
     ...(leads("install", "Vercel Skills")
       ? ["You want a small download."]

@@ -23,6 +23,10 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   repository. `local` lists your own skills. `list`, `update`, `install` and
   `init` keep their Skillpick meaning; see the
   [command table](docs/COMPARISON.md#commands).
+- Ten more assistants: Amp, Cline, Devin (formerly Windsurf), Droid, Junie, Kilo,
+  Kiro, Qwen Code, Warp and Zed. They are tested against documented file
+  layouts, not inside each app. Disconnect them before moving to an older
+  version, which does not know their IDs.
 - `skillpick --help` groups commands and describes each one. Running `skillpick`
   alone shows it.
 - Stable catalogs are verified in Node with the Sigstore libraries in the

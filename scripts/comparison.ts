@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { agents } from "../packages/core/src/schema";
 import { PUBLISHED_VERSION, STABLE_PUBLISHED } from "./site-config";
 
 export interface Metric {
@@ -362,7 +363,7 @@ export function compareRows(summary: Summary): Row[] {
       "assistants",
       "Assistants supported",
       "78 documented",
-      "7 configured",
+      `${agents.length} configured`,
       "Vercel Skills",
     ),
     row(

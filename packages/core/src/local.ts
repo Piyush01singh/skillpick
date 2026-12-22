@@ -12,6 +12,7 @@ import {
 import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
 import { homedir } from "node:os";
 import { parseDocument } from "yaml";
+import { appFolders } from "./app-folders";
 import { atomic, home, read, sanitize } from "./store";
 import { options, sha, type Context, type Match } from "./router";
 import { safePart, type Agent } from "./schema";
@@ -86,7 +87,7 @@ export function projectRoot(cwd: string, base = homedir()) {
 }
 
 type Root = { dir: string; agents: Agent[] };
-const universal: Agent[] = [
+const common: Agent[] = [
   "codex",
   "antigravity",
   "gemini-cli",
@@ -94,10 +95,24 @@ const universal: Agent[] = [
   "cursor",
   "copilot",
 ];
+// Kiro is absent because its documentation names only .kiro/skills.
+const universal: Agent[] = [
+  ...common,
+  "devin",
+  "cline",
+  "amp",
+  "qwen-code",
+  "zed",
+  "warp",
+  "junie",
+  "droid",
+  "kilo",
+];
 export function userRoots(base = homedir(), env = process.env): Root[] {
   const claude = env.CLAUDE_CONFIG_DIR || join(base, ".claude");
   const codex = env.CODEX_HOME || join(base, ".codex");
   const xdg = env.XDG_CONFIG_HOME || join(base, ".config");
+  const app = appFolders(base, env);
   return [
     // The Skills CLI keeps the canonical copy here and links agents to it.
     { dir: join(base, ".agents/skills"), agents: universal },
@@ -109,7 +124,16 @@ export function userRoots(base = homedir(), env = process.env): Root[] {
     { dir: join(xdg, "opencode/skills"), agents: ["opencode"] },
     { dir: join(base, ".cursor/skills"), agents: ["cursor"] },
     { dir: join(base, ".copilot/skills"), agents: ["copilot"] },
-    { dir: join(xdg, "agents/skills"), agents: universal },
+    { dir: join(app.devin, "skills"), agents: ["devin"] },
+    { dir: join(base, ".cline/skills"), agents: ["cline"] },
+    { dir: join(base, ".kiro/skills"), agents: ["kiro", "devin"] },
+    { dir: join(base, ".config/amp/skills"), agents: ["amp"] },
+    { dir: join(base, ".qwen/skills"), agents: ["qwen-code"] },
+    { dir: join(base, ".warp/skills"), agents: ["warp"] },
+    { dir: join(base, ".junie/skills"), agents: ["junie"] },
+    { dir: join(base, ".factory/skills"), agents: ["droid"] },
+    { dir: join(base, ".kilo/skills"), agents: ["kilo"] },
+    { dir: join(xdg, "agents/skills"), agents: [...common, "amp"] },
   ];
 }
 export function projectRoots(project: string): Root[] {
@@ -121,6 +145,14 @@ export function projectRoots(project: string): Root[] {
     { dir: join(project, ".opencode/skills"), agents: ["opencode"] },
     { dir: join(project, ".cursor/skills"), agents: ["cursor"] },
     { dir: join(project, ".github/skills"), agents: ["copilot"] },
+    { dir: join(project, ".devin/skills"), agents: ["devin"] },
+    { dir: join(project, ".cline/skills"), agents: ["cline"] },
+    { dir: join(project, ".kiro/skills"), agents: ["kiro", "devin"] },
+    { dir: join(project, ".qwen/skills"), agents: ["qwen-code"] },
+    { dir: join(project, ".warp/skills"), agents: ["warp"] },
+    { dir: join(project, ".junie/skills"), agents: ["junie"] },
+    { dir: join(project, ".factory/skills"), agents: ["droid"] },
+    { dir: join(project, ".kilo/skills"), agents: ["kilo"] },
   ];
 }
 

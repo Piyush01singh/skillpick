@@ -30,18 +30,22 @@ it("runs packaged CLI for every adapter", async () => {
     agents.forEach((id, i) =>
       atomic(adapter(id, f.dir).mcpConfig(), originals[i]),
     );
+    // One settings file each, and nine files per distinct skills folder.
+    const folders = new Set(agents.map((id) => adapter(id, f.dir).skillsDir()));
+    const writes = agents.length + folders.size * 9;
+    expect(writes).toBe(17 + 16 * 9);
     expect(
       (await run("install", "--dry-run", "--agent", ...agents)).changed,
-    ).toHaveLength(70);
+    ).toHaveLength(writes);
     expect(
       (await run("install", "--yes", "--agent", ...agents)).changed,
-    ).toHaveLength(70);
+    ).toHaveLength(writes);
     expect(
       (await run("install", "--yes", "--agent", ...agents)).changed,
     ).toEqual([]);
     for (const id of agents)
       expect(read(adapter(id, f.dir).mcpConfig())).toContain("keep");
-    expect((await run("doctor", "--fix")).agents).toHaveLength(7);
+    expect((await run("doctor", "--fix")).agents).toHaveLength(agents.length);
     expect((await run("search", "keyword1")).results[0].name).toBe("item-1");
     for (const cmd of ["pin", "off", "unpin", "use", "export"])
       await run(cmd, "item-1");

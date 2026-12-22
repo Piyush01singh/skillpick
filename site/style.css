@@ -654,6 +654,10 @@ noscript a {
   letter-spacing: 0.16em;
   margin-bottom: 22px;
 }
+.compat p {
+  margin: 18px 0 0;
+  text-align: center;
+}
 .compat h2::before,
 .compat h2::after {
   content: "";

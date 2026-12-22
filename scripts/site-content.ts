@@ -393,6 +393,9 @@ export interface Agent {
   entry: string;
   note: string;
   tip: string;
+  // Documentation the locations were checked against. Assistants with sources
+  // get a section on the agents/ page instead of a page of their own.
+  sources?: [string, string][];
 }
 
 export const assistants: Agent[] = [
@@ -431,7 +434,7 @@ export const assistants: Agent[] = [
     entry:
       "A local server entry with command, arguments and an allowed tools list.",
     note: "The entry uses the local server type and allows the Skillpick tools, which are limited to searching and reading guides and tool suggestions.",
-    tip: "This is for Copilot CLI. It does not change Copilot inside an editor.",
+    tip: "VS Code's documentation says Copilot sessions there read the same MCP file and skills directory. Skillpick has not been tested in VS Code.",
   },
   {
     id: "gemini-cli",
@@ -459,6 +462,153 @@ export const assistants: Agent[] = [
     entry: "An mcpServers entry named skillpick with a command and arguments.",
     note: "Antigravity uses a config folder under .gemini that is separate from Gemini CLI's settings, so connect each one you use.",
     tip: "Older installations may leave a legacy Antigravity directory. The installer warns when it sees one so you can inspect it.",
+  },
+  {
+    id: "devin",
+    name: "Devin (formerly Windsurf)",
+    skills: "~/.config/devin/skills (Windows: %APPDATA%\\devin\\skills)",
+    config:
+      "~/.config/devin/mcp_config.json (Windows: %APPDATA%\\devin\\mcp_config.json)",
+    entry: "An mcpServers entry named skillpick with a command and arguments.",
+    note: "Windsurf is now Devin Desktop. Its Devin Local agent and the Devin CLI read one user configuration, so a single setup covers both.",
+    tip: "Devin CLI before v3000.3 kept servers in config.json and moves them at startup. Update Devin before connecting. The older ~/.codeium/windsurf file is not changed.",
+    sources: [
+      [
+        "MCP configuration",
+        "https://docs.devin.ai/cli/extensibility/mcp/configuration",
+      ],
+      ["Skills", "https://docs.devin.ai/cli/extensibility/skills/overview"],
+    ],
+  },
+  {
+    id: "cline",
+    name: "Cline",
+    skills: "~/.cline/skills",
+    config: "~/.cline/data/settings/cline_mcp_settings.json",
+    entry: "An mcpServers entry named skillpick with a command and arguments.",
+    note: "The Cline CLI and current editor extension share this file. The extension copies servers from its older per-editor file into it.",
+    tip: "If an older extension does not list Skillpick, update the extension. CLINE_DIR and the other Cline path variables are not followed.",
+    sources: [
+      ["MCP", "https://docs.cline.bot/mcp/mcp-overview"],
+      ["Skills", "https://docs.cline.bot/customization/skills"],
+    ],
+  },
+  {
+    id: "kiro",
+    name: "Kiro",
+    skills: "~/.kiro/skills",
+    config: "~/.kiro/settings/mcp.json",
+    entry: "An mcpServers entry named skillpick with a command and arguments.",
+    note: "Kiro applies this user file in every workspace. A workspace file with the same server name takes priority.",
+    tip: "Custom agents in Kiro do not load skills by default. Add the skill folder to the agent's resources if you use one.",
+    sources: [
+      ["MCP configuration", "https://kiro.dev/docs/mcp/configuration/"],
+      ["Skills", "https://kiro.dev/docs/skills/"],
+    ],
+  },
+  {
+    id: "amp",
+    name: "Amp",
+    skills: "~/.config/amp/skills",
+    config: "~/.config/amp/settings.json (or an existing settings.jsonc)",
+    entry:
+      "An entry named skillpick under amp.mcpServers with a command and arguments.",
+    note: "Amp uses the same location on Windows, under your user profile. The settings file holds other options, which stay as they are.",
+    tip: "If you keep both settings.json and settings.jsonc, the installer edits settings.json and says so.",
+    sources: [
+      ["Configuration", "https://ampcode.com/docs/cli/settings"],
+      ["Skills", "https://ampcode.com/docs/customize/skills"],
+    ],
+  },
+  {
+    id: "qwen-code",
+    name: "Qwen Code",
+    skills: "~/.qwen/skills",
+    config: "~/.qwen/settings.json",
+    entry: "An mcpServers entry named skillpick inside settings.json.",
+    note: "Qwen Code keeps MCP servers beside its other settings. Skillpick edits only its own key and keeps your comments.",
+    tip: "Qwen Code ignores configured servers when started with --bare or --safe-mode. QWEN_HOME is not followed.",
+    sources: [
+      ["MCP", "https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/"],
+      [
+        "Skills",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/",
+      ],
+    ],
+  },
+  {
+    id: "zed",
+    name: "Zed",
+    skills: "~/.agents/skills (shared with Codex)",
+    config:
+      "~/.config/zed/settings.json (Windows: %APPDATA%\\Zed\\settings.json)",
+    entry:
+      "An entry named skillpick under context_servers with a command and arguments.",
+    note: "Zed reads user skills only from the shared ~/.agents/skills folder. If Codex uses it too, disconnecting one keeps the files for the other.",
+    tip: "Open Settings, AI, MCP Servers and look for a green dot. External agents and terminal threads in Zed can use their own MCP settings.",
+    sources: [
+      ["MCP", "https://zed.dev/docs/ai/mcp"],
+      ["Skills", "https://zed.dev/docs/ai/skills"],
+    ],
+  },
+  {
+    id: "warp",
+    name: "Warp",
+    skills: "~/.warp/skills",
+    config: "~/.warp/.mcp.json",
+    entry: "An mcpServers entry named skillpick with a command and arguments.",
+    note: "This is the file for the Warp app, which starts its servers automatically.",
+    tip: "The separate Warp Agent CLI keeps its servers in another file, which Skillpick does not change.",
+    sources: [
+      ["MCP", "https://docs.warp.dev/agents/capabilities/mcp/"],
+      [
+        "File locations",
+        "https://docs.warp.dev/terminal/settings/file-locations/",
+      ],
+    ],
+  },
+  {
+    id: "junie",
+    name: "Junie CLI",
+    skills: "~/.junie/skills",
+    config: "~/.junie/mcp/mcp.json",
+    entry: "An mcpServers entry named skillpick with a command and arguments.",
+    note: "Junie imports servers from this user file and enables them by default.",
+    tip: "Run /mcp in Junie CLI to check that the server is active.",
+    sources: [
+      [
+        "MCP configuration",
+        "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html",
+      ],
+      ["Skills", "https://junie.jetbrains.com/docs/agent-skills.html"],
+    ],
+  },
+  {
+    id: "droid",
+    name: "Factory Droid",
+    skills: "~/.factory/skills",
+    config: "~/.factory/mcp.json",
+    entry: "An mcpServers entry named skillpick with a command and arguments.",
+    note: "Droid reads this user file in every project and reloads it when it changes.",
+    tip: "Run /mcp in Droid to see which file each server comes from. An organization policy can block servers it does not list.",
+    sources: [
+      ["MCP", "https://docs.factory.com/harness/mcp"],
+      ["Skills", "https://docs.factory.com/harness/skills"],
+    ],
+  },
+  {
+    id: "kilo",
+    name: "Kilo Code",
+    skills: "~/.kilo/skills",
+    config:
+      "~/.config/kilo/kilo.jsonc (or an existing Kilo configuration file)",
+    entry: "A local entry under mcp, enabled, with the command as a list.",
+    note: "The Kilo CLI and VS Code extension share this configuration. Skillpick edits the same file that Kilo saves to.",
+    tip: "Run the preview first if you keep more than one Kilo configuration file, and confirm which one it reports.",
+    sources: [
+      ["MCP", "https://kilo.ai/docs/automate/mcp/using-in-kilo-code"],
+      ["Skills", "https://kilo.ai/docs/customize/skills"],
+    ],
   },
 ];
 

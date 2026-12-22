@@ -15,7 +15,7 @@ import {
   listCollections,
   removeCollection,
 } from "../packages/cli/src/collections";
-import { agents } from "../packages/core/src/schema";
+import { agents, catalogAgents } from "../packages/core/src/schema";
 import { adapter } from "../packages/cli/src/adapters";
 import { sha } from "../packages/core/src/router";
 
@@ -26,7 +26,7 @@ it("ships five reviewable manifests with provenance", () => {
   const all = listCollections(real);
   expect(all.map((c) => c.name)).toEqual([...collectionNames]);
   for (const c of all) {
-    expect(c.compatibility).toEqual([...agents]);
+    expect(c.compatibility).toEqual([...catalogAgents]);
     expect(new Set(c.skills.map((s) => s.name)).size).toBe(c.skills.length);
     for (const s of c.skills) {
       expect(s.id.startsWith(s.repo + "/")).toBe(true);
@@ -95,6 +95,28 @@ it("installs, updates and removes every collection from a clean home", async () 
       expect(existsSync(b)).toBe(false);
       expect(existsSync(a)).toBe(true);
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 60000);
+
+it("keeps collection files while another assistant shares the folder", async () => {
+  const dir = temp();
+  try {
+    const { out, fetch } = fixture(dir);
+    const o = { base: dir, state: join(dir, ".skillpick"), dir: out, fetch };
+    const main = join(
+      adapter("zed", dir).skillsDir(),
+      "security-review/SKILL.md",
+    );
+    expect(adapter("codex", dir).skillsDir()).toBe(
+      adapter("zed", dir).skillsDir(),
+    );
+    await addCollection("saas", ["codex", "zed"], o);
+    removeCollection("saas", ["codex"], o);
+    expect(existsSync(main)).toBe(true);
+    removeCollection("saas", ["zed"], o);
+    expect(existsSync(main)).toBe(false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

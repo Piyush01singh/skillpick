@@ -142,7 +142,7 @@ try {
             keywords.skills.some(
               (s) =>
                 s.name === name &&
-                s.compat[agent] !== "no" &&
+                (s.compat as Record<string, string>)[agent] !== "no" &&
                 (bash ||
                   (!s.requires.bash && !s.has_scripts) ||
                   s.light_version_path),
