@@ -1,5 +1,9 @@
 import { Router } from "../packages/core/src/router";
-import { validateSets, checkRelevance } from "../benchmarks/metrics";
+import {
+  validateSets,
+  checkRelevance,
+  checkPrivateRelevance,
+} from "../benchmarks/metrics";
 import { it, expect } from "vitest";
 import { sample, summary } from "../benchmarks/diagnostic";
 import { fixtures } from "./fixtures/catalog";
@@ -129,6 +133,19 @@ it("fails the release gate when high precision hides missed tasks or unrelated p
   expect(() => checkRelevance({ ...good, fpr: 0.06 })).toThrow(/unrelated/);
   for (const precision of [0.9, null])
     expect(() => checkRelevance({ ...good, precision })).toThrow(/precision/);
+});
+it("blocks the private release test on the top three and reports the rest", () => {
+  const weak = { precision: 0.63, hit3: 0.85, fpr: 0.41 };
+  expect(checkPrivateRelevance(weak)).toEqual([
+    "precision is not over 90%",
+    "over 5% of unrelated requests received picks",
+  ]);
+  expect(
+    checkPrivateRelevance({ precision: 0.93, hit3: 0.9, fpr: 0.05 }),
+  ).toEqual([]);
+  expect(() => checkPrivateRelevance({ ...weak, hit3: 0.849 })).toThrow(
+    /top three/,
+  );
 });
 it("rejects reuse of training prompts after cosmetic edits", async () => {
   const { fingerprintCorpus, assertUnseen } =

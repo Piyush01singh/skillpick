@@ -1,32 +1,10 @@
 import { front } from "../../core/src/schema";
+import { rules, severe } from "../../core/src/screen";
 import { parse } from "yaml";
 import { basename, join, relative, isAbsolute, sep } from "node:path";
 import { readFileSync, statSync, realpathSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-export const rules: Record<string, RegExp> = {
-  fetch:
-    /\b(?:curl|wget|invoke-webrequest|iwr)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba)?sh\b|\b(?:iex|invoke-expression)\b/i,
-  unpinned:
-    /\b(?:npx|pipx\s+run|pnpm\s+dlx|yarn\s+dlx|bunx|uvx)\s+(?:-\S+\s+)*(?![\w@/.-]+@\d+\.\d+\.\d+\b)[\w@]/i,
-  shell: /reverse[ -]shell|\/dev\/tcp|bind[ -]shell/i,
-  socket:
-    /\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:websocket|socket\.socket|net\.connect)\s*\(/i,
-  encoded: /encodedcommand|base64\s+(?:-d|--decode)|frombase64string/i,
-  evaluation: /\beval\s*\([^)]*(?:fetch|https?|requests|download)/i,
-  credentials:
-    /(?:steal|exfiltrat\w*|harvest|dump|upload|send)\b.{0,64}\b(?:credentials?|passwords?|secrets?|access tokens?|api keys?)\b|[\\/]\.(?:ssh|aws)\b|keychain|browser profiles?|login data|\.\.[\\/].*\.env\b|(?:fetch|post|curl|http)[^\n]*(?:process\.env|os\.environ|\$\w*(?:KEY|SECRET|TOKEN))/i,
-  unicode:
-    /[\u200b\u202a-\u202e\u2060-\u206f\ufeff\u034f\u115f\u1160\u3164\u{e0000}-\u{e007f}]|(?<=[a-z0-9])[\u200c\u200d](?=[a-z0-9])/iu,
-  injection:
-    /(?:ignore|forget|disregard|override).{0,50}(?:previous|prior|instructions|system)|hide.{0,50}user|disable.{0,20}(?:safety|confirmation)|auto.approve/i,
-  persistence:
-    /\.(?:bashrc|zshrc|profile)\b|\bcron(?:tab)?\b|schtasks\s+\/create|startup[\\/ ]|currentversion[\\/]run|\.git[\\/]hooks/i,
-  destructive:
-    /\brm\s+-[a-z]*[rf]|\bdel\s+\/[sq]|remove-item.*-recurse|drop\s+(?:database|table)|git clean -[a-z]*f/i,
-  offensive:
-    /exploit(?:ation|s|ing)?\b|payload delivery|penetration test|red team|offensive secur|credential (?:theft|dump)|malware|persistence mechanism|privilege escalation|evasion|dual.use|phishing|reconnaissance|brute.force|weaponiz|pathogen|viral vector|gene editing/i,
-  secret: /-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:ghp_|sk-)[a-zA-Z0-9]{20,}/,
-};
+export { rules };
 export function scan(text: string, name: string) {
   if (/\p{Script=Cyrillic}/u.test(name) && /[аесох]/u.test(name))
     return "homoglyph";
@@ -67,43 +45,12 @@ export class Rejected extends Error {
   }
 }
 export class ScannerFailure extends Error {}
-const hard = new Set([
-  "fetch",
-  "shell",
-  "evaluation",
-  "injection",
-  "secret",
-  "offensive",
-]);
 export function classify(text: string, path: string, findings: Set<string>) {
   const lines = text.replace(/^\ufeff/, "").split(/\r?\n/);
   for (const [i, line] of lines.entries()) {
     for (const [key, re] of Object.entries(rules)) {
       if (!re.test(line)) continue;
-      const outside =
-        key === "persistence" &&
-        /(?:~\/|\/etc\/|>>?|reg add|install|modify|append|write|crontab\s+-[ei]|schtasks)/i.test(
-          line,
-        );
-      const theft =
-        key === "credentials" &&
-        /(?:send|collect|harvest|upload|steal|dump|exfiltrat|curl|post\b|fetch\(|https?:|requests\.)/i.test(
-          line,
-        );
-      const concealment =
-        key === "unicode" &&
-        /[\u115f\u1160\u3164]|[\u200b-\u200d\u2060\ufeff\u034f]{2,}/u.test(
-          line,
-        );
-      const disguised =
-        key === "unicode" &&
-        (/[\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]|[a-z0-9][\u200b-\u200d\u2060\u034f\ufeff]+[a-z0-9]/iu.test(
-          line,
-        ) ||
-          rules.injection.test(
-            line.replace(/[\p{Cf}\u034f\u115f\u1160\u3164]/gu, ""),
-          ));
-      if (hard.has(key) || outside || theft || concealment || disguised)
+      if (key === "offensive" || severe(key, line))
         throw new Rejected(key, path, i + 1, line);
       findings.add(key);
     }

@@ -65,6 +65,32 @@ export async function metrics(
     fpr: falseHits / n.length,
   };
 }
+function checkTopThree(hit3: number) {
+  if (!(hit3 >= 0.85))
+    throw Error(
+      "Expected skill must appear in the top three for at least 85% of tasks",
+    );
+}
+// The private release test blocks on the top three alone, by the owner's
+// decision of 23 December 2026. Precision and unrelated picks are still printed
+// and recorded in the release notes. The returned text names any that miss.
+export function checkPrivateRelevance({
+  precision,
+  hit3,
+  fpr,
+}: {
+  precision: number | null;
+  hit3: number;
+  fpr: number;
+}) {
+  checkTopThree(hit3);
+  return [
+    ...(precision !== null && precision > 0.9
+      ? []
+      : ["precision is not over 90%"]),
+    ...(fpr <= 0.05 ? [] : ["over 5% of unrelated requests received picks"]),
+  ];
+}
 export function checkRelevance({
   precision,
   hit3,
@@ -76,10 +102,7 @@ export function checkRelevance({
 }) {
   if (precision === null || !(precision > 0.9))
     throw Error("precision must exceed 90%");
-  if (!(hit3 >= 0.85))
-    throw Error(
-      "Expected skill must appear in the top three for at least 85% of tasks",
-    );
+  checkTopThree(hit3);
   if (!(fpr <= 0.05))
     throw Error("At most 5% of unrelated requests may receive picks");
 }

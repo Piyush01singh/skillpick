@@ -247,8 +247,13 @@ nav a[aria-current],
   display: grid;
   grid-template-columns: 0.94fr 1.06fr;
   gap: clamp(44px, 6vw, 90px);
-  align-items: center;
-  padding-block: clamp(56px, 5vw, 82px);
+  /* Top aligned: centring against the taller search box pushed the headline
+     and the install command off shorter screens. */
+  align-items: start;
+  padding-block: clamp(32px, 3.5vw, 56px);
+}
+.lead {
+  padding-top: clamp(8px, 4vh, 48px);
 }
 .hero > * {
   min-width: 0;
@@ -285,10 +290,10 @@ nav a[aria-current],
   color: var(--accent);
 }
 h1 {
-  font-size: clamp(3.4rem, 5.45vw, 4.7rem);
-  margin: 24px 0 30px;
-  letter-spacing: -0.06em;
-  line-height: 1.04;
+  font-size: clamp(3rem, 4.9vw, 4.4rem);
+  margin: 22px 0 30px;
+  letter-spacing: -0.032em;
+  line-height: 1.12;
   font-weight: 740;
 }
 h1 em {
@@ -300,10 +305,11 @@ h1 em {
 }
 h1 svg {
   position: absolute;
-  left: 1%;
-  bottom: -0.16em;
-  width: 97%;
-  height: 0.21em;
+  left: 0;
+  /* Below the descenders of "g" and "k". */
+  bottom: -0.2em;
+  width: 100%;
+  height: 0.17em;
   color: #b6aaff;
   transform: rotate(-1deg);
 }
@@ -944,6 +950,9 @@ footer img {
     max-width: 660px;
   }
   .lead {
+    padding-top: 0;
+  }
+  .lead {
     text-align: center;
   }
   .lead p,
@@ -1273,7 +1282,20 @@ footer img {
 
 /* Live playground */
 #live label {
-  font-weight: 600;
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 640;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #abaec7;
+}
+#live .prompt {
+  min-height: 0;
+  margin: 8px 0 6px;
+  padding-block: 13px;
+}
+#live {
+  margin-bottom: 18px;
 }
 #live input::placeholder {
   color: #abaec7;
@@ -1326,7 +1348,7 @@ footer img {
 }
 .page h1 {
   font-size: clamp(2rem, 5vw, 3rem);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   margin-bottom: 16px;
 }
 .page h2 {
@@ -1537,5 +1559,42 @@ footer img {
   .doc .repo:hover {
     background: var(--lead);
     border-color: var(--accent);
+  }
+}
+
+/* Laptop screens: keep the search box's three results in view. */
+@media (min-width: 981px) and (max-height: 860px) {
+  .screen {
+    padding-top: 13px;
+  }
+  .bar {
+    padding-block: 11px;
+  }
+  .prompt {
+    min-height: 0;
+    padding-block: 9px;
+    margin: 6px 0 12px;
+  }
+  #live {
+    margin-bottom: 10px;
+  }
+  #live .prompt {
+    padding-block: 8px;
+  }
+  .note {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    margin-block: 4px;
+  }
+  article {
+    min-height: 0;
+    padding: 9px 0;
+  }
+  #hits {
+    min-height: 200px;
+  }
+  .console-footer {
+    min-height: 44px;
+    padding-block: 6px;
   }
 }

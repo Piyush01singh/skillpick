@@ -141,13 +141,14 @@ export function registerLocal(
       print({
         ...result,
         skills: result.skills.map(
-          ({ id, name, dir, license, via, hasScripts }) => ({
+          ({ id, name, dir, license, via, hasScripts, flags }) => ({
             id,
             name,
             dir,
             license,
             via,
             hasScripts,
+            ...(flags ? { warnings: flags } : {}),
           }),
         ),
         stored: o.dryRun ? "nothing (dry run)" : "this machine only",
@@ -225,6 +226,11 @@ export function registerLocal(
             "Review required. Inspect with --dry-run, then rerun with --yes.",
           );
         console.error(JSON.stringify(summary, null, 2));
+        const flagged = plan.items.filter((s) => s.flags).length;
+        if (flagged)
+          console.error(
+            "Warnings on " + flagged + " of these. Read them before you agree.",
+          );
         if (
           (await confirm({
             message:
@@ -269,6 +275,7 @@ export function registerLocal(
           dir: s.dir,
           license: s.license,
           hasScripts: s.hasScripts,
+          ...(s.flags ? { warnings: s.flags } : {}),
           ...(s.via ? { via: s.via } : {}),
           ...(s.source ? { source: s.source } : {}),
         })),

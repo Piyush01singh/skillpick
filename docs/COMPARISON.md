@@ -18,7 +18,7 @@ Skillpick helps you or your assistant choose a skill for a task. You can
 |  | Vercel Skills | Skillpick | Ahead |
 | --- | --- | --- | --- |
 | Purpose | Installs skills into your assistants' folders, then updates and removes them | Picks up to three skills for a task you describe, then loads the one you choose | Depends |
-| How you find a skill | `skills find` searches the skills.sh directory by keyword or GitHub owner, or with a picker | `skillpick search` ranks a catalog on your computer against a task description | Depends |
+| How you find a skill | `skills find` searches the skills.sh directory on its server, matching sentences by meaning, or by GitHub owner or with a picker | `skillpick search` ranks a catalog on your computer against a task description | Depends |
 | Several goals typed as one sentence | 4 of 27 goals covered | 19 of 27 goals covered with semantic search, 14 of 27 with the light download | **Skillpick** |
 | One short keyword search per goal | 27 of 27 goals covered | Not measured this way. One sentence covered 19 of 27 | **Vercel Skills** |
 | Search works offline | No: 0 of 10 searches succeeded | Yes, once the catalog is downloaded: 10 of 10 succeeded | **Skillpick** |
@@ -29,7 +29,7 @@ Skillpick helps you or your assistant choose a skill for a task. You can
 | Assistants supported | 78 documented | 17 configured | **Vercel Skills** |
 | Where skills can come from | Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages | A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan | **Vercel Skills** |
 | Keeping installed skills current | `skills check` and `skills update`, and a lock file that restores the same set elsewhere | The catalog updates as a whole. Import a repository again to update its skills | **Vercel Skills** |
-| Integrity checking | Records a commit and content hash for project skills, can fail on a mismatch, and shows skills.sh audit results for public GitHub sources | Checks the catalog's release signature and each file's SHA-256 before use. Imports record the exact commit | Depends |
+| Integrity checking | Records a commit and content hash for project skills, can fail on a mismatch, and asks before installing a skill that skills.sh security audits flag | Checks the catalog's release signature and each file's SHA-256 before use. Imports record the exact commit and get warnings from static rules, not audits | Depends |
 | Usage telemetry by default | On and anonymous. `DISABLE_TELEMETRY=1` turns it off, along with audit lookups | Off unless you opt in | **Skillpick** |
 | Node.js version | 22.20 or later | 20 or later | **Skillpick** |
 | Command equivalents | `find`, `add`, `use`, `list`, `check`, `remove` | `find`, `add`, `use`, `local`, `refresh`, `remove`. The command table explains each | Depends |
@@ -234,7 +234,8 @@ Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 5 runs.
 - The per-goal row is generous to `skills find`: each query is the goal's label,
   so matching names are likely. It also needs a person, or an agent, to split
   the task and make several requests. Skillpick was not measured that way.
-- `skills find` is built for keywords, not sentences.
+- `skills find` also matches sentences by meaning on the skills.sh server. The
+  sentence row is what it returned for these tasks on the date measured.
 - The two tools search different catalogs.
 - Name matching misses good answers, for example `pr-review-expert` for a
   security review.

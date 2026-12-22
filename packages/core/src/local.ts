@@ -12,6 +12,7 @@ import {
 import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
 import { homedir } from "node:os";
 import { parseDocument } from "yaml";
+import { bundledModules, screen } from "./screen";
 import { appFolders } from "./app-folders";
 import { atomic, home, read, sanitize } from "./store";
 import { options, sha, type Context, type Match } from "./router";
@@ -28,6 +29,8 @@ export type LocalSkill = {
   agents: Agent[];
   license: string;
   hasScripts: boolean;
+  // Static warnings from screen.ts, when anything stands out.
+  flags?: string[];
   files: LocalFile[];
   source?: { repo?: string; commit?: string; ref?: string; url?: string };
   via?: "skills-cli";
@@ -187,10 +190,12 @@ export const detectLicense = (text: string) =>
 // Walk one skill folder without following links.
 function files(dir: string) {
   const out: (LocalFile & { data: Buffer })[] = [];
-  let total = 0;
+  let total = 0,
+    modules = false;
   const walk = (rel: string) => {
     for (const entry of readdirSync(join(dir, rel), { withFileTypes: true })) {
       const path = rel ? rel + "/" + entry.name : entry.name;
+      if (entry.name === "node_modules") modules = true;
       if (entry.name === ".git" || entry.name === "node_modules") continue;
       if (!safeRelative(path) || entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
@@ -206,14 +211,14 @@ function files(dir: string) {
     }
   };
   walk("");
-  return out;
+  return { all: out, modules };
 }
 
 export function describe(
   dir: string,
   fallbackName: string,
 ): Omit<LocalSkill, "id" | "scope" | "agents"> {
-  const all = files(dir);
+  const { all, modules } = files(dir);
   const main = all.find((f) => f.path === "SKILL.md");
   if (!main) throw Error("No SKILL.md");
   if (main.bytes > LIMIT.skill) throw Error("SKILL.md is too large");
@@ -229,7 +234,10 @@ export function describe(
   const licenseFile = all.find((f) =>
     /^(LICENSE|COPYING)(\.\w+)?$/i.test(f.path),
   );
+  const flags = screen(all.map((f) => [f.path, f.data] as const));
+  if (modules) flags.push(bundledModules);
   return {
+    ...(flags.length ? { flags } : {}),
     name,
     description: description.slice(0, 1024),
     triggers: Array.isArray(meta.triggers)
@@ -548,9 +556,13 @@ export function localFile(s: LocalSkill, path: string) {
   return data;
 }
 export function localLabel(s: LocalSkill) {
+  const warning = [
+    ...(s.flags?.length ? ["review before use: " + s.flags.join(", ")] : []),
+    ...(s.hasScripts ? ["review before running scripts"] : []),
+  ].join("; ");
   return {
-    tier: s.hasScripts ? ("caution" as const) : ("standard" as const),
-    ...(s.hasScripts ? { warning: "review before running scripts" } : {}),
+    tier: warning ? ("caution" as const) : ("standard" as const),
+    ...(warning ? { warning } : {}),
     origin: "local-" + s.scope,
   };
 }

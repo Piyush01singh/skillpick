@@ -14,6 +14,7 @@ import {
   saveRegistry,
   type LocalSkill,
 } from "../../core/src/local";
+import { bundledModules } from "../../core/src/screen";
 
 const MAX_ARCHIVE = 100 * 1024 ** 2;
 export function parseSource(input: string, ref?: string) {
@@ -137,6 +138,14 @@ export async function fetchImport(
       files,
       size,
       oversized: oversized.has(dir),
+      // Never imported, but worth saying: it can hide code from a reader.
+      modules: names
+        .map(strip)
+        .some(
+          (p) =>
+            owner(p) === dir &&
+            /(^|\/)node_modules\//.test(p.slice(dir.length)),
+        ),
     };
   });
   return { repo, commit, ref, license, found };
@@ -214,8 +223,13 @@ export async function planImport(
       }
       taken.add(id);
       const prior = registry.imports.find((s) => s.id === id);
+      const flags = [
+        ...(meta.flags ?? []),
+        ...(skill.modules ? [bundledModules] : []),
+      ];
       items.push({
         ...meta,
+        ...(flags.length ? { flags } : {}),
         license,
         id,
         scope: "import",
@@ -264,6 +278,7 @@ export async function planImport(
       name: s.name,
       description: s.description.slice(0, 200),
       license: s.license,
+      ...(s.flags ? { warnings: s.flags } : {}),
       files: s.files.length,
       scripts: s.files
         .filter((f) => /\.(sh|py|js|mjs|cjs|ps1|ts|rb|bat|cmd)$/i.test(f.path))

@@ -10,6 +10,10 @@ Treat every upstream skill as untrusted. Search shows a tier for each match. The
 | pack:security-research | Defensive research, hidden by default. Each result carries the review warning. Unclear licenses also require link-only delivery. |
 | excluded | Unavailable through search or loading, including forced IDs. |
 
+These tiers describe the published catalog, which is screened before release.
+Skills you add with `scan` or `import` are not screened like that. They get
+[warnings from static rules](LOCAL_SKILLS.md#warnings) only.
+
 ## Optional defensive research
 
 Run `skillpick pack enable security-research` to opt in on this account. Check with `skillpick pack status security-research` and turn it off with `skillpick pack disable security-research`. This controls discovery and loading. The local index contains the metadata. It is not an access control boundary for people with filesystem access. High-risk offensive workflows remain outside the pack.

@@ -52,7 +52,7 @@ The [new suite](generalization.jsonl) uses 150 newly authored prompts covering 1
 | Cursor | 135/149 | 92% | 2% | 158 ms |
 | Copilot | 135/149 | 92% | 2% | 99 ms |
 
-The release gate requires first-choice precision above 90% across all answered tasks, at least 85% top-three accuracy and no more than 5% of unrelated requests answered. The agent benchmark also checks warm p95 below 300 ms. Desktop timing varies with concurrent workloads. The private release command `pnpm benchmark --budgets` still requires distinct golden IDs and unrelated requests supplied by the release operator. The public and generated datasets cannot replace that gate.
+The public suites require first-choice precision above 90% across all answered tasks, at least 85% top-three accuracy and no more than 5% of unrelated requests answered. The agent benchmark also checks warm p95 below 300 ms. Desktop timing varies with concurrent workloads. The private release command `pnpm benchmark --budgets` still requires distinct golden IDs and unrelated requests supplied by the release operator. The public and generated datasets cannot replace that gate. Since 23 December 2026 the private test blocks only on top-three accuracy below 85%; it prints precision and unrelated picks without blocking, by the owner's decision.
 
 Two public resource checks measured 2.07 to 2.13 seconds to the first reply, 126 to 130 ms warm p95, 332 to 337 MiB peak memory and at most 130 tokens per response. The clean installation used 123.2 MiB including its expanded runtime. The 455 configuration checks include a website with Stripe payments and Vercel deployment. All seven hosts with Bash returned `frontend-design`, `stripe-integration` and `vercel-deploy` in order.
 
@@ -216,7 +216,7 @@ Requests that match a brief rule now cost a normal search instead of none. With 
 
 These figures predate the next section, which raises precision by about two points and does not change the conclusion.
 
-The gate asks for precision above 90% and the right guide in the top three for at least 85% of all tasks. Sorting slot 2 by the ranker's certainty shows the trade:
+When this was measured, the gate asked for precision above 90% and the right guide in the top three for at least 85% of all tasks. Sorting slot 2 by the ranker's certainty shows the trade:
 
 | Share of requests answered | Precision | Top three, of all requests |
 |---:|---:|---:|
@@ -282,3 +282,34 @@ Frozen v2 and the held-back tasks were each run twice: once when the design was 
 ### Known gaps
 
 Requests that avoid all of a guide's vocabulary, and most requests that are not in English, remain weak: about 45% first on the latter. Both need better language models or examples for every guide, not another weighting.
+
+## Names inside Chinese, Japanese and Korean text
+
+These languages often write an English name against the surrounding text, as in "nuxtでブログ". The router read the whole run as one unknown word, so the name matched nothing. It now puts a space where the two scripts meet. Other requests are searched as before. No model, data file or threshold changed.
+
+"Before" is the branch with the detailed-request ranking above.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Non-English situational practice requests (116), first pick / top three | 48 / 57 | 52 / 61 |
+| Read practice tasks (84 with a guide), first pick / top three | 65 / 68 | 66 / 69 |
+| Held-back practice tasks (84 with a guide), first pick / top three | 62 / 72 | 63 / 73 |
+| Held-back practice tasks, unrelated answered | 1/28 | 1/28 |
+| Frozen v2 precision | 78.67% | 78.77% |
+| Frozen v2 first pick | 77.88% | 77.98% |
+| Frozen v2 top three | 87.39% | 87.59% |
+| Frozen v2 unrelated requests answered | 2.07% | 2.07% |
+| Public check precision / top three | 90.67% / 97.33% | 90.67% / 97.33% |
+| Agent suite precision / top three, every host | 91.33% / 97.33% | 91.33% / 97.33% |
+| Breadth first / top three, hybrid; keyword | 20, 20; 17, 17 of 20 | 20, 20; 17, 17 of 20 |
+
+All practice requests are AI-written and the gains are a handful of requests. A read practice task showed the problem. This is not an independent review.
+
+### Tried and dropped
+
+- **Counting Chinese and Japanese characters toward the length of a detailed request.** No more first picks, and one fewer request in the top three.
+- **Refitting the detailed-request weights**, alone and with a stemmed description overlap, name matches, capability or the cascade's picks. Gains on one half of the data were lost on the other.
+- **Penalising guides whose vectors sit close to many others.** No gain.
+- **Filling the second and third slots from the trained ranker or the cascade.** Within one or two requests of the current order.
+- **Answering long requests that the cascade leaves unanswered.** At most one in four of the added first picks was right.
+- **Letting the searched guide lead a brief rule at any certainty in detailed requests.** It gained 3 of 55, too few to separate from noise.

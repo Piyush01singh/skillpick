@@ -50,9 +50,20 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   [measurements](benchmarks/ROUTING.md).
 - Requests of a sentence or more put the right guide first more often, and typo
   correction no longer changes real words such as "NestJS" or "motion".
+- An English name written straight into Chinese, Japanese or Korean text, as in
+  "nuxtでブログ", is now read as that name.
+- `scan` and `import` warn about risky text in a skill, such as a command that
+  downloads and runs code, and about a bundled `node_modules` folder.
 - `update` repairs damaged files of the installed release, and `uninstall`
   finishes what it can while an assistant is open.
 - Settings you add to Skillpick's MCP entry are kept when you run setup again.
+
+### Known limits
+
+On 224 requests written by people who did not build Skillpick, the right skill
+came first for 72% and was in the top three for 90%, and 41% of requests that no
+skill fits still got a suggestion. Everyday wording and languages other than
+English are the weakest.
 
 ### Compatibility
 
