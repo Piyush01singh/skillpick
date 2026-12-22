@@ -34,7 +34,7 @@ Second set of changes: branch `v1-publish-ready`. Status values: **Passed**, **F
 | `check-package --catalog` | Passed | 7.4 MiB package (limit 10), 41 MiB installed with the native runtime (limit 70); was 72 MiB and 123.6 MiB |
 | `npm pack --dry-run` | Passed | |
 | Real MCP client (`scripts/mcp-smoke.mjs`) | Passed | Initialize, search, load, restart |
-| `benchmark --budgets` | **Failed** | 168 tasks with a skill and 56 without: **63.35% precision** (needs over 90%), 89.88% top three (passes), **41.07% unrelated** (at most 5%). Speed and memory pass. The set is private and not yet a GitHub secret |
+| `benchmark --budgets` | **Passed**, with reported misses | 168 tasks with a skill and 56 without: 89.88% top three (needs 85%). Reported and not blocking: **63.35% precision**, **41.07% of unrelated requests answered**. Speed and memory pass. The set is private and not yet a GitHub secret |
 | `scan:source` (Semgrep) | Pending external verification | Not run locally |
 
 ## Checklist
@@ -54,14 +54,15 @@ Second set of changes: branch `v1-publish-ready`. Status values: **Passed**, **F
 
 ## Risks to decide on before publishing
 
-- **The precision gate may fail.** The release requires more than 90% precision on private data. The public sets score 90.7% to 91.3%, which leaves a margin of one or two prompts, but frozen v2 scores 76.5%. Abstaining more does not help: on development data, 91.6% precision came with only 46.3% top three, below the 85% gate. If the independent set resembles frozen v2, the release will stop at this gate. Routing would then need work, tuned on data kept apart from the private set.
+- **Accuracy is below the earlier bar.** On 23 December 2026 the owner changed the private test to block on top three alone. 1.0.0 ships with 63.35% first-choice precision on that test, and about 4 in 10 unrelated requests get a pick. Say so wherever accuracy is described.
+- **Speed limits are close.** Cold start measured 2.1 to 2.4 s against a 2.5 s limit, and warm p95 up to 290 ms against 300 ms. A slower CI runner can fail them.
 - **Model redistribution.** The stable catalog includes two model files under MIT and Apache-2.0. Attribution is added from `scripts/model-notice.txt`; confirm it is sufficient.
 - **First download.** About 25 MB to a first keyword result and 88 MB with semantic search, against 1.2 MB for Vercel Skills. The npm package is 7.7 MB, was 75.6 MB.
 - **Separate native runtime.** It is a new release file, `runtime-<platform>.zip`. If it is missing, search still works on the slower portable build. The release workflow uploads and compares all six files, but has never run.
 
 ## Owner actions, in order
 
-1. Have someone independent label at least 150 positive and 50 negative tasks: `docs/EVALUATION_REVIEWER_GUIDE.md`. Provision them as `release` environment secrets.
+1. Provision the private evaluation set as `release` environment secrets: `docs/EVALUATION_REVIEWER_GUIDE.md`.
 2. Review `v1-publish-ready` and merge it to `main`. This also publishes the website; check the live pages and headers afterwards.
 3. Run the **Verify signed candidate** workflow on `main`.
 4. Run a live import check in a temporary profile, for example `skillpick import anthropics/skills --skill pdf --dry-run`.

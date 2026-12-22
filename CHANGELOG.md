@@ -58,6 +58,13 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   finishes what it can while an assistant is open.
 - Settings you add to Skillpick's MCP entry are kept when you run setup again.
 
+### Known limits
+
+On 224 requests written by people who did not build Skillpick, the right skill
+came first for 72% and was in the top three for 90%, and 41% of requests that no
+skill fits still got a suggestion. Everyday wording and languages other than
+English are the weakest.
+
 ### Compatibility
 
 The command names, JSON search output and the five MCP tools from

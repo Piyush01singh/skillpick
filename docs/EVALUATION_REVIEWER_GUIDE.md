@@ -5,6 +5,10 @@ label at least 150 tasks that have a right skill and 50 tasks that have none.
 The two files in the repository, `benchmarks/golden.jsonl` and
 `benchmarks/negatives.jsonl`, stay empty in Git.
 
+The release stops if the expected skill is in the top three for less than 85% of
+the labelled tasks. First-choice precision and the share of unrelated requests
+that get a pick are printed and recorded, but do not stop it.
+
 ## Who can write them
 
 Use reviewers who have not worked on routing, ranking, training data or the

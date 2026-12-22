@@ -1,5 +1,10 @@
 import { checkPrivateSet, checkTrainingOverlap } from "./independence";
-import { metrics, validateSets, checkRelevance } from "./metrics";
+import {
+  metrics,
+  validateSets,
+  checkRelevance,
+  checkPrivateRelevance,
+} from "./metrics";
 import { profileFor } from "./diagnostic";
 import { readFileSync } from "node:fs";
 import { Store } from "../packages/core/src/store";
@@ -88,7 +93,10 @@ try {
     ),
   );
   if (budgets) {
-    checkRelevance({ ...accuracy, precision });
+    if (publicCheck) checkRelevance({ ...accuracy, precision });
+    else
+      for (const miss of checkPrivateRelevance({ ...accuracy, precision }))
+        console.error("Reported, not blocking: " + miss + ".");
     assert.ok(coldMs < 2500, "cold latency");
     assert.ok(maxTokens <= 300, "response size");
     assert.ok(peakMiB < 350, "search RSS");

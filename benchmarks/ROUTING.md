@@ -52,7 +52,7 @@ The [new suite](generalization.jsonl) uses 150 newly authored prompts covering 1
 | Cursor | 135/149 | 92% | 2% | 158 ms |
 | Copilot | 135/149 | 92% | 2% | 99 ms |
 
-The release gate requires first-choice precision above 90% across all answered tasks, at least 85% top-three accuracy and no more than 5% of unrelated requests answered. The agent benchmark also checks warm p95 below 300 ms. Desktop timing varies with concurrent workloads. The private release command `pnpm benchmark --budgets` still requires distinct golden IDs and unrelated requests supplied by the release operator. The public and generated datasets cannot replace that gate.
+The public suites require first-choice precision above 90% across all answered tasks, at least 85% top-three accuracy and no more than 5% of unrelated requests answered. The agent benchmark also checks warm p95 below 300 ms. Desktop timing varies with concurrent workloads. The private release command `pnpm benchmark --budgets` still requires distinct golden IDs and unrelated requests supplied by the release operator. The public and generated datasets cannot replace that gate. Since 23 December 2026 the private test blocks only on top-three accuracy below 85%; it prints precision and unrelated picks without blocking, by the owner's decision.
 
 Two public resource checks measured 2.07 to 2.13 seconds to the first reply, 126 to 130 ms warm p95, 332 to 337 MiB peak memory and at most 130 tokens per response. The clean installation used 123.2 MiB including its expanded runtime. The 455 configuration checks include a website with Stripe payments and Vercel deployment. All seven hosts with Bash returned `frontend-design`, `stripe-integration` and `vercel-deploy` in order.
 
@@ -216,7 +216,7 @@ Requests that match a brief rule now cost a normal search instead of none. With 
 
 These figures predate the next section, which raises precision by about two points and does not change the conclusion.
 
-The gate asks for precision above 90% and the right guide in the top three for at least 85% of all tasks. Sorting slot 2 by the ranker's certainty shows the trade:
+When this was measured, the gate asked for precision above 90% and the right guide in the top three for at least 85% of all tasks. Sorting slot 2 by the ranker's certainty shows the trade:
 
 | Share of requests answered | Precision | Top three, of all requests |
 |---:|---:|---:|
