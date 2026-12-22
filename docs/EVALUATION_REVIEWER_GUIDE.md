@@ -18,6 +18,27 @@ read `benchmarks/`, the router source, or Skillpick's search results before
 labelling. Keeping search results away from them prevents labels that simply
 copy what the router already does.
 
+## Labelling kit
+
+For reviewers who should not need the repository or the command line:
+
+```sh
+pnpm exec tsx scripts/eval-kit.ts build reviewer-kit
+```
+
+Send each reviewer `skillpick-labelling.zip` and a different area number from 1
+to 4. The page works offline and lists skills alphabetically, never ranked.
+Save the returned files in one folder outside the repository, then:
+
+```sh
+pnpm exec tsx scripts/eval-kit.ts combine ../skillpick-private/answers ../skillpick-private
+```
+
+It names a file and task number for each problem, and writes `golden.jsonl` and
+`negatives.jsonl` only when there are none. Continue at
+[Provide the files privately](#provide-the-files-privately). The sections below
+describe the format for sets made by hand.
+
 ## What to write
 
 One JSON object per line, UTF-8.
