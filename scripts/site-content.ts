@@ -393,8 +393,8 @@ export interface Agent {
   entry: string;
   note: string;
   tip: string;
-  // Documentation the locations were checked against, for assistants whose
-  // connection has only been tested as files.
+  // Documentation the locations were checked against. Assistants with sources
+  // get a section on the agents/ page instead of a page of their own.
   sources?: [string, string][];
 }
 

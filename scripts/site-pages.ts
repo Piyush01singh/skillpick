@@ -289,7 +289,9 @@ ${guideLinks(g.related)}`,
 ${cards(guides.map((g) => [`${g.slug}/`, g.title, g.summary]))}`,
   });
 
-  for (const a of assistants) {
+  // The rest share the agents/ page, which keeps the site from filling up
+  // with near-identical pages.
+  for (const a of assistants.filter((a) => !a.sources)) {
     pages.push({
       path: `agents/${a.id}/`,
       title: `Set up Skillpick for ${a.name} | Skillpick`,
@@ -307,7 +309,7 @@ ${code(`skillpick install --agent ${a.id} --dry-run\nskillpick install --agent $
 <dt>Entry added</dt><dd>${escape(a.entry)}</dd>
 </dl>
 <p>${escape(a.tip)}</p>
-${a.sources ? `<h2>How this was checked</h2>\n<p>The locations come from ${escape(a.name)} documentation, read on 22 December 2026: ${a.sources.map(([label, url]) => link(url, label)).join(" and ")}. Skillpick's tests check the files it writes and restores. They do not run ${escape(a.name)}.</p>\n` : ""}<h2>Try it</h2>
+<h2>Try it</h2>
 <p>Restart ${escape(a.name)} and ask it to find a skill for a task you have today, then ask why it picked that one before loading it.</p>
 <h2>Disconnect</h2>
 ${code(`skillpick uninstall --agent ${a.id} --keep-data`)}
@@ -330,10 +332,25 @@ ${list([
     heading: "Supported assistants",
     type: "CollectionPage",
     body: `${paragraphs(
-      "Skillpick works from the command line on its own. Connecting an assistant lets it search for a skill while it works. Each page lists the exact files involved.",
+      "Skillpick works from the command line on its own. Connecting an assistant lets it search for a skill while it works. The pages and sections below list the exact files involved.",
       "Every setup can be previewed with --dry-run and removed with skillpick uninstall. Installation is at user scope. Paths are relative to your home directory, including the Linux home when you run under WSL.",
     )}
-${cards(assistants.map((a) => [`${a.id}/`, a.name, `Configures ${a.config}.`]))}
+${cards(assistants.map((a) => [a.sources ? `#${a.id}` : `${a.id}/`, a.name, `Configures ${a.config}.`]))}
+<p>Skillpick's tests check the files it writes and restores for every assistant below. They do not run these apps. The locations come from the linked documentation, read on 22 December 2026.</p>
+${assistants
+  .filter((a) => a.sources)
+  .map(
+    (a) => `<h2 id="${a.id}">${escape(a.name)}</h2>
+${paragraphs(a.note, a.tip)}
+${code(`skillpick install --agent ${a.id} --dry-run\nskillpick install --agent ${a.id}`)}
+<dl>
+<dt>Skills directory</dt><dd><code>${escape(a.skills)}</code></dd>
+<dt>MCP configuration</dt><dd><code>${escape(a.config)}</code></dd>
+<dt>Entry added</dt><dd>${escape(a.entry)}</dd>
+<dt>Sources</dt><dd>${a.sources!.map(([label, url]) => link(url, label)).join(", ")}</dd>
+</dl>`,
+  )
+  .join("\n")}
 <p>${link("../workflows/", "See task walkthroughs")} once an assistant is connected.</p>`,
   });
 
