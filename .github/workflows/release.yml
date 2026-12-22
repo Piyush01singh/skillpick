@@ -65,7 +65,10 @@ jobs:
         run: |
           pnpm exec tsx scripts/validate-eval.ts --catalog catalog/build
           pnpm exec tsx scripts/model-check.ts --catalog
-          pnpm benchmark --budgets
+          # Keep the benchmark runner's heap and glibc arenas bounded on Linux.
+          # The same 350 MiB peak RSS limit still covers the entire process.
+          MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072 \
+            node --max-old-space-size=128 --max-semi-space-size=2 --import tsx benchmarks/run.ts --budgets
           pnpm check:routing
           pnpm benchmark:breadth
           pnpm benchmark:agents
