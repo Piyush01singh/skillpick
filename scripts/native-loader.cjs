@@ -1,4 +1,5 @@
-// This file runs inside dist/ort. No network or install scripts are needed.
+// This file runs inside dist/ort. It never downloads anything: the CLI places
+// verified libraries in the cache, and local builds unpack their own copy.
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
@@ -24,6 +25,8 @@ const check = (dir) => {
   }
 };
 if (!fs.existsSync(root)) {
+  if (!fs.existsSync(path.join(__dirname, platform)))
+    throw Error("The native runtime is not installed");
   fs.mkdirSync(parent, { recursive: true, mode: 0o700 });
   const temp = fs.mkdtempSync(path.join(parent, "staging-"));
   try {

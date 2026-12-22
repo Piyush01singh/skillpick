@@ -18,6 +18,7 @@ RUN pnpm install --frozen-lockfile \
     && mkdir -p /out /app \
     && npm pack --pack-destination /out \
     && tar -xzf /out/*.tgz -C /app --strip-components=1 \
+    && cp -R "dist/ort/linux-$(node -p process.arch)" /app/dist/ort/ \
     && cp scripts/docker-entrypoint.mjs /app/entrypoint.mjs \
     && rm -rf node_modules \
     && pnpm install --frozen-lockfile --prod --config.node-linker=hoisted \

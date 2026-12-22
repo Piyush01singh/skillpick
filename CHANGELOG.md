@@ -13,7 +13,22 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   `import` adds skills from a public GitHub repository at a pinned commit,
   `recommend` suggests skills for a project and `collection` installs five
   pinned sets. See [private skills](docs/LOCAL_SKILLS.md).
-- Stable releases ship `light.zip`, the catalog without model weights.
+- The npm package is about 8 MB instead of 76 MB. Native search libraries are
+  downloaded for one platform only and checked against digests pinned in the
+  package. New `skillpick runtime` command; `doctor` shows which one is used.
+- Stable releases ship `light.zip`, about 16 MB: the catalog without model
+  weights, vectors and the passage index.
+- Names that Skills CLI users will recognize: `find` runs `search`, `add` runs
+  `import`, and `remove` (or `rm`) deletes imported skills by name, ID or
+  repository. `local` lists your own skills. `list`, `update`, `install` and
+  `init` keep their Skillpick meaning; see the
+  [command table](docs/COMPARISON.md#commands).
+- Ten more assistants: Amp, Cline, Devin (formerly Windsurf), Droid, Junie, Kilo,
+  Kiro, Qwen Code, Warp and Zed. They are tested against documented file
+  layouts, not inside each app. Disconnect them before moving to an older
+  version, which does not know their IDs.
+- `skillpick --help` groups commands and describes each one. Running `skillpick`
+  alone shows it.
 - Stable catalogs are verified in Node with the Sigstore libraries in the
   package. Cosign is not needed. Models are part of the signed release bundle.
 - Optional telemetry, off by default, with `telemetry show` and
@@ -30,6 +45,12 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   CLI have different versions. Run `skillpick update` first.
 - A router skill already installed by the Skills CLI is adopted instead of
   reported as a conflict.
+- Requests such as "build a website" now fill all three results, and a request
+  with more goals than results keeps the surest matches. See the
+  [measurements](benchmarks/ROUTING.md).
+- `update` repairs damaged files of the installed release, and `uninstall`
+  finishes what it can while an assistant is open.
+- Settings you add to Skillpick's MCP entry are kept when you run setup again.
 
 ### Compatibility
 

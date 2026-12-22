@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skillpick and Vercel Skills compared | Skillpick</title>
-<meta name="description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.">
+<meta name="color-scheme" content="light dark">
+<title>Skillpick vs Vercel Skills: side by side | Skillpick</title>
+<meta name="description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See which is ahead on what, and run both.">
 <link rel="canonical" href="https://skillpick-site.vercel.app/compare/vercel-skills/">
 <link rel="icon" href="../../mark.svg">
 <link rel="stylesheet" href="../../style.css">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Skillpick">
-<meta property="og:title" content="Skillpick and Vercel Skills compared | Skillpick">
-<meta property="og:description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.">
+<meta property="og:title" content="Skillpick vs Vercel Skills: side by side | Skillpick">
+<meta property="og:description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See which is ahead on what, and run both.">
 <meta property="og:url" content="https://skillpick-site.vercel.app/compare/vercel-skills/">
 <meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Skillpick and Vercel Skills compared | Skillpick">
-<meta name="twitter:description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.">
+<meta name="twitter:title" content="Skillpick vs Vercel Skills: side by side | Skillpick">
+<meta name="twitter:description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See which is ahead on what, and run both.">
 <meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Skillpick and Vercel Skills","description":"Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.","url":"https://skillpick-site.vercel.app/compare/vercel-skills/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://skillpick-site.vercel.app/compare/"},{"@type":"ListItem","position":3,"name":"Skillpick and Vercel Skills","item":"https://skillpick-site.vercel.app/compare/vercel-skills/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Skillpick and Vercel Skills","description":"Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See which is ahead on what, and run both.","url":"https://skillpick-site.vercel.app/compare/vercel-skills/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://skillpick-site.vercel.app/compare/"},{"@type":"ListItem","position":3,"name":"Skillpick and Vercel Skills","item":"https://skillpick-site.vercel.app/compare/vercel-skills/"}]}]}</script>
 </head>
-<body>
+<body class="doc">
 <a class="skip" href="#main">Skip to content</a>
 <header>
 <div class="container topbar">
@@ -28,38 +29,118 @@
 <a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
 </div>
 </header>
-<main id="main" class="container page">
+<main id="main" class="container page wide">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Compare</a></nav>
 <h1>Skillpick and Vercel Skills</h1>
-<p>Vercel Skills, run as npx skills, is a package manager for skills: you add them from git repositories or local paths, update them and remove them. Skillpick is a search and routing tool: you describe a task and it suggests up to three guides from a catalog, without installing them all.</p>
-<p>Checked against each project's public README on December 22, 2026. Tools change, so confirm details at the source. Speed and size measurements, including where Skillpick loses, are published separately in the repository.</p>
-<p><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/COMPARISON.md">Measured results, method and limits</a></p>
-<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
-<thead><tr><th>Question</th><th>Vercel Skills 1.12</th><th>Skillpick</th></tr></thead>
-<tbody>
-<tr><td>Main job</td><td>Add, update and remove skills</td><td>Choose skills for a task and load them</td></tr>
-<tr><td>Finding skills</td><td>skills find searches the skills.sh directory</td><td>Searches a catalog stored on your computer</td></tr>
-<tr><td>Assistants</td><td>78, according to its README</td><td>7 with tested configuration writers</td></tr>
-<tr><td>Source of skills</td><td>Any repository or local path you choose</td><td>A signed catalog snapshot</td></tr>
-<tr><td>Private skills</td><td>Installs from local paths and private repositories</td><td>Searches local folders after skillpick scan (1.0.0, not released yet)</td></tr>
-<tr><td>Download size</td><td>About 1 MB</td><td>About 76 MB, plus the catalog on first use</td></tr>
-<tr><td>Telemetry</td><td>Anonymous, on unless disabled by environment variable</td><td>Off unless you opt in</td></tr>
-<tr><td>Node.js</td><td>22.20 or later</td><td>20 or later</td></tr>
-</tbody></table></div>
-<h2>Where Vercel Skills is the better choice</h2>
+<p><strong>Vercel Skills</strong>, run as <code>npx skills</code>, installs skills from repositories into your assistants and keeps them updated.</p>
+<p><strong>Skillpick</strong> takes a task, suggests up to three skills from a catalog on your computer, and loads the one you or your assistant choose.</p>
+<div class="choose">
+<section aria-labelledby="choose-skills">
+<h2 id="choose-skills">Choose Vercel Skills when</h2>
 <ul>
-<li>You already know which repository or skill you want.</li>
-<li>Your assistant is not one of the seven Skillpick configures.</li>
-<li>You want a project lock file that records installed skill contents.</li>
-<li>You want the newest listings in a large public directory.</li>
+<li>You know which repository or skill you want, or a short keyword for it.</li>
+<li>You want skills installed as files, shared through a lock file and updated one by one.</li>
+<li>Your assistant is not one of the 17 that Skillpick configures.</li>
+<li>You want skills from any repository, not only a fixed catalog.</li>
+<li>You want a small download.</li>
 </ul>
-<h2>Using both</h2>
-<p>They do not have to compete. Skillpick's router is itself installable with Vercel Skills:</p>
-<pre><code>npx skills add Piyush01singh/skillpick --skill skillpick-router</code></pre>
-<p>The router calls Skillpick's MCP tools, so also install and connect Skillpick itself.</p>
-<h2>Sources</h2>
+</section>
+<section aria-labelledby="choose-skillpick">
+<h2 id="choose-skillpick">Choose Skillpick when</h2>
 <ul>
-<li><a href="https://github.com/vercel-labs/skills">vercel-labs/skills README</a></li>
+<li>You want your assistant to look for a skill while it works, over MCP.</li>
+<li>You would rather describe the whole task than search for each part of it.</li>
+<li>You need search to work offline, or do not want to send your search text to a server.</li>
+<li>You want to find your own private skills by what they do.</li>
+</ul>
+</section>
+</div>
+<h2>Try each one</h2>
+<p>Vercel Skills, Node.js 22.20 or later:</p>
+<pre><code>npx skills find playwright</code></pre>
+<p>Skillpick, Node.js 20 or later. Keep the <code>@piyush01singh/</code> scope: the npm package named plain <code>skillpick</code> is a different project.</p>
+<pre><code>npm install -g @piyush01singh/skillpick@latest
+skillpick update
+skillpick search --human &quot;Test a login form with Playwright&quot;</code></pre>
+<p class="notice"><strong>Before you try it.</strong> Skillpick 1.0.0 is not published yet. npm serves 1.0.0-preview.4, which has search, setup, <code>use</code> and <code>update</code> but not <code>find</code>, <code>add</code>, <code>remove</code>, <code>local</code>, <code>scan</code>, <code>import</code>, <code>refresh</code> or <code>try</code>.</p>
+<h2 id="table">Side by side</h2>
+<table class="stacked" role="table">
+<caption>What each tool does and which one is ahead. “Depends” means they do different things.</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Question</th><th scope="col" role="columnheader">Vercel Skills</th><th scope="col" role="columnheader">Skillpick</th><th scope="col" role="columnheader">Ahead</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Purpose</th><td role="cell" data-label="Vercel Skills">Installs skills into your assistants' folders, then updates and removes them</td><td role="cell" data-label="Skillpick">Picks up to three skills for a task you describe, then loads the one you choose</td><td role="cell" data-label="Ahead">Depends</td></tr>
+<tr role="row"><th scope="row" role="rowheader">How you find a skill</th><td role="cell" data-label="Vercel Skills"><code>skills find</code> searches the skills.sh directory by keyword or GitHub owner, or with a picker</td><td role="cell" data-label="Skillpick"><code>skillpick search</code> ranks a catalog on your computer against a task description</td><td role="cell" data-label="Ahead">Depends</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Several goals typed as one sentence</th><td role="cell" data-label="Vercel Skills">4 of 27 goals covered</td><td role="cell" data-label="Skillpick" class="ahead">19 of 27 goals covered with semantic search, 14 of 27 with the light download</td><td role="cell" data-label="Ahead"><strong>Skillpick</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">One short keyword search per goal</th><td role="cell" data-label="Vercel Skills" class="ahead">27 of 27 goals covered</td><td role="cell" data-label="Skillpick">Not measured this way. One sentence covered 19 of 27</td><td role="cell" data-label="Ahead"><strong>Vercel Skills</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Search works offline</th><td role="cell" data-label="Vercel Skills">No: 0 of 10 searches succeeded</td><td role="cell" data-label="Skillpick" class="ahead">Yes, once the catalog is downloaded: 10 of 10 succeeded</td><td role="cell" data-label="Ahead"><strong>Skillpick</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Finding your private skills by task</th><td role="cell" data-label="Vercel Skills">0 of 5 found, because the search covers the public directory. It can install and list private skills</td><td role="cell" data-label="Skillpick" class="ahead">5 of 5 in the top three after <code>skillpick scan</code></td><td role="cell" data-label="Ahead"><strong>Skillpick</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Package download</th><td role="cell" data-label="Vercel Skills" class="ahead">1.1 MB</td><td role="cell" data-label="Skillpick">8.5 MB. Searching also needs a catalog, see the next rows</td><td role="cell" data-label="Ahead"><strong>Vercel Skills</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Download up to the first search result</th><td role="cell" data-label="Vercel Skills" class="ahead">1.2 MB</td><td role="cell" data-label="Skillpick">About 24.9 MB with <code>try</code> or <code>--light</code>, keyword matching only (calculated)</td><td role="cell" data-label="Ahead"><strong>Vercel Skills</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Download for the best search quality</th><td role="cell" data-label="Vercel Skills" class="ahead">1.2 MB. Its search runs on skills.sh</td><td role="cell" data-label="Skillpick">About 88.0 MB, because the models run on your computer (calculated)</td><td role="cell" data-label="Ahead"><strong>Vercel Skills</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Assistants supported</th><td role="cell" data-label="Vercel Skills" class="ahead">78 documented</td><td role="cell" data-label="Skillpick">17 configured</td><td role="cell" data-label="Ahead"><strong>Vercel Skills</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Where skills can come from</th><td role="cell" data-label="Vercel Skills" class="ahead">Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages</td><td role="cell" data-label="Skillpick">A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan</td><td role="cell" data-label="Ahead"><strong>Vercel Skills</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Keeping installed skills current</th><td role="cell" data-label="Vercel Skills" class="ahead"><code>skills check</code> and <code>skills update</code>, and a lock file that restores the same set elsewhere</td><td role="cell" data-label="Skillpick">The catalog updates as a whole. Import a repository again to update its skills</td><td role="cell" data-label="Ahead"><strong>Vercel Skills</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Integrity checking</th><td role="cell" data-label="Vercel Skills">Records a commit and content hash for project skills, can fail on a mismatch, and shows skills.sh audit results for public GitHub sources</td><td role="cell" data-label="Skillpick">Checks the catalog's release signature and each file's SHA-256 before use. Imports record the exact commit</td><td role="cell" data-label="Ahead">Depends</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Usage telemetry by default</th><td role="cell" data-label="Vercel Skills">On and anonymous. <code>DISABLE_TELEMETRY=1</code> turns it off, along with audit lookups</td><td role="cell" data-label="Skillpick" class="ahead">Off unless you opt in</td><td role="cell" data-label="Ahead"><strong>Skillpick</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Node.js version</th><td role="cell" data-label="Vercel Skills">22.20 or later</td><td role="cell" data-label="Skillpick" class="ahead">20 or later</td><td role="cell" data-label="Ahead"><strong>Skillpick</strong></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Command equivalents</th><td role="cell" data-label="Vercel Skills"><code>find</code>, <code>add</code>, <code>use</code>, <code>list</code>, <code>check</code>, <code>remove</code></td><td role="cell" data-label="Skillpick"><code>find</code>, <code>add</code>, <code>use</code>, <code>local</code>, <code>refresh</code>, <code>remove</code>. The command table explains each</td><td role="cell" data-label="Ahead">Depends</td></tr>
+</tbody>
+</table>
+<p>Skillpick's author wrote the tasks and ran the test, on one Windows computer. It is small and not independent. <a href="#numbers">See where each number comes from</a>. Nothing here says that either tool saves tokens or finishes tasks better, because that was not measured.</p>
+<h2 id="commands">Command equivalents</h2>
+<table class="stacked" role="table">
+<caption>Commands that do a similar job, and how they differ</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">To</th><th scope="col" role="columnheader">Vercel Skills</th><th scope="col" role="columnheader">Skillpick</th><th scope="col" role="columnheader">Difference</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Search</th><td role="cell" data-label="Vercel Skills"><code>npx skills find playwright</code></td><td role="cell" data-label="Skillpick"><code>skillpick find --human &quot;Test a login form with Playwright&quot;</code></td><td role="cell" data-label="Difference"><code>find</code> is another name for <code>search</code>. Skills searches skills.sh; Skillpick searches its local catalog and your scanned skills.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Add from GitHub</th><td role="cell" data-label="Vercel Skills"><code>npx skills add owner/repo --skill name</code></td><td role="cell" data-label="Skillpick"><code>skillpick add owner/repo --skill name</code></td><td role="cell" data-label="Difference"><code>add</code> is another name for <code>import</code>. Skills writes to assistant folders. Skillpick keeps a copy for its own search, and only reads public GitHub repositories.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Read one skill</th><td role="cell" data-label="Vercel Skills"><code>npx skills use owner/repo@name</code></td><td role="cell" data-label="Skillpick"><code>skillpick use owner/repo/name</code></td><td role="cell" data-label="Difference">Skillpick takes an ID from its search results, not any repository.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">List your skills</th><td role="cell" data-label="Vercel Skills"><code>npx skills list</code></td><td role="cell" data-label="Skillpick"><code>skillpick local</code></td><td role="cell" data-label="Difference"><code>skillpick list</code> is different: it shows this project's pinned and blocked skills.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Check for updates</th><td role="cell" data-label="Vercel Skills"><code>npx skills check</code></td><td role="cell" data-label="Skillpick"><code>skillpick refresh --check-imports</code></td><td role="cell" data-label="Difference">Skillpick also rescans your local skill folders.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Update</th><td role="cell" data-label="Vercel Skills"><code>npx skills update</code></td><td role="cell" data-label="Skillpick"><code>skillpick add owner/repo</code></td><td role="cell" data-label="Difference">Adding again updates the skills you chose before, shows what changed and asks first. <code>skillpick update</code> is different: it refreshes the public catalog.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Remove</th><td role="cell" data-label="Vercel Skills"><code>npx skills remove name</code></td><td role="cell" data-label="Skillpick"><code>skillpick remove name</code></td><td role="cell" data-label="Difference">Skillpick removes only what it imported. Both also accept <code>owner/repo</code>.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Connect an assistant</th><td role="cell" data-label="Vercel Skills"><code>npx skills add owner/repo -a codex</code></td><td role="cell" data-label="Skillpick"><code>skillpick setup --agent codex</code></td><td role="cell" data-label="Difference">Skills copies or links the skill's files. Skillpick adds its search as an MCP server.</td></tr>
+</tbody>
+</table>
+<p>Skillpick has no equivalent of <code>skills sync</code>, <code>skills config</code>, creating a skill with <code>skills init</code>, or restoring a lock file with <code>skills install</code>. <code>skillpick init</code> starts a file of project preferences and <code>skillpick install</code> connects assistants.</p>
+<h2 id="both">Use both</h2>
+<p>Choose with Skillpick, then install with Vercel Skills. A public result shows the skill's name, and its ID starts with the repository.</p>
+<pre><code>skillpick search --human &quot;Write a failing test first, then implement the feature&quot;
+npx skills add addyosmani/agent-skills --skill test-driven-development</code></pre>
+<p>Or install with Vercel Skills, then let Skillpick search what you have. <code>skillpick scan</code> reads the folders that Vercel Skills writes to and arrives with 1.0.0.</p>
+<pre><code>npx skills add owner/repo
+skillpick scan
+skillpick search --human &quot;describe a task that one of them covers&quot;</code></pre>
+<p>Skillpick's router skill can also be installed with Vercel Skills. It calls Skillpick's MCP tools, so connect Skillpick as well.</p>
+<pre><code>npx skills add Piyush01singh/skillpick --skill skillpick-router</code></pre>
+<h2 id="numbers">Where the numbers come from</h2>
+<p>Each figure is read from one committed data file when this page is built. The Skillpick package was built from the repository and installed from a local file, before publication. <a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/COMPARISON.md">Read the full results, method and limits</a>.</p>
+<table class="stacked" role="table">
+<caption>Version, date, sample size and source of each measured figure</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Figure</th><th scope="col" role="columnheader">Result</th><th scope="col" role="columnheader">Measured version</th><th scope="col" role="columnheader">Date (UTC)</th><th scope="col" role="columnheader">Sample</th><th scope="col" role="columnheader">Raw run</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Several goals typed as one sentence</th><td role="cell" data-label="Result">4 of 27</td><td role="cell" data-label="Measured version">skills@1.12.2</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">12 tasks</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Several goals typed as one sentence</th><td role="cell" data-label="Result">14 of 27</td><td role="cell" data-label="Measured version">@piyush01singh/skillpick@1.0.0 (local pack)</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">12 tasks</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">One short keyword search per goal</th><td role="cell" data-label="Result">27 of 27</td><td role="cell" data-label="Measured version">skills@1.12.2</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">12 tasks</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">One short keyword search per goal</th><td role="cell" data-label="Result">19 of 27</td><td role="cell" data-label="Measured version">@piyush01singh/skillpick@1.0.0 (local pack)</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">12 tasks</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Search works offline</th><td role="cell" data-label="Result">0 of 10</td><td role="cell" data-label="Measured version">skills@1.12.2</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">10 searches</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Search works offline</th><td role="cell" data-label="Result">10 of 10</td><td role="cell" data-label="Measured version">@piyush01singh/skillpick@1.0.0 (local pack)</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">10 searches</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Finding your private skills by task</th><td role="cell" data-label="Result">0 of 5</td><td role="cell" data-label="Measured version">skills@1.12.2</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">5 private skills</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Finding your private skills by task</th><td role="cell" data-label="Result">5 of 5</td><td role="cell" data-label="Measured version">@piyush01singh/skillpick@1.0.0 (local pack)</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">5 private skills</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Package download</th><td role="cell" data-label="Result">1.1 MB</td><td role="cell" data-label="Measured version">skills@1.12.2</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">5 runs</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Package download (sum: measured dependencies + package tarball)</th><td role="cell" data-label="Result">8.5 MB</td><td role="cell" data-label="Measured version">@piyush01singh/skillpick@1.0.0 (local pack)</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">5 runs</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Download up to the first search result</th><td role="cell" data-label="Result">1.2 MB</td><td role="cell" data-label="Measured version">skills@1.12.2</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">5 runs</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Download up to the first search result (sum: measured dependencies + package tarball + light catalog archive)</th><td role="cell" data-label="Result">24.9 MB</td><td role="cell" data-label="Measured version">@piyush01singh/skillpick@1.0.0 (local pack)</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">5 runs</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Download for the best search quality (sum: measured dependencies + package tarball + full catalog archive + native runtime for one platform)</th><td role="cell" data-label="Result">88.0 MB</td><td role="cell" data-label="Measured version">@piyush01singh/skillpick@1.0.0 (local pack)</td><td role="cell" data-label="Date (UTC)"><span class="nowrap">2026-12-22</span></td><td role="cell" data-label="Sample">5 runs</td><td role="cell" data-label="Raw run"><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/comparison/run4.json">run4.json</a></td></tr>
+</tbody>
+</table>
+<h2>Sources</h2>
+<p>Statements about Vercel Skills without a figure come from its 1.12.2 documentation, read on 22 December 2026. Both tools change, so confirm details there.</p>
+<ul>
+<li><a href="https://github.com/vercel-labs/skills/blob/v1.12.2/README.md">Vercel Skills 1.12.2 README</a></li>
+<li><a href="https://github.com/vercel-labs/skills/blob/v1.12.2/docs/commands.md">Vercel Skills command reference</a></li>
+<li><a href="https://github.com/vercel-labs/skills/blob/v1.12.2/docs/agents.md">Vercel Skills supported agents</a></li>
+<li><a href="https://github.com/vercel-labs/skills/blob/v1.12.2/docs/troubleshooting.md#telemetry">Vercel Skills telemetry</a></li>
 <li><a href="https://github.com/Piyush01singh/skillpick">Skillpick repository</a></li>
 <li><a href="../openskills/">Compare with OpenSkills</a></li>
 </ul>

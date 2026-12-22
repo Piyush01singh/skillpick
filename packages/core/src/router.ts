@@ -118,6 +118,9 @@ export type Match = ReturnType<typeof label> & {
   has_scripts: boolean;
   light: boolean;
 };
+// `certainty` is the learned ranker's probability for the first result. It
+// steers merging and never leaves the router.
+type Searched = Reply & { certainty?: number };
 type Reply = {
   results: Match[];
   engine: "cache" | "keyword-only" | "hybrid";
@@ -149,6 +152,14 @@ function searchText(text: string) {
     )
     .trim();
 }
+
+function published({ results, engine, tip }: Searched): Reply {
+  return { results, engine, ...(tip ? { tip } : {}) };
+}
+
+// Ranker probability at which a specific guide outranks a brief rule. Chosen on
+// reserved catalog prompts and the public suites (benchmarks/ROUTING.md).
+const BRIEF_OVERRIDE = 0.9;
 
 export class Router {
   private byId: Map<string, SkillRecord>;
@@ -259,29 +270,17 @@ export class Router {
     };
     let reply: Reply;
     if (goals.length === 1)
-      reply = await search(goals[0], context);
+      reply = published(await search(goals[0], context));
     else {
       for (const id of this.capabilities.search(q).excluded)
         context.blocked.push(id);
-      const replies: Reply[] = [];
+      const replies: Searched[] = [];
       for (const goal of goals.slice(0, 5))
         replies.push(await search(goal, { ...context, intents: undefined }));
       const full = parts.length > 1 ? await this.search(q, context, enabled) : undefined;
       const results: Match[] = [];
-      const canAdd = (x: Match) => {
-        const s = this.byId.get(x.id)!;
-        return results.every((y) => {
-          const prior = this.byId.get(y.id)!;
-          return (
-            prior.family !== s.family &&
-            prior.name !== s.name &&
-            !prior.conflicts_with.includes(s.id) &&
-            !s.conflicts_with.includes(prior.id) &&
-            !prior.supersedes.includes(s.id) &&
-            !s.supersedes.includes(prior.id)
-          );
-        });
-      };
+      const canAdd = (x: Match) =>
+        results.every((y) => this.compatiblePair(x.id, y.id));
       const maxPartConf = Math.max(
         0,
         ...replies.map((r) => r.results[0]?.confidence ?? 0),
@@ -295,8 +294,17 @@ export class Router {
       ) {
         results.push({ ...full.results[0], order: 1 });
       }
+      // Splitting can turn one goal into two fragments. When more parts have an
+      // answer than fit, keep the surest ones, still in the order requested.
+      const kept = new Set(
+        replies
+          .filter((r) => r.results.length)
+          .sort((a, b) => (b.certainty ?? 0) - (a.certainty ?? 0))
+          .slice(0, 3 - results.length),
+      );
       for (const part of replies) {
         if (results.length >= 3) break;
+        if (answeredParts > 3 && !kept.has(part)) continue;
         const choice = part.results.find((x) => canAdd(x));
         if (choice) {
           const choiceSkill = this.byId.get(choice.id)!;
@@ -322,7 +330,7 @@ export class Router {
       }
       reply = results.length
         ? { results, engine: replies[0].engine }
-        : await this.search(q, context, enabled);
+        : published(await this.search(q, context, enabled));
       // Say which goals none of the returned guides was found for.
       const chosen = new Set(reply.results.map((x) => x.id));
       const uncovered = goals
@@ -341,11 +349,49 @@ export class Router {
     return reply;
   }
 
+  // A rule for common briefs names one general guide from a few words. It is a
+  // good default, but it cannot see the rest of the request: let a specific
+  // guide the ranker is sure about lead, and fill the open slots.
+  private withBrief(pick: Match, found: Searched): Searched {
+    const lead = (found.certainty ?? 0) >= BRIEF_OVERRIDE;
+    const picks = [pick];
+    for (const [i, x] of found.results.entries()) {
+      if (picks.length >= 3) break;
+      if (!picks.every((y) => this.compatiblePair(x.id, y.id))) continue;
+      if (i === 0 && lead) picks.unshift(x);
+      else picks.push(x);
+    }
+    let ceiling = 1;
+    const results = picks.map((x, i) => {
+      ceiling = Math.min(x.confidence, +(ceiling - 0.01).toFixed(3));
+      return { ...x, confidence: ceiling, order: i + 1 };
+    });
+    return {
+      results,
+      engine: found.engine,
+      certainty: lead ? found.certainty : BRIEF_OVERRIDE,
+    };
+  }
+
+  private compatiblePair(a: string, b: string) {
+    const x = this.byId.get(a)!,
+      y = this.byId.get(b)!;
+    return (
+      x.family !== y.family &&
+      x.name !== y.name &&
+      !x.conflicts_with.includes(y.id) &&
+      !y.conflicts_with.includes(x.id) &&
+      !x.supersedes.includes(y.id) &&
+      !y.supersedes.includes(x.id)
+    );
+  }
+
   private async search(
     q: string,
     c: Context,
     enabled: boolean,
-  ): Promise<Reply> {
+    briefs = true,
+  ): Promise<Searched> {
     // Preserve the user's task. Optional host hints add retrieval terms
     // and never change compatibility, force or project preferences.
     const hints = [...(c.intents ?? []), ...(c.technologies ?? [])]
@@ -390,13 +436,16 @@ export class Router {
       visible(s, enabled) &&
       (c.force === s.id || !capabilities.excluded.has(s.id)) &&
       !c.blocked?.includes(s.id) &&
-      (!c.agent || s.compat[c.agent] !== "no");
+      // Catalogs do not rate every assistant. Unrated ones see everything.
+      (!c.agent ||
+        (s.compat as Partial<Record<Agent, string>>)[c.agent] !== "no");
     const allowed = (s: SkillRecord | undefined): s is SkillRecord =>
       compatible(s) &&
       (c.bash !== false ||
         !(s.requires.bash || s.has_scripts) ||
         !!s.light_version_path);
-    const brief = !c.force && guideForBrief(this.skills, q, allowed);
+    const brief =
+      briefs && !c.force ? guideForBrief(this.skills, q, allowed) : undefined;
     const lexical =
       terms.size && !adaptive && !brief
         ? this.bm
@@ -677,8 +726,13 @@ export class Router {
       this.evidence
         .search(q, compatible)
         .matches.some((m) => !allowed(this.byId.get(m.id)));
-    const reply: Reply = {
+    if (brief && adaptive && results.length) {
+      const found = await this.search(q, c, enabled, false);
+      return this.withBrief(results[0], found);
+    }
+    const reply: Searched = {
       results,
+      certainty: (ranked as { certainty?: number } | undefined)?.certainty,
       engine: hybrid ? "hybrid" : "keyword-only",
       ...(!results.length
         ? {

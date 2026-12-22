@@ -5,10 +5,13 @@
 //   node scripts/compare.mjs --candidate piyush01singh-skillpick-1.0.0.tgz \
 //     --catalog catalog/build --out compare.json [--runs 5] [--only install,first]
 //
+// To publish a run, use --out docs/comparison/run<N>.json and then run
+// `pnpm compare:summary && pnpm site:build`.
+//
 // Every step runs in a throwaway HOME with a cleared environment. The catalog
 // directory is only read. Sections that need the network download the pinned
 // packages and, for preview.4, its published catalog and models.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   appendFileSync,
   cpSync,
@@ -26,6 +29,7 @@ import { connect } from "node:net";
 import { createHash } from "node:crypto";
 import { cpus, platform, release, tmpdir, totalmem } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { zipSync } from "fflate";
 
 const args = process.argv.slice(2);
@@ -42,7 +46,7 @@ if (!option("candidate") || !existsSync(candidate))
   throw Error("Pass --candidate <tarball from npm pack>");
 
 const PINS = {
-  skills: "skills@1.12.1",
+  skills: "skills@1.12.2",
   openskills: "openskills@1.5.0",
   preview: "@piyush01singh/skillpick@1.0.0-preview.4",
   candidate,
@@ -167,6 +171,7 @@ const PRIVATE = [
 ];
 const FIRST_QUERY = "Test a login form with Playwright";
 
+const target = process.platform + "-" + process.arch;
 const windows = platform() === "win32";
 const npmCli = join(
   dirname(process.execPath),
@@ -325,6 +330,13 @@ function check(r, what) {
     throw Error(what + " failed: " + (r.stderr || r.stdout).slice(-1500));
   return r;
 }
+// Preparation, not a measurement, so a dropped download may be repeated.
+async function updatePreview({ box, cli }) {
+  for (let i = 1; ; i++) {
+    const r = await run(box, [cli, "update"]);
+    if (r.code === 0 || i === 4) return check(r, "preview update");
+  }
+}
 const npm = (box, ...a) => run(box, [npmCli, ...a]);
 function packageDir(box, name) {
   return join(box.prefix, windows ? "node_modules" : "lib/node_modules", name);
@@ -377,23 +389,38 @@ const summary = (samples) => ({
 });
 
 // The candidate's catalog is unpublished, so it is copied into the profile.
+// `light` is what `try` downloads. A full catalog also gets the native runtime.
+const semantic = (p) =>
+  p.startsWith("models/") || p === "vectors.f32" || p === "chunks.json";
 const manifest = JSON.parse(
   readFileSync(join(catalog, "manifest.json"), "utf8"),
 );
-function seed(box) {
+function seed(box, light = false) {
   const id = createHash("sha256")
     .update(readFileSync(join(catalog, "manifest.json")))
     .digest("hex");
   const state = join(box.home, ".skillpick");
   const to = join(state, "versions", id);
   for (const p of [...manifest.files.map((f) => f.path), "manifest.json"]) {
+    if (light && semantic(p)) continue;
     mkdirSync(dirname(join(to, p)), { recursive: true });
     cpSync(join(catalog, p), join(to, p));
   }
   writeFileSync(join(state, "current"), id);
+  if (light) return;
+  const files = JSON.parse(readFileSync("dist/ort/files.json", "utf8"))[target];
+  const digest = createHash("sha256").update(JSON.stringify(files));
+  const runtime = join(state, "runtime", digest.digest("hex"));
+  mkdirSync(runtime, { recursive: true });
+  for (const { file } of files)
+    writeFileSync(
+      join(runtime, file),
+      gunzipSync(readFileSync(`dist/ort/${target}/${file}.gz`)),
+    );
 }
 
 const results = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : {};
+const earlier = results.environment;
 const save = () => writeFileSync(out, JSON.stringify(results, null, 2) + "\n");
 results.environment = {
   date: new Date().toISOString(),
@@ -403,8 +430,19 @@ results.environment = {
   memoryGiB: Math.round(totalmem() / 2 ** 30),
   runs,
   pins: { ...PINS, candidate: "local npm pack, unpublished" },
+  candidateVersion: /-(\d+\.\d+\.\d+.*)\.tgz$/.exec(candidate)?.[1],
   candidateTarballBytes: statSync(candidate).size,
 };
+// One environment describes the whole file, so sections must share it.
+for (const field of ["pins", "candidateTarballBytes", "node", "cpu"])
+  if (
+    earlier &&
+    JSON.stringify(earlier[field]) !==
+      JSON.stringify(results.environment[field])
+  )
+    throw Error(
+      `${out} was measured with a different ${field}. Use a new --out`,
+    );
 const wanted = (name) => !only || only.includes(name);
 
 if (wanted("bundles")) {
@@ -414,10 +452,19 @@ if (wanted("bundles")) {
       if (keep(p)) files[p] = readFileSync(join(catalog, p));
     return zipSync(files).length;
   };
+  const runtimeZip = () => {
+    execFileSync(process.execPath, [
+      "scripts/runtime-bundles.mjs",
+      work,
+      target,
+    ]);
+    return statSync(join(work, `runtime-${target}.zip`)).size;
+  };
   results.bundles = {
     note: "Locally built unsigned archives of the 1.0.0 catalog. Not published.",
-    lightZipBytes: zip((p) => !p.startsWith("models/")),
+    lightZipBytes: zip((p) => !semantic(p)),
     offlineZipBytes: zip(() => true),
+    runtimeZipBytes: runtimeZip(),
   };
   save();
 }
@@ -553,7 +600,7 @@ if (wanted("first")) {
           "skillpick",
           ...a,
         );
-      seed(box);
+      seed(box, true);
       const b = check(
         await exec("--json", "try", FIRST_QUERY),
         "candidate try",
@@ -599,7 +646,7 @@ if (wanted("repeat")) {
   const skillpick = await install("candidate");
   seed(skillpick.box);
   const preview = await install("preview");
-  check(await run(preview.box, [preview.cli, "update"]), "preview update");
+  await updatePreview(preview);
   const open = await install("openskills");
   check(
     await run(open.box, [open.cli, "install", "anthropics/skills", "--yes"]),
@@ -659,11 +706,12 @@ if (wanted("relevance")) {
   const skills = await install("skills");
   const skillpick = await install("candidate");
   seed(skillpick.box);
+  const light = await install("candidate");
+  seed(light.box, true);
   const preview = await install("preview");
-  check(await run(preview.box, [preview.cli, "update"]), "preview update");
+  await updatePreview(preview);
   const ask = async (tool, query) => {
-    const t =
-      tool === "skills" ? skills : tool === "candidate" ? skillpick : preview;
+    const t = { skills, candidate: skillpick, light }[tool] ?? preview;
     const r = check(
       await run(t.box, [t.cli, tool === "skills" ? "find" : "search", query]),
       tool + " search",
@@ -676,6 +724,7 @@ if (wanted("relevance")) {
   for (const [task, intents] of TASKS) {
     const got = {
       candidate: (await ask("candidate", task)).slice(0, 3),
+      candidateLight: (await ask("light", task)).slice(0, 3),
       preview4: (await ask("preview", task)).slice(0, 3),
     };
     const all = await ask("skills", task);
@@ -709,7 +758,7 @@ if (wanted("relevance")) {
       goalsCovered: rows.reduce((a, r) => a + r.covered[mode], 0),
       tasksFullyCovered: rows.filter((r) => r.covered[mode] === r.goals).length,
     };
-  for (const x of [skills, skillpick, preview]) x.box.done();
+  for (const x of [skills, skillpick, light, preview]) x.box.done();
   save();
 }
 

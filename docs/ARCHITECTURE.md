@@ -6,7 +6,7 @@ MiniSearch indexes the skill name, description, family and triggers. When local 
 
 In hybrid mode `AdaptiveIndex.rerank` runs the hand-tuned cascade first, then a small learned ranker (`packages/core/src/ranker.ts`, weights in `packages/core/ranker.json`, copied to `dist/ranker.json`). The ranker scores a shortlist of about 60 candidates from 20 retrieval signals plus the cascade's own picks, with an explicit "no skill applies" option. It can veto an answer when no candidate clears `suppress`, and it reorders alternatives, but it never answers when the cascade abstains. A missing or invalid weights file leaves the cascade unchanged. Retrain with `scripts/dump-ranker-features.ts` then `scripts/train-ranker.ts`; both refuse frozen evaluation data.
 
-The session cache uses a digest of the normalized task and context. The process schedules model disposal after ten idle minutes. The initial model import tries ONNX CPU, then a WASM runtime. Without usable weights it stays local in keyword-only mode.
+The session cache uses a digest of the normalized task and context. The process schedules model disposal after ten idle minutes. The initial model import tries ONNX CPU, then a WASM runtime. The native CPU libraries are not in the npm package: they are a per-platform release file, checked against digests that the package pins, and checked again each time they load. Without usable weights it stays local in keyword-only mode.
 
 An installation journal records byte snapshots for crash recovery. Config and lock writes use temporary files in the destination directory. Catalog versions are addressed by manifest digest. An update verifies the signed manifest and every member before switching the current pointer. The update and install locks serialize writes.
 

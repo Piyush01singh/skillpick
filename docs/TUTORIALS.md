@@ -1,6 +1,6 @@
 # Tutorials for each assistant
 
-Every command below was run on 22 December 2026 with a locally packed 1.0.0 on
+Except for [other assistants](#other-assistants), every command below was run on 22 December 2026 with a locally packed 1.0.0 on
 Windows 11 and Node 22.16.0, in a temporary home folder. 1.0.0 was not yet
 published, so the catalog was a local build copied into that folder. The
 [demo](DEMO.md) shows the output.
@@ -17,6 +17,7 @@ are written and, where noted, that the app itself sees the server.
 | [Gemini CLI](#gemini-cli) | `gemini-cli` | Not checked |
 | [OpenCode](#opencode) | `opencode` | Not checked |
 | [Antigravity](#antigravity) | `antigravity` | Not checked |
+| [Ten more](#other-assistants) | See below | Not checked |
 
 ## Before any of them
 
@@ -109,6 +110,21 @@ skillpick setup --yes --agent antigravity
 
 Writes `~/.gemini/config/mcp_config.json` and `~/.gemini/config/skills`. Remove
 with `skillpick uninstall --agent antigravity --keep-data`.
+
+## Other assistants
+
+`devin` (formerly Windsurf), `cline`, `kiro`, `amp`, `qwen-code`, `zed`, `warp`,
+`junie`, `droid` (Factory) and `kilo` use the same commands. For example:
+
+```sh
+skillpick setup --dry-run --agent kiro
+skillpick setup --yes --agent kiro
+```
+
+The preview lists the files. Remove with
+`skillpick uninstall --agent kiro --keep-data`. These were tested against
+temporary home folders and vendor documentation, not inside the running apps.
+See [locations and sources](AGENTS.md#how-the-assistants-were-checked).
 
 ## Use your own skills
 

@@ -30,9 +30,15 @@ skillpick search --human "Add Stripe payments and deploy to Vercel"
 
 ## Light mode
 
-`skillpick setup --light`, `skillpick update --light` and `try` skip the optional models and give keyword matching. On a stable release they download `light.zip`, which is the catalog without models. If a release has no `light.zip`, the full `offline.zip` is downloaded and its models are not stored. Preview archives never include models.
+`skillpick setup --light`, `skillpick update --light` and `try` skip semantic search and give keyword matching. On a stable release they download `light.zip` (about 16 MB), which is the catalog without models, vectors and the passage index. If a release has no `light.zip`, the full `offline.zip` is downloaded and those files are not stored. Preview archives never include models.
 
-Run `skillpick setup` or `skillpick update` without `--light` to add models later. Model files already on disk that still match the signed checksums are reused.
+Run `skillpick setup` or `skillpick update` without `--light` to add semantic search later (about 73 MB, plus the runtime below). Files already on disk that still match the signed checksums are reused, so later updates do not download unchanged models again.
+
+## Native runtime
+
+Semantic search runs on ONNX Runtime. The npm package contains a portable WebAssembly build and the SHA-256 digests of the native libraries. `setup` and `update` download the native libraries for your platform only (6 to 10 MB) and check them against those digests. `skillpick doctor` reports `native` or `portable`.
+
+The portable build returns the same results but is slower and uses about twice the memory. It is used when the native download fails or your platform has none. Run `skillpick runtime` to try the download again.
 
 ## Verification
 
@@ -46,6 +52,8 @@ On a connected computer download `offline.zip` (or `light.zip`) from the [releas
 skillpick update --offline-bundle ./offline.zip
 skillpick update --offline-bundle ./light.zip --light
 ```
+
+Put `runtime-<platform>.zip` from the same release beside `offline.zip` to install the native runtime in the same step, or run `skillpick runtime ./runtime-<platform>.zip` later. Platforms are `win32`, `darwin` and `linux`, each with `-x64` or `-arm64`.
 
 This activates the catalog without touching assistant settings. Connect assistants afterward with `skillpick setup`.
 

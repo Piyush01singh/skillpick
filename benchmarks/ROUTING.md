@@ -146,3 +146,81 @@ The public, routing, stress, keyword, breadth and agent suites scored the same b
 Tried and removed because they did not improve measurement: a longer list of action verbs for splitting, carrying "it" forward between goals, a longer website feature list, and adding technical terms to every query.
 
 Known gaps: many Spanish and French requests still find nothing or only match a product name, and "profile" can match unrelated profile guides.
+
+## Ranking alongside brief rules
+
+### Method
+
+`pnpm exec tsx benchmarks/dev.ts [slot0|slot2|composed|public|generated]` measures the sets that may guide changes: reserved catalog slots 0 and 2, the public suites and the generated suites. It never opens `benchmarks/frozen` or the catalog-holdout slot. The `composed` group joins two or three reserved prompts of unrelated skills into one request, so every goal has a known answer. Slots 0 and 2 were also used to train the ranker, which makes them slightly optimistic. None of these numbers is an accuracy claim.
+
+**Protocol deviation.** The first diagnosis read individual prompts and failures from `frozen/v1` and compared settings on it. The manifest of v1 calls it retired to development, but the instructions for this work ruled out the whole `frozen` directory. That reading is what first pointed at the brief rules, so v1 is not evidence for this change. The threshold was chosen again on the sets above. Frozen v2 was only run for aggregate numbers: once before and once after.
+
+### What was wrong
+
+- **Brief rules answered alone.** About a dozen hand-written rules in `brief.ts` name one general guide from a few words ("dashboard", "deploy" and "site"). They skipped ranking, showed the same 0.846 confidence whether right or wrong, and left two slots empty. On reserved slot 2 they matched 28 requests and were right first on 2.
+- **Goal splitting cannot beat first-pick accuracy.** Three slots shared by two or three goals leave about one slot per goal, so coverage follows the accuracy of the first pick, on shorter text with less context.
+- **Fragments took slots.** In 45 of 120 composed three-goal requests, a goal's own "and test ..." clause was split off. Slots were filled in reading order, so the last goal was dropped.
+
+Wrong first picks on slot 2 after the change (1,164 prompts, 778 right, 24 unanswered):
+
+| Kind | Prompts |
+|---|---:|
+| Right guide is in slot 2 or 3 | 164 |
+| Shortlisted but not shown | 138 |
+| Same guide name from another publisher | 35 |
+| Never shortlisted | 25 |
+
+This is mainly a ranking problem between closely related guides. Retrieval misses are rare.
+
+### What changed
+
+- The ranker also runs when a brief rule matches. It fills the open slots, and its own pick leads when it is at least 90% sure. The threshold is 0.9 because 0.5 to 0.8 cost first picks on the public suites.
+- When more parts have an answer than there are slots, the parts the ranker is surest about are kept, in the order requested.
+
+### Before and after
+
+| Measure | Before | After |
+|---|---:|---:|
+| Frozen v2 precision | 75.03% | 76.54% |
+| Frozen v2 first pick | 74.27% | 75.78% |
+| Frozen v2 top three | 85.59% | 87.89% |
+| Frozen v2 beginner / professional top three | 77.76% / 93.40% | 79.76% / 96.00% |
+| Frozen v2 unrelated requests answered | 2.07% | 2.07% |
+| Frozen v2 website first pick | 56.57% | 58.25% |
+| Frozen v2 website top three | 68.35% | 76.09% |
+| Frozen v2 goal coverage | 53.13% | 59.38% |
+| Frozen v2 complete multi-goal (59 prompts) | 25.42% | 33.90% |
+| Public check precision / top three | 90.67% / 97.33% | 90.67% / 97.33% |
+| Agent suite precision / top three, every host | 92.00% / 97.33% | 91.33% / 97.33% |
+| Stress variants precision / top three | 89.54% / 95.93% | 89.47% / 96.15% |
+| Keyword mode precision | 85.95% | 85.95% |
+| Breadth first / top three, hybrid | 20/20, 20/20 | 20/20, 20/20 |
+| Development: slot 2 precision / top three | 66.96% / 79.47% | 67.40% / 80.58% |
+| Development: composed two-goal coverage | 71.25% | 70.83% |
+| Development: composed three-goal coverage | 58.06% | 62.78% |
+
+The catalog-holdout benchmark was not rerun.
+
+The agent suite lost one first pick of 150: a request about a pricing grid on mobile now leads with a Tailwind guide, and the expected guide is second.
+
+Requests that match a brief rule now cost a normal search instead of none. With old and new code run alternately on a busy machine, warm p95 was 167 to 210 ms before and 163 to 227 ms after. Both versions exceeded the cold-start limit in the first, busiest round. No packaged data file changed.
+
+### Tried and dropped
+
+- **The ranker overruling the rule cascade.** At a probability lead of 0.6 or more it gained 3 of 1,164 first picks on slot 2, which the ranker was trained on. At 0.4 it cost public first picks.
+- **Discriminatively trained intent centroids.** In an offline prototype with retrieval scores only, first picks rose by 1 to 2 points on slots 0 and 2 and fell by 2 points on the public suite.
+- **Giving a spare slot to the runner-up of the least certain goal.** Two-goal coverage moved from 71.25% to 71.67%, which is one goal.
+- **Abstaining more.** See below.
+
+### Can the private gate be reached?
+
+The gate asks for precision above 90% and the right guide in the top three for at least 85% of all tasks. Sorting slot 2 by the ranker's certainty shows the trade:
+
+| Share of requests answered | Precision | Top three, of all requests |
+|---:|---:|---:|
+| 39% | 97.1% | 38.2% |
+| 49% | 91.6% | 46.3% |
+| 69% | 84.7% | 63.2% |
+| 98% | 68.2% | 80.9% |
+
+The ranker's certainty is a good signal and the displayed `confidence` is a poor one: its top 39% are only 81.6% right. Better calibration would make replies more honest, but abstaining cannot meet both limits. With 85% of requests answered, first picks would have to be right for more than 76.5% of all tasks and nearly every mistake would have to be withheld. On prompts like frozen v2 the gate is not reachable with the current models. It may pass on private data that resembles the public suites, which are closer to how a guide describes itself.

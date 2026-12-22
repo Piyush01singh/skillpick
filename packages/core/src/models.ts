@@ -5,6 +5,8 @@ export interface Models {
   embed: (text: string) => Promise<Float32Array>;
   rank: (q: string, text: string) => Promise<number>;
   close: () => Promise<void>;
+  // Which ONNX Runtime build answered.
+  backend?: "native" | "portable";
 }
 export const names = [
   "Xenova/bge-small-en-v1.5",
@@ -42,6 +44,7 @@ export async function models(
       );
       const tokenizer = await t.AutoTokenizer.from_pretrained(names[1], opts);
       return {
+        backend: mode === "cpu" ? "native" : "portable",
         embed: async (text) => {
           const out = await embed(text, {
             pooling: "cls",

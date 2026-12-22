@@ -24,7 +24,7 @@ Delivered records cannot be recalled by these commands. To ask an operator to de
 | `action` | `setup_start`, `setup`, `first_search`, `find`, `load`, `feedback` or `failure`. |
 | `stage` | For failures only: `setup`, `search` or `load`. No error message or stack trace. |
 | `skill_id` | Only an ID listed in the active signed public catalog. Private, local and imported skills are recorded without any ID or name. |
-| `agent`, `os`, `version` | Assistant name, operating system and Skillpick version. |
+| `agent`, `os`, `version` | Assistant name, operating system and Skillpick version. Only the first seven supported assistants are named. Others are sent as `unknown`. |
 | `outcome`, `engine`, `latency_ms` | Feedback choice, search engine and elapsed time. |
 | `day` | UTC day number. No time of day. |
 

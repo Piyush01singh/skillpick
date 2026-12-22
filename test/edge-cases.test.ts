@@ -9,8 +9,13 @@ const skills = [
     id: "wshobson/agents/frontend-design",
     name: "frontend-design",
     family: "frontend-design",
-    description: "Design modern responsive websites, storefronts, portfolios, and web UI",
-    triggers: ["build a website", "create a landing page", "make my app look professional"],
+    description:
+      "Design modern responsive websites, storefronts, portfolios, and web UI",
+    triggers: [
+      "build a website",
+      "create a landing page",
+      "make my app look professional",
+    ],
   },
   {
     ...fixtures[1],
@@ -25,7 +30,8 @@ const skills = [
     id: "wshobson/agents/postgresql-table-design",
     name: "postgresql-table-design",
     family: "postgresql-table-design",
-    description: "PostgreSQL database schema, tables, indexes, and SQL optimization",
+    description:
+      "PostgreSQL database schema, tables, indexes, and SQL optimization",
     triggers: ["postgres schema", "optimize database"],
   },
   {
@@ -89,7 +95,8 @@ const skills = [
     id: "wshobson/agents/debugging-strategies",
     name: "debugging-strategies",
     family: "debugging-strategies",
-    description: "Debug JavaScript errors, stack traces, and application faults",
+    description:
+      "Debug JavaScript errors, stack traces, and application faults",
     triggers: ["fix javascript error", "debug error"],
   },
 ];
@@ -106,9 +113,9 @@ describe("Natural-language edge cases & robustness", () => {
     expect((await router.find("buld me a webiste")).results[0]?.name).toBe(
       "frontend-design",
     );
-    expect((await router.find("make a reactjs dasboard")).results[0]?.name).toBe(
-      "frontend-patterns",
-    );
+    expect(
+      (await router.find("make a reactjs dasboard")).results[0]?.name,
+    ).toBe("frontend-patterns");
     expect((await router.find("fix my javscript eror")).results[0]?.name).toBe(
       "debugging-strategies",
     );
@@ -123,16 +130,22 @@ describe("Natural-language edge cases & robustness", () => {
 
   it("respects negations, exclusions, and existing project context", async () => {
     const noReact = await router.find("Build a website without React");
-    expect(noReact.results.some((r) => r.name === "frontend-patterns")).toBe(false);
+    expect(noReact.results.some((r) => r.name === "frontend-patterns")).toBe(
+      false,
+    );
 
     const noMongo = await router.find("Use PostgreSQL, not MongoDB");
     expect(noMongo.results[0]?.name).toBe("postgresql-table-design");
-    expect(noMongo.results.some((r) => r.name === "mongodb-patterns")).toBe(false);
+    expect(noMongo.results.some((r) => r.name === "mongodb-patterns")).toBe(
+      false,
+    );
 
     const noDeploy = await router.find(
       "Build a website and do not deploy anything",
     );
-    expect(noDeploy.results.some((r) => r.name === "vercel-deploy")).toBe(false);
+    expect(noDeploy.results.some((r) => r.name === "vercel-deploy")).toBe(
+      false,
+    );
   });
 
   it("understands source -> destination in migration prompts", async () => {
@@ -144,7 +157,9 @@ describe("Natural-language edge cases & robustness", () => {
   });
 
   it("flags conflicting requirements gracefully", async () => {
-    const c1 = await router.find("Build a static website with a server-side database");
+    const c1 = await router.find(
+      "Build a static website with a server-side database",
+    );
     expect(c1.results).toEqual([]);
     expect(c1.tip).toMatch(/conflict/i);
 
@@ -166,12 +181,14 @@ describe("Natural-language edge cases & robustness", () => {
     expect(normalizeQuery("Mujhe ek ecommerce website banani hai")).toContain(
       "build",
     );
-    expect((await router.find("Necesito una página web para mi negocio")).results[0]?.name).toBe(
-      "frontend-design",
-    );
-    expect((await router.find("Je veux créer une boutique en ligne")).results[0]?.name).toBe(
-      "frontend-design",
-    );
+    expect(
+      (await router.find("Necesito una página web para mi negocio")).results[0]
+        ?.name,
+    ).toBe("frontend-design");
+    expect(
+      (await router.find("Je veux créer une boutique en ligne")).results[0]
+        ?.name,
+    ).toBe("frontend-design");
   });
 
   it("decomposes multi-intent prompts without duplicate families", async () => {

@@ -3,7 +3,10 @@ import { version } from "../../../package.json";
 import { record, telemetry } from "../../core/src/telemetry";
 import { Command, CommanderError } from "commander";
 import { progress } from "./download";
-import { addModels, download, onlineCatalog } from "./catalog";
+import { missingFiles } from "./catalog";
+import { addModels, download, offlineCatalog, onlineCatalog } from "./catalog";
+import { addRuntime, installRuntime } from "./runtime";
+import { nativeAvailable } from "../../core/src/native";
 import { registerTry } from "./try";
 import { temporaryInstall } from "./temporary";
 import { confirm, multiselect, isCancel } from "@clack/prompts";
@@ -16,6 +19,7 @@ import {
   rmSync,
 } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { zipSync } from "fflate";
 import {
   Store,
@@ -31,13 +35,14 @@ import { stack, sha } from "../../core/src/router";
 import { serve, cards } from "../../server/src/server";
 import { adapter, install, transaction } from "./adapters";
 import { registerLocal } from "./local-commands";
+import { organizeHelp } from "./help";
 import {
   activeSkills,
   findLocal,
   loadLocal,
   withLocal,
 } from "../../core/src/local";
-import { activate, rollback, verify } from "./update";
+import { rollback } from "./update";
 function setupSteps(ids: string[], detected: string[], temporary: boolean) {
   const steps = temporary
     ? ["npm install -g @piyush01singh/skillpick@latest", "skillpick setup"]
@@ -131,11 +136,11 @@ export async function run(argv: string[]) {
         console.error(
           existing
             ? "Reusing the installed catalog."
-            : "Download the verified catalog from GitHub (~31 MB).",
+            : "Download the verified catalog from GitHub (~16 MB).",
         );
         if (!o.light)
           console.error(
-            "Missing models may add ~59 MB of downloads (--light skips them). Allow extra disk space for unpacking and backups.",
+            "Semantic search adds ~65 MB of downloads (--light skips it). Allow extra disk space for unpacking and backups.",
           );
         if (temporary)
           console.error(
@@ -247,9 +252,7 @@ export async function run(argv: string[]) {
         return;
       }
       if (o.offlineBundle && !o.dryRun)
-        activate(readFileSync(o.offlineBundle), home, verify, {
-          light: o.light,
-        });
+        await offlineCatalog(o.offlineBundle, o.light);
       else if (!existsSync(pointer)) await onlineCatalog(o.light);
       const result = install(ids, new Store(), false, o.dryRun);
       if (!o.dryRun)
@@ -271,6 +274,7 @@ export async function run(argv: string[]) {
         !o.keepData &&
         (existsSync(ledger) ? read(ledger) === "{}" : !ids.length)
       ) {
+        const busy: string[] = [];
         for (const name of [
           "current",
           "previous",
@@ -289,7 +293,18 @@ export async function run(argv: string[]) {
             ? readdirSync(home).filter((x) => /^versions-.{6}$/.test(x))
             : []),
         ])
-          rmSync(join(home, name), { recursive: true, force: true });
+          try {
+            rmSync(join(home, name), { recursive: true, force: true });
+          } catch {
+            // Windows locks libraries that a running assistant has loaded.
+            busy.push(name);
+          }
+        if (busy.length)
+          throw Error(
+            "Assistants are disconnected, but some files are in use: " +
+              busy.join(", ") +
+              ". Close your assistants and run uninstall again.",
+          );
       }
       print(result);
     });
@@ -304,8 +319,10 @@ export async function run(argv: string[]) {
       );
       if (o.fix && ids.length) requireStablePath();
       const repair = o.fix && ids.length ? install(ids, db) : undefined;
+      if (o.fix && !missingFiles(db.root).length) await addRuntime();
       const { model } = await db.router();
       const ready = !!model;
+      const backend = model?.backend;
       await model?.close();
       print({
         node: process.execPath,
@@ -314,6 +331,7 @@ export async function run(argv: string[]) {
         skills: db.data.skills.length,
         models: ready,
         engine: ready ? "hybrid" : "keyword-only",
+        runtime: backend,
         repair,
       });
     });
@@ -332,15 +350,32 @@ export async function run(argv: string[]) {
                   read(pointer),
             }
           : o.offlineBundle
-            ? activate(readFileSync(o.offlineBundle), home, verify, {
-                light: o.light,
-              })
+            ? await offlineCatalog(o.offlineBundle, o.light)
             : await onlineCatalog(o.light),
       ),
     );
+  cli
+    .command("runtime [bundle]")
+    .description("Install the native runtime for faster semantic search")
+    .action(async (bundle?: string) => {
+      if (bundle) installRuntime(readFileSync(bundle));
+      else await addRuntime();
+      // Loading it is the only proof that it works on this computer.
+      const native =
+        nativeAvailable(dist) &&
+        (await import(pathToFileURL(join(dist, "cpu.mjs")).href).then(
+          () => true,
+          (error: Error) => {
+            console.error("The native runtime did not load: " + error.message);
+            return false;
+          },
+        ));
+      print({ runtime: native ? "native" : "portable" });
+    });
   cli.command("rollback").action(() => print(rollback()));
   cli
     .command("search <query...>")
+    .alias("find")
     .option("--human", "show plain-text matches and warnings")
     .action(async (q: string[], options) => {
       const { router, model } = await new Store().router();
@@ -491,15 +526,20 @@ export async function run(argv: string[]) {
   cli.command("serve").action(async () => {
     await serve();
   });
+  organizeHelp(cli);
   if (Number(process.versions.node.split(".")[0]) < 20)
     throw Error("Node 20+ required");
   try {
     await cli.parseAsync(argv, { from: "user" });
   } catch (error) {
     if (error instanceof CommanderError && error.exitCode === 0) return;
+    // A bare `skillpick` or `skillpick collection` shows its help.
+    if (error instanceof CommanderError && error.code === "commander.help")
+      return run([...argv, "--help"]);
     const stages = {
       setup: "setup",
       search: "search",
+      find: "search",
       try: "search",
       use: "load",
     } as const;

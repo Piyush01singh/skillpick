@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -57,6 +58,8 @@ try {
     ["install", "--ignore-scripts", "--no-fund", "--no-audit", "./" + archive],
     root,
   );
+  const packed = statSync(join(root, archive)).size / 1048576;
+  assert.ok(packed < 10, "npm package exceeds 10 MiB: " + packed.toFixed(1));
   npm(["audit", "--omit=dev", "--audit-level=high"], root);
   const modules = join(root, "node_modules");
   const dist = join(modules, "@piyush01singh/skillpick/dist");
@@ -65,6 +68,15 @@ try {
   assert.equal(
     node(["cli.js", "--version"], dist).trim(),
     JSON.parse(readFileSync("package.json")).version,
+  );
+  const target = process.platform + "-" + process.arch;
+  assert.ok(!existsSync(join(dist, "ort", target)), "Native files in package");
+  // Install the native runtime from its release bundle, as an update would.
+  execFileSync(process.execPath, ["scripts/runtime-bundles.mjs", root, target]);
+  const runtimeBundle = join(root, `runtime-${target}.zip`);
+  assert.deepEqual(
+    JSON.parse(node(["cli.js", "runtime", runtimeBundle, "--json"], dist)),
+    { runtime: "native" },
   );
   node(
     [
@@ -77,13 +89,15 @@ try {
   const installed = bytes(modules);
   const runtime = bytes(join(root, ".skillpick", "runtime"));
   console.log({
+    packageMiB: packed,
+    runtimeDownloadMiB: statSync(runtimeBundle).size / 1048576,
     installedMiB: installed / 1048576,
     expandedMiB: runtime / 1048576,
     totalMiB: (installed + runtime) / 1048576,
   });
   assert.ok(
-    installed + runtime < 150 * 1048576,
-    "Installed footprint including host binary cache exceeds 150 MiB",
+    installed + runtime < 70 * 1048576,
+    "Installed footprint including host binary cache exceeds 70 MiB",
   );
   if (process.argv.includes("--catalog")) {
     const probe = resolve("scripts/package-search.mjs");

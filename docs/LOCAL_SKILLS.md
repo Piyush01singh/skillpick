@@ -11,6 +11,7 @@ skillpick scan            # record this project's and your user skills
 skillpick scan --dry-run  # show what would be recorded
 skillpick refresh         # rescan and report added, changed and removed
 skillpick scan --clear    # forget discovered skills (imports remain)
+skillpick local           # list your own skills that search can use here
 ```
 
 Scanning is opt-in: search ignores local skills until you run it. The registry
@@ -18,8 +19,8 @@ is `~/.skillpick/local.json`.
 
 | Scope | Folders |
 | --- | --- |
-| Project | `.agents/skills`, `.claude/skills`, `.codex/skills`, `.gemini/skills`, `.opencode/skills`, `.cursor/skills`, `.github/skills` |
-| User | `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.gemini/skills`, `~/.config/opencode/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/agents/skills` |
+| Project | `.agents/skills`, `.claude/skills`, `.codex/skills`, `.gemini/skills`, `.opencode/skills`, `.cursor/skills`, `.github/skills`, `.devin/skills`, `.cline/skills`, `.kiro/skills`, `.qwen/skills`, `.warp/skills`, `.junie/skills`, `.factory/skills`, `.kilo/skills` |
+| User | `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.gemini/skills`, `~/.config/opencode/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/devin/skills` (Windows: `%APPDATA%\devin\skills`), `~/.cline/skills`, `~/.kiro/skills`, `~/.config/amp/skills`, `~/.qwen/skills`, `~/.warp/skills`, `~/.junie/skills`, `~/.factory/skills`, `~/.kilo/skills`, `~/.config/agents/skills` |
 
 `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `XDG_CONFIG_HOME` are honored. Skills
 installed by the [Skills CLI](https://github.com/vercel-labs/skills) are found
@@ -58,14 +59,22 @@ skill's name or description. It does not use the semantic models.
 skillpick import owner/repository --dry-run          # review only
 skillpick import owner/repository                    # review, then confirm
 skillpick import owner/repository@v1.2.0 --skill release-notes --yes
-skillpick import owner/repository --remove
+skillpick remove release-notes                       # one skill, by name or ID
+skillpick remove owner/repository                    # everything from there
 ```
+
+`skillpick add` is the same command as `import`, and `rm` the same as `remove`.
+Import stores a copy for Skillpick's search and MCP tools. It does not write to
+an assistant's skill folder; the [Skills CLI](https://github.com/vercel-labs/skills)
+does that. `import owner/repository --remove` also still works.
 
 Import downloads one archive of a public GitHub repository and records the
 commit it came from, the source URL and the license. The review lists each
 skill, its license and any scripts. Without a terminal, `--yes` is required.
 Skills without a recognized license are skipped unless you pass
-`--allow-unknown-license`. Running import again shows what changed and asks
+`--allow-unknown-license`. Running import again updates only the skills you
+chose before and lists new ones under `available`; add `--skill <name>` or `--all`
+to import those. It shows what changed and asks
 again before replacing it. `skillpick refresh --check-imports` compares
 imports with upstream without changing them.
 

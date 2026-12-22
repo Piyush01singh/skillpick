@@ -45,7 +45,8 @@ votes.
 > Setup: `npm install -g @piyush01singh/skillpick@latest`, then
 > `skillpick setup --yes --agent claude-code`.
 >
-> It downloads about 76 MB from npm plus the catalog, so it is not small. I would
+> It downloads about 8 MB from npm plus a 16 MB catalog, or about 80 MB
+> in all with semantic search, so it is larger than a plain installer. I would
 > like to hear which tasks return the wrong skill.
 
 ## Short post (X, Mastodon, Bluesky)

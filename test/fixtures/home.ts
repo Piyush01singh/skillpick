@@ -23,7 +23,15 @@ export function fake() {
     dir,
     home,
     root,
-    env: { HOME: dir, USERPROFILE: dir },
+    // The folder variables matter as much as HOME: several assistants keep
+    // their settings in them, and a real value would point at this machine.
+    env: {
+      HOME: dir,
+      USERPROFILE: dir,
+      APPDATA: join(dir, "AppData/Roaming"),
+      LOCALAPPDATA: join(dir, "AppData/Local"),
+      XDG_CONFIG_HOME: join(dir, ".config"),
+    },
     cleanup: () => rmSync(dir, { recursive: true, force: true }),
   };
 }

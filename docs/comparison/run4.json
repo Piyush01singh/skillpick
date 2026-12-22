@@ -1,0 +1,1151 @@
+{
+  "environment": {
+    "date": "2026-12-22T13:29:31.433Z",
+    "node": "v22.16.0",
+    "os": "win32 10.0.26300",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11300H @ 3.10GHz x8",
+    "memoryGiB": 16,
+    "runs": 5,
+    "pins": {
+      "skills": "skills@1.12.2",
+      "openskills": "openskills@1.5.0",
+      "preview": "@piyush01singh/skillpick@1.0.0-preview.4",
+      "candidate": "local npm pack, unpublished"
+    },
+    "candidateVersion": "1.0.0",
+    "candidateTarballBytes": 7726669
+  },
+  "bundles": {
+    "note": "Locally built unsigned archives of the 1.0.0 catalog. Not published.",
+    "lightZipBytes": 16387225,
+    "offlineZipBytes": 73391545,
+    "runtimeZipBytes": 6066564
+  },
+  "install": {
+    "skills": {
+      "n": 5,
+      "ms": 2851,
+      "minMs": 2303,
+      "maxMs": 3481,
+      "bytes": 1143302,
+      "diskBytes": 4099862,
+      "samples": [
+        {
+          "ms": 2303,
+          "bytes": 1143124,
+          "disk": 4099862
+        },
+        {
+          "ms": 3477,
+          "bytes": 1142737,
+          "disk": 4099862
+        },
+        {
+          "ms": 2506,
+          "bytes": 1143302,
+          "disk": 4099862
+        },
+        {
+          "ms": 2851,
+          "bytes": 1143309,
+          "disk": 4099862
+        },
+        {
+          "ms": 3481,
+          "bytes": 1143330,
+          "disk": 4099862
+        }
+      ]
+    },
+    "openskills": {
+      "n": 5,
+      "ms": 5215,
+      "minMs": 4087,
+      "maxMs": 8133,
+      "bytes": 3537893,
+      "diskBytes": 1821322,
+      "samples": [
+        {
+          "ms": 5215,
+          "bytes": 3538998,
+          "disk": 1821322
+        },
+        {
+          "ms": 6381,
+          "bytes": 3426610,
+          "disk": 1821322
+        },
+        {
+          "ms": 4087,
+          "bytes": 3537893,
+          "disk": 1821322
+        },
+        {
+          "ms": 5018,
+          "bytes": 3361083,
+          "disk": 1821322
+        },
+        {
+          "ms": 8133,
+          "bytes": 3625554,
+          "disk": 1821322
+        }
+      ]
+    },
+    "preview": {
+      "n": 5,
+      "ms": 20694,
+      "minMs": 11470,
+      "maxMs": 39144,
+      "bytes": 76415551,
+      "diskBytes": 94473657,
+      "samples": [
+        {
+          "ms": 11470,
+          "bytes": 76415662,
+          "disk": 94473657
+        },
+        {
+          "ms": 39144,
+          "bytes": 76414959,
+          "disk": 94473657
+        },
+        {
+          "ms": 12355,
+          "bytes": 76415596,
+          "disk": 94473657
+        },
+        {
+          "ms": 22913,
+          "bytes": 76415551,
+          "disk": 94473657
+        },
+        {
+          "ms": 20694,
+          "bytes": 76415398,
+          "disk": 94473657
+        }
+      ]
+    },
+    "candidate": {
+      "n": 5,
+      "ms": 3125,
+      "minMs": 2698,
+      "maxMs": 4132,
+      "bytes": 820311,
+      "diskBytes": 26695187,
+      "samples": [
+        {
+          "ms": 3333,
+          "bytes": 820476,
+          "disk": 26695187
+        },
+        {
+          "ms": 4132,
+          "bytes": 820302,
+          "disk": 26695187
+        },
+        {
+          "ms": 3125,
+          "bytes": 820192,
+          "disk": 26695187
+        },
+        {
+          "ms": 3099,
+          "bytes": 820378,
+          "disk": 26695187
+        },
+        {
+          "ms": 2698,
+          "bytes": 820311,
+          "disk": 26695187
+        }
+      ]
+    }
+  },
+  "first": {
+    "skillsSentence": {
+      "n": 5,
+      "ms": 5410,
+      "minMs": 4474,
+      "maxMs": 14959,
+      "bytes": 1171617,
+      "diskBytes": 8613121,
+      "samples": [
+        {
+          "ms": 5410,
+          "bytes": 1171446,
+          "disk": 8613137,
+          "top": [
+            "agent-browser",
+            "agent-browser",
+            "agent-temp-mail"
+          ]
+        },
+        {
+          "ms": 4474,
+          "bytes": 1171154,
+          "disk": 8613144,
+          "top": [
+            "agent-browser",
+            "agent-browser",
+            "agent-temp-mail"
+          ]
+        },
+        {
+          "ms": 14959,
+          "bytes": 1171634,
+          "disk": 8613009,
+          "top": [
+            "agent-browser",
+            "agent-browser",
+            "agent-temp-mail"
+          ]
+        },
+        {
+          "ms": 8441,
+          "bytes": 1171735,
+          "disk": 8613072,
+          "top": [
+            "agent-browser",
+            "agent-browser",
+            "agent-temp-mail"
+          ]
+        },
+        {
+          "ms": 4999,
+          "bytes": 1171617,
+          "disk": 8613121,
+          "top": [
+            "agent-browser",
+            "agent-browser",
+            "agent-temp-mail"
+          ]
+        }
+      ]
+    },
+    "skillsKeyword": {
+      "n": 5,
+      "ms": 4407,
+      "minMs": 3929,
+      "maxMs": 11917,
+      "bytes": 1173979,
+      "diskBytes": 8613048,
+      "samples": [
+        {
+          "ms": 3929,
+          "bytes": 1174144,
+          "disk": 8613034,
+          "top": [
+            "playwright-cli",
+            "playwright-best-practices",
+            "playwright-stealth-verify"
+          ]
+        },
+        {
+          "ms": 4107,
+          "bytes": 1174287,
+          "disk": 8613048,
+          "top": [
+            "playwright-cli",
+            "playwright-best-practices",
+            "playwright-stealth-verify"
+          ]
+        },
+        {
+          "ms": 11917,
+          "bytes": 1173979,
+          "disk": 8613003,
+          "top": [
+            "playwright-cli",
+            "playwright-best-practices",
+            "playwright-stealth-verify"
+          ]
+        },
+        {
+          "ms": 11376,
+          "bytes": 1173464,
+          "disk": 8613091,
+          "top": [
+            "playwright-cli",
+            "playwright-best-practices",
+            "playwright-stealth-verify"
+          ]
+        },
+        {
+          "ms": 4407,
+          "bytes": 1173348,
+          "disk": 8613089,
+          "top": [
+            "playwright-cli",
+            "playwright-best-practices",
+            "playwright-stealth-verify"
+          ]
+        }
+      ]
+    },
+    "openskillsFetchAndList": {
+      "n": 5,
+      "ms": 18585,
+      "minMs": 10294,
+      "maxMs": 26850,
+      "bytes": 7551492,
+      "diskBytes": 34191149,
+      "samples": [
+        {
+          "ms": 10294,
+          "bytes": 7531234,
+          "disk": 34191149
+        },
+        {
+          "ms": 18585,
+          "bytes": 7733090,
+          "disk": 34191227
+        },
+        {
+          "ms": 20123,
+          "bytes": 7511568,
+          "disk": 34186688
+        },
+        {
+          "ms": 26850,
+          "bytes": 7732896,
+          "disk": 34191217
+        },
+        {
+          "ms": 14796,
+          "bytes": 7551492,
+          "disk": 34190175
+        }
+      ]
+    },
+    "skillpickPreview4": {
+      "n": 4,
+      "ms": 71123,
+      "minMs": 59565,
+      "maxMs": 72672,
+      "bytes": 133696583,
+      "diskBytes": 334913945,
+      "samples": [
+        {
+          "ms": 72427,
+          "bytes": 133581919,
+          "disk": 334913948,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        },
+        {
+          "ms": 69819,
+          "bytes": 133581657,
+          "disk": 334913907,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        },
+        {
+          "ms": 59565,
+          "bytes": 133811315,
+          "disk": 334913942,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        },
+        {
+          "ms": 72672,
+          "bytes": 133811246,
+          "disk": 334913947,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        }
+      ]
+    },
+    "skillpickCandidateSeeded": {
+      "n": 5,
+      "ms": 13803,
+      "minMs": 4349,
+      "maxMs": 21052,
+      "bytes": 820416,
+      "diskBytes": 81609542,
+      "samples": [
+        {
+          "ms": 4349,
+          "bytes": 820416,
+          "disk": 81609524,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        },
+        {
+          "ms": 21052,
+          "bytes": 820452,
+          "disk": 81609561,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        },
+        {
+          "ms": 15092,
+          "bytes": 820275,
+          "disk": 81609534,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        },
+        {
+          "ms": 4362,
+          "bytes": 820434,
+          "disk": 81609580,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        },
+        {
+          "ms": 13803,
+          "bytes": 820343,
+          "disk": 81609542,
+          "top": [
+            "e2e-testing-patterns"
+          ]
+        }
+      ]
+    },
+    "previewDownloadFailures": [
+      "offline.zip download failed after 3 attempts. Check your connection and retry skillpick update. (fetch failed)"
+    ]
+  },
+  "repeat": {
+    "skills": {
+      "online": {
+        "n": 10,
+        "ms": 1241,
+        "minMs": 1069,
+        "maxMs": 1999,
+        "bytes": 4851,
+        "success": 10
+      },
+      "offline": {
+        "n": 10,
+        "ms": 549,
+        "minMs": 469,
+        "maxMs": 932,
+        "bytes": 0,
+        "success": 0
+      }
+    },
+    "skillpickCandidate": {
+      "online": {
+        "n": 10,
+        "ms": 1782,
+        "minMs": 1377,
+        "maxMs": 2434,
+        "bytes": 0,
+        "success": 10
+      },
+      "offline": {
+        "n": 10,
+        "ms": 1672,
+        "minMs": 1513,
+        "maxMs": 2184,
+        "bytes": 0,
+        "success": 10
+      }
+    },
+    "skillpickPreview4": {
+      "online": {
+        "n": 10,
+        "ms": 1737,
+        "minMs": 1616,
+        "maxMs": 2089,
+        "bytes": 0,
+        "success": 10
+      },
+      "offline": {
+        "n": 10,
+        "ms": 1870,
+        "minMs": 1559,
+        "maxMs": 3395,
+        "bytes": 0,
+        "success": 10
+      }
+    },
+    "openskillsList": {
+      "online": {
+        "n": 10,
+        "ms": 380,
+        "minMs": 281,
+        "maxMs": 793,
+        "bytes": 0,
+        "success": 10
+      },
+      "offline": {
+        "n": 10,
+        "ms": 328,
+        "minMs": 291,
+        "maxMs": 394,
+        "bytes": 0,
+        "success": 10
+      }
+    }
+  },
+  "relevance": {
+    "tasks": 12,
+    "goals": 27,
+    "modes": {
+      "candidate": {
+        "goalsCovered": 19,
+        "tasksFullyCovered": 6
+      },
+      "candidateLight": {
+        "goalsCovered": 14,
+        "tasksFullyCovered": 3
+      },
+      "preview4": {
+        "goalsCovered": 18,
+        "tasksFullyCovered": 5
+      },
+      "skillsTask": {
+        "goalsCovered": 4,
+        "tasksFullyCovered": 0
+      },
+      "skillsTaskAll": {
+        "goalsCovered": 4,
+        "tasksFullyCovered": 0
+      },
+      "skillsPerGoal": {
+        "goalsCovered": 27,
+        "tasksFullyCovered": 12
+      }
+    },
+    "rows": [
+      {
+        "task": "Build a Next.js landing page, take payments with Stripe and deploy it to Vercel",
+        "goals": 3,
+        "results": {
+          "candidate": [
+            "landing-page-generator",
+            "stripe-integration",
+            "vercel-deploy"
+          ],
+          "candidateLight": [
+            "landing-page-generator",
+            "stripe-integration-expert",
+            "vercel-deploy"
+          ],
+          "preview4": [
+            "landing-page-generator",
+            "stripe-integration",
+            "vercel-deploy"
+          ],
+          "skillsTask": [
+            "vercel-react-best-practices"
+          ],
+          "skillsTaskAll": [
+            "vercel-react-best-practices"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "vercel-react-best-practices",
+            "vercel-react-view-transitions",
+            "vercel-optimize"
+          ],
+          [
+            "stripe-payments",
+            "stripe-dunning-failed-payments",
+            "stripe-payments"
+          ],
+          [
+            "deploy-to-vercel",
+            "access-protected-vercel-deployment",
+            "vercel-deploy"
+          ]
+        ],
+        "covered": {
+          "candidate": 3,
+          "candidateLight": 3,
+          "preview4": 3,
+          "skillsTask": 2,
+          "skillsTaskAll": 2,
+          "skillsPerGoal": 3
+        }
+      },
+      {
+        "task": "Write Playwright tests for checkout and run them in GitHub Actions",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "e2e-testing-patterns",
+            "generate",
+            "github-actions-templates"
+          ],
+          "candidateLight": [
+            "e2e-testing-patterns"
+          ],
+          "preview4": [
+            "e2e-testing-patterns"
+          ],
+          "skillsTask": [
+            "tdd",
+            "code-review"
+          ],
+          "skillsTaskAll": [
+            "tdd",
+            "code-review"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "playwright-testing",
+            "playwright-testing",
+            "playwright-canvas-testing"
+          ],
+          [
+            "github-actions",
+            "github-actions-hardening",
+            "github-actions"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "candidateLight": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Design a PostgreSQL schema and speed up our slow queries",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "postgresql-table-design",
+            "postgres-patterns",
+            "sql-database-assistant"
+          ],
+          "candidateLight": [
+            "postgresql-table-design",
+            "sql-database-assistant"
+          ],
+          "preview4": [
+            "postgresql-table-design",
+            "postgres-patterns",
+            "sql-database-assistant"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "postgresql-code-review",
+            "postgresql-table-design",
+            "postgres-patterns"
+          ],
+          [
+            "sql-query-optimization",
+            "sql-query-optimization",
+            "sql-query-optimization"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "candidateLight": 2,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Containerize our Node service with Docker and deploy it to Kubernetes",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "docker-patterns",
+            "docker-project-foundations",
+            "senior-devops"
+          ],
+          "candidateLight": [
+            "docker-patterns",
+            "gke-alert-configuration",
+            "gke-observability"
+          ],
+          "preview4": [
+            "docker-patterns",
+            "docker-project-foundations",
+            "senior-devops"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "multi-stage-dockerfile",
+            "docker",
+            "docker-patterns"
+          ],
+          [
+            "azure-kubernetes",
+            "kubernetes",
+            "kubernetes-specialist"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "candidateLight": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Add authentication to a FastAPI app and write API documentation",
+        "goals": 3,
+        "results": {
+          "candidate": [
+            "fastapi-patterns",
+            "spec-to-repo",
+            "technical-writer"
+          ],
+          "candidateLight": [
+            "application-integration-troubleshooting",
+            "technical-writer",
+            "documentation-lookup"
+          ],
+          "preview4": [
+            "fastapi-patterns",
+            "spec-to-repo",
+            "technical-writer"
+          ],
+          "skillsTask": [
+            "lark-shared",
+            "lark-apps",
+            "appinsights-instrumentation"
+          ],
+          "skillsTaskAll": [
+            "lark-shared",
+            "lark-apps",
+            "appinsights-instrumentation"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "fastapi",
+            "fastapi",
+            "fastapi-templates"
+          ],
+          [
+            "two-factor-authentication-best-practices",
+            "authentication",
+            "authentication"
+          ],
+          [
+            "api-documentation",
+            "spring-boot-openapi-documentation",
+            "api-documentation-generator"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "candidateLight": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 3
+        }
+      },
+      {
+        "task": "Review this pull request for security problems and performance regressions",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "pr-review-expert",
+            "code-review-and-quality",
+            "ponytail-review"
+          ],
+          "candidateLight": [
+            "pr-review-expert"
+          ],
+          "preview4": [
+            "pr-review-expert",
+            "code-review-and-quality",
+            "ponytail-review"
+          ],
+          "skillsTask": [
+            "diagnosing-bugs",
+            "code-review",
+            "cpp-review"
+          ],
+          "skillsTaskAll": [
+            "diagnosing-bugs",
+            "code-review",
+            "cpp-review"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "security-review",
+            "security-review",
+            "security-review"
+          ],
+          [
+            "performance-review",
+            "vercel-react-best-practices",
+            "code-review"
+          ]
+        ],
+        "covered": {
+          "candidate": 0,
+          "candidateLight": 0,
+          "preview4": 0,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Make our React dashboard accessible and add dark mode",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "ui-styling",
+            "react-patterns",
+            "tailwindcss-development"
+          ],
+          "candidateLight": [
+            "appllama-app-design-skill",
+            "web-component-design",
+            "modern-web-guidance"
+          ],
+          "preview4": [
+            "ui-styling",
+            "react-patterns",
+            "tailwindcss-development"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "accessibility",
+            "better-accessibility",
+            "flutter-improving-accessibility"
+          ],
+          [
+            "dark-mode-theming",
+            "frontend-theming-dark-light-mode",
+            "dark-mode-theming"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "candidateLight": 1,
+          "preview4": 1,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Create an Expo mobile app with push notifications and publish it to the app stores",
+        "goals": 3,
+        "results": {
+          "candidate": [
+            "react-native-architecture",
+            "mobile-release",
+            "appllama-app-design-skill"
+          ],
+          "candidateLight": [
+            "appllama-app-design-skill"
+          ],
+          "preview4": [
+            "react-native-architecture",
+            "mobile-release",
+            "appllama-app-design-skill"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "expo-react-native-typescript",
+            "react-native-expo",
+            "expo-react-native-performance"
+          ],
+          [
+            "push-notifications",
+            "capacitor-push-notifications",
+            "capacitor-push-notifications"
+          ],
+          [
+            "ios-app-store-release",
+            "asc-appstore-release",
+            "app-store-release"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "candidateLight": 0,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 3
+        }
+      },
+      {
+        "task": "Set up error monitoring and write an incident runbook",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "incident-runbook-templates",
+            "shipping-and-launch",
+            "runbook-generator"
+          ],
+          "candidateLight": [
+            "incident-runbook-templates"
+          ],
+          "preview4": [
+            "incident-runbook-templates",
+            "shipping-and-launch",
+            "runbook-generator"
+          ],
+          "skillsTask": [
+            "incidents"
+          ],
+          "skillsTaskAll": [
+            "incidents"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "monitoring-terminal-errors",
+            "error-monitoring",
+            "error-monitoring"
+          ],
+          [
+            "incident-runbook-templates",
+            "incident-runbook-generator",
+            "incident-runbook-templates"
+          ]
+        ],
+        "covered": {
+          "candidate": 1,
+          "candidateLight": 1,
+          "preview4": 1,
+          "skillsTask": 1,
+          "skillsTaskAll": 1,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Send transactional email from our app and track product analytics",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "product-analytics",
+            "email-template-builder",
+            "analytics"
+          ],
+          "candidateLight": [
+            "email-template-builder",
+            "product-analytics"
+          ],
+          "preview4": [
+            "product-analytics",
+            "email-template-builder",
+            "analytics"
+          ],
+          "skillsTask": [
+            "lark-mail",
+            "appinsights-instrumentation"
+          ],
+          "skillsTaskAll": [
+            "lark-mail",
+            "appinsights-instrumentation"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "transactional-email",
+            "sending-transactional-emails",
+            "sending-transactional-emails"
+          ],
+          [
+            "instrument-product-analytics",
+            "product-analytics",
+            "cx-product-analytics"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "candidateLight": 2,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Debug a failing test, fix the bug and commit with a clear message",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "debugging-and-error-recovery",
+            "diagnosing-bugs",
+            "commit"
+          ],
+          "candidateLight": [
+            "debugging-and-error-recovery",
+            "gh-fix-ci"
+          ],
+          "preview4": [
+            "debugging-and-error-recovery",
+            "diagnosing-bugs",
+            "commit"
+          ],
+          "skillsTask": [
+            "tdd",
+            "diagnosing-bugs",
+            "code-review"
+          ],
+          "skillsTaskAll": [
+            "tdd",
+            "diagnosing-bugs",
+            "code-review"
+          ]
+        },
+        "skillsPerGoal": [
+          [
+            "systematic-debugging",
+            "debugging-and-error-recovery",
+            "debugging"
+          ],
+          [
+            "commit-message-storyteller",
+            "nestjs-git-commit-pr-message",
+            "git-commit-message"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "candidateLight": 1,
+          "preview4": 2,
+          "skillsTask": 1,
+          "skillsTaskAll": 1,
+          "skillsPerGoal": 2
+        }
+      },
+      {
+        "task": "Write Terraform for AWS and keep cloud costs under control",
+        "goals": 2,
+        "results": {
+          "candidate": [
+            "terraform-module-library",
+            "cost-optimization",
+            "aws-solution-architect"
+          ],
+          "candidateLight": [
+            "terraform-module-library"
+          ],
+          "preview4": [
+            "terraform-module-library",
+            "cost-optimization",
+            "aws-solution-architect"
+          ],
+          "skillsTask": [],
+          "skillsTaskAll": []
+        },
+        "skillsPerGoal": [
+          [
+            "terraform-style-guide",
+            "terraform-test",
+            "terraform-azurerm-set-diff-analyzer"
+          ],
+          [
+            "google-cloud-waf-cost-optimization",
+            "database-cloud-optimization-cost-optimize",
+            "cloud-cost-optimization"
+          ]
+        ],
+        "covered": {
+          "candidate": 2,
+          "candidateLight": 1,
+          "preview4": 2,
+          "skillsTask": 0,
+          "skillsTaskAll": 0,
+          "skillsPerGoal": 2
+        }
+      }
+    ]
+  },
+  "private": {
+    "queries": 5,
+    "skillpickTop3": 5,
+    "skillsFindTop3": 0,
+    "skillsListShows": 5,
+    "rows": [
+      {
+        "name": "refund-runbook",
+        "query": "A customer was double charged, how do I refund them and note it in the ledger?",
+        "skillpickRank": 1,
+        "skillsFindRank": 0
+      },
+      {
+        "name": "release-train",
+        "query": "Cut this week's release branch for mobile and tell QA",
+        "skillpickRank": 1,
+        "skillsFindRank": 0
+      },
+      {
+        "name": "tenant-migration",
+        "query": "Move one tenant to another shard",
+        "skillpickRank": 1,
+        "skillsFindRank": 0
+      },
+      {
+        "name": "brand-voice",
+        "query": "Rewrite this product announcement in our company voice",
+        "skillpickRank": 1,
+        "skillsFindRank": 0
+      },
+      {
+        "name": "oncall-handover",
+        "query": "Summarise open alerts for the next person on call",
+        "skillpickRank": 3,
+        "skillsFindRank": 0
+      }
+    ]
+  },
+  "setup": {
+    "candidate": {
+      "n": 5,
+      "ms": 1560,
+      "minMs": 1446,
+      "maxMs": 2116,
+      "bytes": 0,
+      "commands": 1,
+      "mcpConfigs": 3
+    },
+    "skills": {
+      "n": 5,
+      "ms": 495,
+      "minMs": 415,
+      "maxMs": 606,
+      "bytes": 0,
+      "commands": 1,
+      "mcpConfigs": 0
+    },
+    "openskills": {
+      "n": 5,
+      "ms": 675,
+      "minMs": 486,
+      "maxMs": 831,
+      "bytes": 0,
+      "commands": 2,
+      "mcpConfigs": 0
+    }
+  }
+}

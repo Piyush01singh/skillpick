@@ -93,7 +93,9 @@ Sections 19 and 20 of the build brief. The initial audit found 20 Vitest cases. 
 | 20.6 | Hit@1, Hit@3, family Hit@1 and negative FPR | test/audit.test.ts | computes four benchmark metrics with fixture labels |
 | 20.6 | Adaptive depth, close scores, blocked and forced skills, chunk integrity | test/adaptive.test.ts | local hybrid routing and digest validation |
 | 20.6 | Diagnostic splits, label validation, rerank limits | test/benchmark.test.ts | family separation and targeted negatives |
-| 20.7 | Packaged CLI against seven fake homes | test/cli.test.ts | runs packaged CLI for every adapter |
+| 20.7 | Packaged CLI against 17 fake assistant layouts | test/cli.test.ts | runs packaged CLI for every adapter |
+| 20.7 | Fresh, commented, repeated, removed and malformed configuration for each newer assistant | test/assistants.test.ts | every test under the assistant ID |
+| 20.7 | Skills folder shared by two assistants | test/assistants.test.ts | a skills folder shared by Codex and Zed |
 | 20.8 | Three OS by three Node versions | test/audit.test.ts | checks the nine CI combinations |
 | 20.9 | Fixture latency and package size | test/audit.test.ts | checks fixture latency and distribution size budgets |
 | 20.10 | Offline with no models | test/audit.test.ts | reports keyword-only offline and does not log a query secret |

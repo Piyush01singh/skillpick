@@ -44,8 +44,13 @@ export function verify(dir: string) {
     version,
   );
 }
-// A model file that is already on disk and still matches the signed manifest.
-export function cachedModel(root: string, f: z.infer<typeof file>) {
+// Files that only semantic search reads. Keyword search works without them.
+export const semantic = (path: string) =>
+  path.startsWith("models/") ||
+  path === "vectors.f32" ||
+  path === "chunks.json";
+// A file that is already on disk and still matches the signed manifest.
+export function cachedFile(root: string, f: z.infer<typeof file>) {
   try {
     const data = readFileSync(guarded(root, f.path));
     if (data.length === f.bytes && sha(data) === f.sha256) return data;
@@ -56,9 +61,10 @@ export function activeRoot(state = home) {
   const id = existsSync(p) ? read(p).trim() : "";
   if (/^[a-f0-9]{64}$/.test(id)) return join(state, "versions", id);
 }
-// `light` stores no optional models. Nothing else may be missing.
+// `light` stores no semantic search data. Nothing else may be missing.
+// Several bundles of one release can be combined; the manifest covers them all.
 export function activate(
-  bytes: Uint8Array,
+  bundles: Uint8Array | Uint8Array[],
   state = home,
   check = verify,
   { light = false } = {},
@@ -71,14 +77,19 @@ export function activate(
     const temp = mkdtempSync(join(state, "versions-"));
     try {
       let size = 0;
-      const files = unzipSync(bytes, {
-        filter: (f) => {
-          if (light && f.name.startsWith("models/")) return false;
-          size += f.originalSize;
-          if (size > 1024 ** 3) throw Error("Bundle too large");
-          return true;
-        },
-      });
+      const files: Record<string, Uint8Array> = Object.create(null);
+      for (const bytes of [bundles].flat())
+        Object.assign(
+          files,
+          unzipSync(bytes, {
+            filter: (f) => {
+              if (light && semantic(f.name)) return false;
+              size += f.originalSize;
+              if (size > 1024 ** 3) throw Error("Bundle too large");
+              return true;
+            },
+          }),
+        );
       for (const name of ["manifest.json", "manifest.sig"])
         if (!files[name]) throw Error("Incomplete release bundle: " + name);
       for (const name of ["manifest.json", "manifest.sig"])
@@ -105,10 +116,10 @@ export function activate(
         );
       const prior = activeRoot(state);
       for (const f of manifest.files) {
-        const model = f.path.startsWith("models/");
+        const optional = semantic(f.path);
         let b = files[f.path] && Buffer.from(files[f.path]);
-        if (!b && model && prior) b = cachedModel(prior, f)!;
-        if (!b && model && light) continue;
+        if (!b && optional && prior) b = cachedFile(prior, f)!;
+        if (!b && optional && light) continue;
         if (!b) throw Error("Incomplete release bundle: " + f.path);
         if (b.length !== f.bytes || sha(b) !== f.sha256)
           throw Error("Corrupt bundle");
@@ -128,10 +139,10 @@ export function activate(
         if (preview && prior) reusePreviewModels(prior, temp);
         renameSync(temp, target);
       } else
-        // A full download of the same release adds models to a light install.
+        // The same release again: complete a light install and repair damage.
         for (const f of manifest.files)
-          if (f.path.startsWith("models/") && !cachedModel(target, f)) {
-            const data = cachedModel(temp, f);
+          if (!cachedFile(target, f)) {
+            const data = cachedFile(temp, f);
             if (data) atomic(join(target, f.path), data);
           }
       new Store(target);

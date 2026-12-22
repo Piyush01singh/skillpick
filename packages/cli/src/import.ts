@@ -151,6 +151,7 @@ export async function planImport(
     fetch?: typeof fetch;
     state?: string;
     allowUnknownLicense?: boolean;
+    all?: boolean;
   } = {},
 ) {
   const state = o.state ?? home;
@@ -165,6 +166,11 @@ export async function planImport(
       .map((s) => s.id),
   );
   const base = join(state, "imports", ...source.repo.split("/"));
+  // Importing a repository again updates what was chosen before. Anything new
+  // is only listed, so an update never adds skills nobody asked for.
+  const mine = registry.imports.filter((s) => s.source?.repo === source.repo);
+  const updating = !!mine.length && !o.all && !o.skills?.length;
+  const available: string[] = [];
   for (const skill of source.found) {
     const path = skill.dir || ".";
     if (skill.oversized || skill.files.size > 200 || skill.size > 10485760) {
@@ -185,6 +191,10 @@ export async function planImport(
         !o.skills.includes(path)
       )
         continue;
+      if (updating && !mine.some((s) => s.name === meta.name)) {
+        available.push(meta.name);
+        continue;
+      }
       const license =
         meta.license !== "unknown"
           ? meta.license
@@ -235,10 +245,18 @@ export async function planImport(
       rmSync(staging, { recursive: true, force: true });
     }
   }
+  if (updating)
+    for (const s of mine)
+      if (!items.some((x) => x.id === s.id))
+        skipped.push({
+          path: s.name,
+          reason: "not updated; the earlier copy is kept",
+        });
   return {
     repo: source.repo,
     commit: source.commit,
     state,
+    available,
     items,
     skipped,
     review: items.map((s) => ({
@@ -274,13 +292,36 @@ export function applyImport(plan: ImportPlan) {
   return plan.items.map((s) => s.id);
 }
 
-export function removeImport(input: string, state = home) {
-  const { repo } = parseSource(input);
+// Accepts an owner/repository, which removes everything imported from it, or
+// the name or ID of one imported skill. Nothing is deleted unless all resolve.
+export function removeImport(input: string | string[], state = home) {
   const registry = loadRegistry(state);
-  const gone = registry.imports.filter((s) => s.source?.repo === repo);
-  if (!gone.length) throw Error("Nothing imported from " + repo);
-  registry.imports = registry.imports.filter((s) => s.source?.repo !== repo);
+  const gone = new Set<LocalSkill>();
+  for (const target of [input].flat()) {
+    const single = target.startsWith("local/") || !target.includes("/");
+    const repo = single ? undefined : parseSource(target).repo;
+    const found = registry.imports.filter((s) =>
+      single ? s.id === target || s.name === target : s.source?.repo === repo,
+    );
+    if (!found.length)
+      throw Error(
+        single
+          ? "No imported skill named " +
+              target +
+              ". Skills found by scan stay in their own folders: delete them there, then run skillpick refresh."
+          : "Nothing imported from " + repo,
+      );
+    if (single && found.length > 1)
+      throw Error(
+        "Several imports are named " +
+          target +
+          ". Use one of: " +
+          found.map((s) => s.id).join(", "),
+      );
+    found.forEach((s) => gone.add(s));
+  }
+  registry.imports = registry.imports.filter((s) => !gone.has(s));
   saveRegistry(registry, state);
   for (const s of gone) rmSync(s.dir, { recursive: true, force: true });
-  return gone.map((s) => s.id);
+  return [...gone].map((s) => s.id);
 }

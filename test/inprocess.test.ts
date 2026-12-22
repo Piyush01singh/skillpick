@@ -9,6 +9,7 @@ import { agents } from "../packages/core/src/schema";
 it("runs commands and serves SDK requests in an isolated home", async () => {
   const f = fake();
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  for (const [name, path] of Object.entries(f.env)) vi.stubEnv(name, path);
   const cwd = vi.spyOn(process, "cwd").mockReturnValue(f.dir);
   vi.resetModules();
   vi.doMock("node:os", async () => ({
@@ -131,6 +132,7 @@ it("runs commands and serves SDK requests in an isolated home", async () => {
     await run(["install", "--dry-run", "--agent", "cursor"]);
     expect(log).toHaveBeenCalled();
   } finally {
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
     f.cleanup();
   }

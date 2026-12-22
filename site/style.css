@@ -13,6 +13,7 @@
   --accent: #6046e9;
   --stroke: #e3e4ed;
   --light: #f7f7fd;
+  --lead: #f0edff;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --bar: 76px;
   scroll-padding-top: calc(var(--bar) + 24px);
@@ -168,6 +169,9 @@ nav {
 }
 nav a {
   padding-block: 10px;
+}
+#navigation a {
+  white-space: nowrap;
 }
 nav a:hover,
 nav a[aria-current],
@@ -650,6 +654,10 @@ noscript a {
   letter-spacing: 0.16em;
   margin-bottom: 22px;
 }
+.compat p {
+  margin: 18px 0 0;
+  text-align: center;
+}
 .compat h2::before,
 .compat h2::after {
   content: "";
@@ -992,6 +1000,14 @@ footer img {
     gap: 26px;
   }
 }
+@media (max-width: 860px) {
+  #navigation {
+    gap: 14px;
+  }
+  .repo .icon {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   :root {
     --bar: 64px;
@@ -1013,9 +1029,6 @@ footer img {
     gap: 6px;
     padding: 6px 10px;
     margin-left: auto;
-  }
-  .repo .icon {
-    display: none;
   }
   .menu-toggle {
     order: 3;
@@ -1395,4 +1408,134 @@ footer img {
 .cards a {
   font-weight: 650;
   text-decoration: underline;
+}
+
+.page.wide {
+  max-width: 1040px;
+}
+.notice {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--stroke);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+}
+.choose {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.choose section {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.page .choose h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  margin-top: 0;
+}
+.stacked {
+  margin-block: 14px;
+}
+.stacked caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding-bottom: 8px;
+}
+.stacked thead th {
+  background: var(--light);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.stacked code {
+  font-size: 0.85em;
+}
+.stacked .ahead {
+  background: var(--lead);
+  color: var(--ink);
+}
+.stacked .ahead::before {
+  content: "✓ " / "";
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .stacked,
+  .stacked caption,
+  .stacked tbody,
+  .stacked tr,
+  .stacked th,
+  .stacked td {
+    display: block;
+  }
+  .stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stacked tr {
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .page .stacked th,
+  .page .stacked td {
+    border: 0;
+    padding: 10px 14px;
+  }
+  .page .stacked tbody th {
+    background: var(--light);
+  }
+  .page .stacked td {
+    border-top: 1px solid var(--stroke);
+    overflow-wrap: anywhere;
+  }
+  .stacked td::before,
+  .stacked .ahead::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .stacked .ahead::before {
+    content: "✓ " attr(data-label);
+    color: var(--accent);
+  }
+}
+
+/* Dark scheme for the generated pages. The home page has one light design. */
+@media (prefers-color-scheme: dark) {
+  .doc {
+    --ink: #f2f2f9;
+    --muted: #b7b9cd;
+    --accent: #b0a4ff;
+    --stroke: #383a51;
+    --light: #212234;
+    --lead: #2b2850;
+    color: var(--ink);
+    background: #161722;
+  }
+  .doc header {
+    background: #161722;
+  }
+  .doc nav {
+    color: var(--muted);
+  }
+  .doc .repo,
+  .doc .skip:focus {
+    background: var(--light);
+    border-color: var(--stroke);
+  }
+  .doc .repo:hover {
+    background: var(--lead);
+    border-color: var(--accent);
+  }
 }

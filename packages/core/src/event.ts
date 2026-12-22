@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { agents, id } from "./schema";
+import { catalogAgents, id } from "./schema";
 // The strict schema is the whole allowlist. There is no free-text field.
 export const event = z
   .object({
     install_id: z.string().uuid(),
-    agent: z.enum([...agents, "unknown"]),
+    agent: z.enum([...catalogAgents, "unknown"]),
     os: z.enum(["win32", "darwin", "linux"]),
     version: z
       .string()

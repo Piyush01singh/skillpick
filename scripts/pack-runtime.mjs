@@ -33,8 +33,9 @@ for (const os of ["linux", "win32", "darwin"])
     files[target] = [];
     for (const file of readdirSync(dir).sort()) {
       // Linux packages also contain a second copy with the full version suffix.
+      // DirectML.dll is GPU-only and is never loaded by the CPU provider.
       if (
-        !/^(onnxruntime_binding\.node|libonnxruntime\.so\.1|libonnxruntime_providers_shared\.so|libonnxruntime\.1\.21\.0\.dylib|onnxruntime\.dll|DirectML\.dll)$/.test(
+        !/^(onnxruntime_binding\.node|libonnxruntime\.so\.1|libonnxruntime_providers_shared\.so|libonnxruntime\.1\.21\.0\.dylib|onnxruntime\.dll)$/.test(
           file,
         )
       )

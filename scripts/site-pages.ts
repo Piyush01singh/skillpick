@@ -1,7 +1,9 @@
 // Generates the content pages, sitemap and robots.txt into site/.
 //   pnpm site:build
 // Inputs are all committed (no catalog needed): scripts/site-content.ts,
-// site/search-index.json and, when present, collections/<name>.json.
+// site/search-index.json, docs/comparison/summary.json and, when present,
+// collections/<name>.json.
+import { agents as supported } from "../packages/core/src/schema";
 import {
   existsSync,
   mkdirSync,
@@ -19,6 +21,16 @@ import {
   REPOSITORY,
   STABLE_PUBLISHED,
 } from "./site-config";
+import {
+  COMMANDS,
+  compareRows,
+  DOCS,
+  NO_EQUIVALENT,
+  reader,
+  readSummary,
+  RELEASE_NOTE,
+  type Side,
+} from "./comparison";
 import {
   assistants,
   draftCollections,
@@ -56,6 +68,34 @@ const paragraphs = (...texts: string[]) =>
 const list = (items: string[]) =>
   `<ul>\n${items.map((i) => `<li>${i}</li>`).join("\n")}\n</ul>`;
 const code = (text: string) => `<pre><code>${escape(text)}</code></pre>`;
+// Escaped text in which `backticks` mark code.
+const rich = (text: string) =>
+  escape(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+// A table that becomes a list of cards on narrow screens. The roles keep it a
+// table for assistive technology when CSS changes how it is displayed. Cells
+// are HTML. `ahead` gives the leading column of each row, or 0.
+const stacked = (
+  caption: string,
+  head: string[],
+  rows: string[][],
+  ahead: number[] = [],
+) => `<table class="stacked" role="table">
+<caption>${escape(caption)}</caption>
+<thead role="rowgroup"><tr role="row">${head.map((h) => `<th scope="col" role="columnheader">${escape(h)}</th>`).join("")}</tr></thead>
+<tbody role="rowgroup">
+${rows
+  .map(
+    ([label, ...cells], i) =>
+      `<tr role="row"><th scope="row" role="rowheader">${label}</th>${cells
+        .map(
+          (c, j) =>
+            `<td role="cell" data-label="${escape(head[j + 1])}"${ahead[i] === j + 1 ? ' class="ahead"' : ""}>${c}</td>`,
+        )
+        .join("")}</tr>`,
+  )
+  .join("\n")}
+</tbody>
+</table>`;
 const cards = (items: [string, string, string][]) =>
   `<ul class="cards">\n${items
     .map(
@@ -128,6 +168,7 @@ interface Page {
   heading: string;
   body: string;
   type?: string;
+  wide?: boolean;
 }
 
 function render(page: Page) {
@@ -175,6 +216,7 @@ function render(page: Page) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${escape(page.title)}</title>
 <meta name="description" content="${escape(page.description)}">
 <link rel="canonical" href="${url}">
@@ -192,7 +234,7 @@ function render(page: Page) {
 <meta name="twitter:image" content="${ORIGIN}/social.png">
 <script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>
 </head>
-<body>
+<body class="doc">
 <a class="skip" href="#main">Skip to content</a>
 <header>
 <div class="container topbar">
@@ -200,7 +242,7 @@ function render(page: Page) {
 <a class="repo" href="${REPOSITORY}">GitHub</a>
 </div>
 </header>
-<main id="main" class="container page">
+<main id="main" class="container page${page.wide ? " wide" : ""}">
 <nav class="crumbs" aria-label="Breadcrumb">${trail
     .map(([name, href]) => link(href, name))
     .join(" / ")}</nav>
@@ -225,6 +267,40 @@ const unreleased = STABLE_PUBLISHED
 const install = `<h2>Get Skillpick</h2>
 <p>Requires Node.js 20 or later.</p>
 ${code(`npm install -g ${PACKAGE}@latest\nskillpick update\nskillpick doctor`)}`;
+
+const llms = () => `# Skillpick
+
+> Skillpick is a command-line tool and MCP server that suggests up to three agent skills for a described coding task. It searches a signed catalog of 1,200 public skills, and the user's own skills, on the user's computer.
+
+- npm package: ${PACKAGE} (the unscoped package "skillpick" is a different project)
+- Version npm serves as latest: ${PUBLISHED_VERSION}${STABLE_PUBLISHED ? "" : ". Version 1.0.0 is not published yet"}
+- Requires Node.js 20 or later. License: MIT
+- Configures ${assistants.length} assistants: ${assistants.map((a) => a.name).join(", ")}
+- Search needs no API key and does not send the task text anywhere. Telemetry is off unless the user opts in
+- It never runs a skill's scripts. Search can miss, so read a skill before using it
+
+## Start
+
+- [Home page and browser search](${ORIGIN}/): try a search without installing
+- [Assistant setup](${ORIGIN}/agents/): files changed, preview and removal for each assistant
+- [Workflows](${ORIGIN}/workflows/): task walkthroughs
+- [Troubleshooting](${REPOSITORY}/blob/main/docs/TROUBLESHOOTING.md)
+
+## Compare
+
+- [Skillpick and Vercel Skills](${ORIGIN}/compare/vercel-skills/): side-by-side table, command equivalents and using both
+- [Skillpick and OpenSkills](${ORIGIN}/compare/openskills/)
+- [Comparison method and limits](${REPOSITORY}/blob/main/docs/COMPARISON.md): written by Skillpick's author, not independent
+- [Comparison data](https://raw.githubusercontent.com/${new URL(REPOSITORY).pathname.slice(1)}/main/docs/comparison/summary.json): each number with version, date, sample size and source run
+
+## Reference
+
+- [Source code](${REPOSITORY})
+- [Private skills and collections](${REPOSITORY}/blob/main/docs/LOCAL_SKILLS.md)
+- [Privacy](${REPOSITORY}/blob/main/docs/PRIVACY.md)
+- [Security](${REPOSITORY}/blob/main/docs/SECURITY.md)
+- [Skill sources and licenses](${ORIGIN}/licenses/)
+`;
 
 export function renderSite(root = ".") {
   const index = readIndex(root);
@@ -289,7 +365,9 @@ ${guideLinks(g.related)}`,
 ${cards(guides.map((g) => [`${g.slug}/`, g.title, g.summary]))}`,
   });
 
-  for (const a of assistants) {
+  // The rest share the agents/ page, which keeps the site from filling up
+  // with near-identical pages.
+  for (const a of assistants.filter((a) => !a.sources)) {
     pages.push({
       path: `agents/${a.id}/`,
       title: `Set up Skillpick for ${a.name} | Skillpick`,
@@ -326,15 +404,29 @@ ${list([
   pages.push({
     path: "agents/",
     title: "Supported coding assistants | Skillpick",
-    description:
-      "Skillpick connects to seven assistants. See the files each setup changes and how to preview and undo it.",
+    description: `Skillpick connects to ${assistants.length} assistants. See the files each setup changes and how to preview and undo it.`,
     heading: "Supported assistants",
     type: "CollectionPage",
     body: `${paragraphs(
-      "Skillpick works from the command line on its own. Connecting an assistant lets it search for a skill while it works. Each page lists the exact files involved.",
+      "Skillpick works from the command line on its own. Connecting an assistant lets it search for a skill while it works. The pages and sections below list the exact files involved.",
       "Every setup can be previewed with --dry-run and removed with skillpick uninstall. Installation is at user scope. Paths are relative to your home directory, including the Linux home when you run under WSL.",
     )}
-${cards(assistants.map((a) => [`${a.id}/`, a.name, `Configures ${a.config}.`]))}
+${cards(assistants.map((a) => [a.sources ? `#${a.id}` : `${a.id}/`, a.name, `Configures ${a.config}.`]))}
+<p>Skillpick's tests check the files it writes and restores for every assistant below. They do not run these apps. The locations come from the linked documentation, read on 22 December 2026.</p>
+${assistants
+  .filter((a) => a.sources)
+  .map(
+    (a) => `<h2 id="${a.id}">${escape(a.name)}</h2>
+${paragraphs(a.note, a.tip)}
+${code(`skillpick install --agent ${a.id} --dry-run\nskillpick install --agent ${a.id}`)}
+<dl>
+<dt>Skills directory</dt><dd><code>${escape(a.skills)}</code></dd>
+<dt>MCP configuration</dt><dd><code>${escape(a.config)}</code></dd>
+<dt>Entry added</dt><dd>${escape(a.entry)}</dd>
+<dt>Sources</dt><dd>${a.sources!.map(([label, url]) => link(url, label)).join(", ")}</dd>
+</dl>`,
+  )
+  .join("\n")}
 <p>${link("../workflows/", "See task walkthroughs")} once an assistant is connected.</p>`,
   });
 
@@ -443,75 +535,131 @@ ${rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join("")}</tr>`).
 </tbody></table></div>`;
   const COMPARISON = REPOSITORY + "/blob/main/docs/COMPARISON.md";
   const reviewed =
-    "Checked against each project's public README on December 22, 2026. Tools change, so confirm details at the source. Speed and size measurements, including where Skillpick loses, are published separately in the repository.";
+    "Checked against the OpenSkills README on December 22, 2026. Tools change, so confirm details at the source. Speed and size measurements, including where Skillpick loses, are published separately in the repository.";
+  const summary = readSummary(root);
+  const rows = compareRows(summary);
+  const { show } = reader(summary);
+  const leads = (id: string, side: Side) =>
+    rows.find((r) => r.id === id)!.ahead === side;
+  // Measured reasons are listed only while the data supports them.
+  const chooseSkills = [
+    "You know which repository or skill you want, or a short keyword for it.",
+    "You want skills installed as files, shared through a lock file and updated one by one.",
+    `Your assistant is not one of the ${supported.length} that Skillpick configures.`,
+    "You want skills from any repository, not only a fixed catalog.",
+    ...(leads("install", "Vercel Skills")
+      ? ["You want a small download."]
+      : []),
+  ];
+  const chooseSkillpick = [
+    "You want your assistant to look for a skill while it works, over MCP.",
+    ...(leads("sentence", "Skillpick")
+      ? [
+          "You would rather describe the whole task than search for each part of it.",
+        ]
+      : []),
+    ...(leads("offline", "Skillpick")
+      ? [
+          "You need search to work offline, or do not want to send your search text to a server.",
+        ]
+      : []),
+    ...(leads("private", "Skillpick")
+      ? ["You want to find your own private skills by what they do."]
+      : []),
+  ];
+  const releaseNote = RELEASE_NOTE
+    ? `<p class="notice"><strong>Before you try it.</strong> ${rich(RELEASE_NOTE)}</p>\n`
+    : "";
+  const first = STABLE_PUBLISHED
+    ? `npx -y ${PACKAGE}@latest try "Test a login form with Playwright"`
+    : `npm install -g ${PACKAGE}@latest\nskillpick update\nskillpick search --human "Test a login form with Playwright"`;
+  const sources = [...new Set(rows.flatMap((r) => r.metrics))].map((id) => {
+    const m = summary.metrics[id];
+    const label = rows.find((r) => r.metrics.includes(id))!.label;
+    return { label, value: show(id), m };
+  });
   pages.push({
     path: "compare/vercel-skills/",
-    title: "Skillpick and Vercel Skills compared | Skillpick",
+    title: "Skillpick vs Vercel Skills: side by side | Skillpick",
     description:
-      "Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.",
+      "Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See which is ahead on what, and run both.",
     heading: "Skillpick and Vercel Skills",
-    body: `${paragraphs(
-      "Vercel Skills, run as npx skills, is a package manager for skills: you add them from git repositories or local paths, update them and remove them. Skillpick is a search and routing tool: you describe a task and it suggests up to three guides from a catalog, without installing them all.",
-      reviewed,
-    )}
-<p>${link(COMPARISON, "Measured results, method and limits")}</p>
-${table(
-  ["Question", "Vercel Skills 1.12", "Skillpick"],
-  [
-    [
-      "Main job",
-      "Add, update and remove skills",
-      "Choose skills for a task and load them",
-    ],
-    [
-      "Finding skills",
-      "skills find searches the skills.sh directory",
-      "Searches a catalog stored on your computer",
-    ],
-    [
-      "Assistants",
-      "78, according to its README",
-      "7 with tested configuration writers",
-    ],
-    [
-      "Source of skills",
-      "Any repository or local path you choose",
-      "A signed catalog snapshot",
-    ],
-    [
-      "Private skills",
-      "Installs from local paths and private repositories",
-      "Searches local folders after skillpick scan (1.0.0, not released yet)",
-    ],
-    [
-      "Download size",
-      "About 1 MB",
-      "About 76 MB, plus the catalog on first use",
-    ],
-    [
-      "Telemetry",
-      "Anonymous, on unless disabled by environment variable",
-      "Off unless you opt in",
-    ],
-    ["Node.js", "22.20 or later", "20 or later"],
-  ],
+    wide: true,
+    body: `<p><strong>Vercel Skills</strong>, run as <code>npx skills</code>, installs skills from repositories into your assistants and keeps them updated.</p>
+<p><strong>Skillpick</strong> takes a task, suggests up to three skills from a catalog on your computer, and loads the one you or your assistant choose.</p>
+<div class="choose">
+<section aria-labelledby="choose-skills">
+<h2 id="choose-skills">Choose Vercel Skills when</h2>
+${list(chooseSkills.map(escape))}
+</section>
+<section aria-labelledby="choose-skillpick">
+<h2 id="choose-skillpick">Choose Skillpick when</h2>
+${list(chooseSkillpick.map(escape))}
+</section>
+</div>
+<h2>Try each one</h2>
+<p>Vercel Skills, Node.js 22.20 or later:</p>
+${code("npx skills find playwright")}
+<p>Skillpick, Node.js 20 or later. Keep the <code>@piyush01singh/</code> scope: the npm package named plain <code>skillpick</code> is a different project.</p>
+${code(first)}
+${releaseNote}<h2 id="table">Side by side</h2>
+${stacked(
+  "What each tool does and which one is ahead. “Depends” means they do different things.",
+  ["Question", "Vercel Skills", "Skillpick", "Ahead"],
+  rows.map((r) => [
+    escape(r.label),
+    rich(r.skills),
+    rich(r.skillpick),
+    r.ahead === "Depends" || r.ahead === "Even"
+      ? r.ahead
+      : `<strong>${r.ahead}</strong>`,
+  ]),
+  rows.map((r) => ["Vercel Skills", "Skillpick"].indexOf(r.ahead) + 1),
 )}
-<h2>Where Vercel Skills is the better choice</h2>
-${list(
-  [
-    "You already know which repository or skill you want.",
-    "Your assistant is not one of the seven Skillpick configures.",
-    "You want a project lock file that records installed skill contents.",
-    "You want the newest listings in a large public directory.",
-  ].map(escape),
+<p>Skillpick's author wrote the tasks and ran the test, on one Windows computer. It is small and not independent. ${link("#numbers", "See where each number comes from")}. Nothing here says that either tool saves tokens or finishes tasks better, because that was not measured.</p>
+<h2 id="commands">Command equivalents</h2>
+${stacked(
+  "Commands that do a similar job, and how they differ",
+  ["To", "Vercel Skills", "Skillpick", "Difference"],
+  COMMANDS.map(([to, a, b, note]) => [
+    escape(to),
+    `<code>${escape(a)}</code>`,
+    `<code>${escape(b)}</code>`,
+    rich(note),
+  ]),
 )}
-<h2>Using both</h2>
-<p>They do not have to compete. Skillpick's router is itself installable with Vercel Skills:</p>
+<p>${rich(NO_EQUIVALENT)}</p>
+<h2 id="both">Use both</h2>
+<p>Choose with Skillpick, then install with Vercel Skills. A public result shows the skill's name, and its ID starts with the repository.</p>
+${code('skillpick search --human "Write a failing test first, then implement the feature"\nnpx skills add addyosmani/agent-skills --skill test-driven-development')}
+<p>Or install with Vercel Skills, then let Skillpick search what you have. <code>skillpick scan</code> reads the folders that Vercel Skills writes to${STABLE_PUBLISHED ? "" : " and arrives with 1.0.0"}.</p>
+${code('npx skills add owner/repo\nskillpick scan\nskillpick search --human "describe a task that one of them covers"')}
+<p>Skillpick's router skill can also be installed with Vercel Skills. It calls Skillpick's MCP tools, so connect Skillpick as well.</p>
 ${code("npx skills add Piyush01singh/skillpick --skill skillpick-router")}
-<p>The router calls Skillpick's MCP tools, so also install and connect Skillpick itself.</p>
+<h2 id="numbers">Where the numbers come from</h2>
+<p>Each figure is read from one committed data file when this page is built. The Skillpick package was built from the repository and installed from a local file, before publication. ${link(COMPARISON, "Read the full results, method and limits")}.</p>
+${stacked(
+  "Version, date, sample size and source of each measured figure",
+  ["Figure", "Result", "Measured version", "Date (UTC)", "Sample", "Raw run"],
+  sources.map(({ label, value, m }) => [
+    escape(label) + (m.calculated ? ` (sum: ${escape(m.calculated)})` : ""),
+    escape(value),
+    escape(m.tool),
+    `<span class="nowrap">${escape(m.date)}</span>`,
+    escape(`${m.n} ${m.sample}`),
+    link(`${REPOSITORY}/blob/main/docs/comparison/${m.run}`, m.run),
+  ]),
+)}
 <h2>Sources</h2>
+<p>Statements about Vercel Skills without a figure come from its ${escape(DOCS.version)} documentation, read on ${escape(DOCS.date)}. Both tools change, so confirm details there.</p>
 ${list([
-  link("https://github.com/vercel-labs/skills", "vercel-labs/skills README"),
+  link(DOCS.url + "README.md", `Vercel Skills ${DOCS.version} README`),
+  link(DOCS.url + "docs/commands.md", "Vercel Skills command reference"),
+  link(DOCS.url + "docs/agents.md", "Vercel Skills supported agents"),
+  link(
+    DOCS.url + "docs/troubleshooting.md#telemetry",
+    "Vercel Skills telemetry",
+  ),
   link(REPOSITORY, "Skillpick repository"),
   link("../openskills/", "Compare with OpenSkills"),
 ])}`,
@@ -585,7 +733,7 @@ ${cards([
   [
     "vercel-skills/",
     "Vercel Skills",
-    "Package manager for skills from any repository.",
+    "Side-by-side table, command equivalents and how to use both.",
   ],
   ["openskills/", "OpenSkills", "Loads installed skills through AGENTS.md."],
 ])}
@@ -646,6 +794,7 @@ ${["", ...pages.map((p) => p.path).sort()]
     "robots.txt",
     `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`,
   );
+  files.set("llms.txt", llms());
   files.set(
     "404.html",
     render({

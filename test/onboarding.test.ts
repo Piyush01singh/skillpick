@@ -5,6 +5,7 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
@@ -60,6 +61,55 @@ it("stores no models in light mode and adds them from a full bundle later", () =
     // Cached models satisfy the next release without downloading them again.
     activate(release(catalog, 1, [model]), state, trust);
     expect(read(bytes())).toBe("weights");
+  } finally {
+    f.cleanup();
+  }
+});
+
+it("opens a light catalog without vectors and combines light and index bundles", () => {
+  const f = fake();
+  try {
+    const state = join(f.dir, "state");
+    const catalog = read(join(f.root, "catalog.json"));
+    const vectors = () => join(activeRoot(state)!, "vectors.f32");
+    activate(release(catalog, 0, [model, "vectors.f32"]), state, trust, {
+      light: true,
+    });
+    expect(existsSync(vectors())).toBe(false);
+    new Store(activeRoot(state)!);
+    // A full update still refuses a bundle without them.
+    expect(() =>
+      activate(release(catalog, 0, ["vectors.f32"]), state, trust),
+    ).toThrow("Incomplete release bundle: vectors.f32");
+    activate(
+      [
+        release(catalog, 0, [model, "vectors.f32"]),
+        release(catalog, 0, [model, "catalog.json"]),
+        release(catalog, 0, ["catalog.json"]),
+      ],
+      state,
+      trust,
+    );
+    expect(existsSync(vectors())).toBe(true);
+    expect(read(join(activeRoot(state)!, model))).toBe("weights");
+  } finally {
+    f.cleanup();
+  }
+});
+
+it("repairs damaged files when the same release is downloaded again", () => {
+  const f = fake();
+  try {
+    const state = join(f.dir, "state");
+    const catalog = read(join(f.root, "catalog.json"));
+    activate(release(catalog), state, trust);
+    const root = activeRoot(state)!;
+    atomic(join(root, "bm25.json"), "damaged");
+    rmSync(join(root, model));
+    expect(() => new Store(root)).toThrow("Corrupt index");
+    activate(release(catalog), state, trust);
+    new Store(root);
+    expect(read(join(root, model))).toBe("weights");
   } finally {
     f.cleanup();
   }

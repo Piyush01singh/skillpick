@@ -7,6 +7,7 @@ import { zipSync } from "fflate";
 import { Store, atomic, guarded, read } from "../packages/core/src/store";
 import { sha } from "../packages/core/src/router";
 import { file } from "../packages/core/src/schema";
+import { semantic } from "../packages/cli/src/update";
 const root = resolve("catalog/build"),
   pkg = JSON.parse(read("package.json"));
 const mode = process.argv[2];
@@ -135,14 +136,12 @@ else if (mode === "stable-input") {
   for (const path of ["manifest.json", "manifest.sig"])
     files[path] = readFileSync(guarded(root, path));
   atomic("offline.zip", Buffer.from(zipSync(files)));
-  // The same signed manifest without model weights, for --light and try.
+  // The same signed manifest without semantic search data, for --light and try.
   atomic(
     "light.zip",
     Buffer.from(
       zipSync(
-        Object.fromEntries(
-          Object.entries(files).filter(([p]) => !p.startsWith("models/")),
-        ),
+        Object.fromEntries(Object.entries(files).filter(([p]) => !semantic(p))),
       ),
     ),
   );

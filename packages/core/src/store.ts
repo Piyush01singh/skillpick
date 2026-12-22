@@ -1,4 +1,4 @@
-import { nativeModels } from "./native";
+import { nativeAvailable, nativeModels } from "./native";
 import { loadIndex } from "./load-index";
 import type { AdaptiveIndex } from "./adaptive";
 import { linked, label, visible } from "./tiers";
@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { catalog, lock, safePart, type SkillRecord } from "./schema";
 import { sha, Router, options } from "./router";
 import MiniSearch from "minisearch";
-import { models } from "./models";
+import { models, names } from "./models";
 import { fileURLToPath } from "node:url";
 export const home = join(homedir(), ".skillpick");
 export const dist = dirname(fileURLToPath(import.meta.url));
@@ -148,6 +148,13 @@ export class Store {
       this.signedChunks = entries.find((x) => x.path === "chunks.json")?.sha256;
       for (const path of ["catalog.json", "bm25.json", "vectors.f32"]) {
         const expected = entries.find((x) => x.path === path);
+        // A light catalog leaves out the data only semantic search reads.
+        if (
+          expected &&
+          path === "vectors.f32" &&
+          !fs.existsSync(join(root, path))
+        )
+          continue;
         if (
           !expected ||
           expected.sha256 !==
@@ -231,8 +238,12 @@ export class Store {
         (process.env.SKILLPICK_ADAPTIVE !== "0" &&
           fs.existsSync(join(this.root, "chunks.json"))));
     const dir = join(this.root, "models");
+    const semantic =
+      fs.existsSync(join(this.root, "vectors.f32")) &&
+      (!this.signedChunks || fs.existsSync(join(this.root, "chunks.json"))) &&
+      names.every((name) => fs.existsSync(join(dir, name)));
     const pending =
-      enabled && fs.existsSync(join(this.root, "chunks.json"))
+      semantic && enabled && fs.existsSync(join(this.root, "chunks.json"))
         ? loadIndex(
             runtime,
             this.data.skills,
@@ -240,9 +251,14 @@ export class Store {
             this.signed ? (this.signedChunks ?? "") : undefined,
           ).catch((error: unknown) => ({ error }))
         : undefined;
-    const model =
-      (enabled ? await nativeModels(dir, runtime) : undefined) ??
-      (await models(dir, runtime));
+    const model = semantic
+      ? ((enabled ? await nativeModels(dir, runtime) : undefined) ??
+        (await models(
+          dir,
+          runtime,
+          nativeAvailable(runtime) ? ["cpu", "wasm"] : ["wasm"],
+        )))
+      : undefined;
     let bm: MiniSearch | undefined;
     let adaptive: AdaptiveIndex | undefined;
     let vectors = new Float32Array();
