@@ -18,8 +18,8 @@ is `~/.skillpick/local.json`.
 
 | Scope | Folders |
 | --- | --- |
-| Project | `.agents/skills`, `.claude/skills`, `.codex/skills`, `.gemini/skills`, `.opencode/skills`, `.cursor/skills`, `.github/skills` |
-| User | `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.gemini/skills`, `~/.config/opencode/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/agents/skills` |
+| Project | `.agents/skills`, `.claude/skills`, `.codex/skills`, `.gemini/skills`, `.opencode/skills`, `.cursor/skills`, `.github/skills`, `.devin/skills`, `.cline/skills`, `.kiro/skills`, `.qwen/skills`, `.warp/skills`, `.junie/skills`, `.factory/skills`, `.kilo/skills` |
+| User | `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.gemini/skills`, `~/.config/opencode/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/devin/skills` (Windows: `%APPDATA%\devin\skills`), `~/.cline/skills`, `~/.kiro/skills`, `~/.config/amp/skills`, `~/.qwen/skills`, `~/.warp/skills`, `~/.junie/skills`, `~/.factory/skills`, `~/.kilo/skills`, `~/.config/agents/skills` |
 
 `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `XDG_CONFIG_HOME` are honored. Skills
 installed by the [Skills CLI](https://github.com/vercel-labs/skills) are found

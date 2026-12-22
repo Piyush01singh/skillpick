@@ -12,6 +12,7 @@ User defaults relative to home, confirmed against vendor references where availa
 - [Claude Code](https://code.claude.com/docs/en/settings) .claude.json and [skills](https://code.claude.com/docs/en/skills) .claude/skills.
 - [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) .gemini/settings.json and [skills](https://geminicli.com/docs/cli/skills/) .gemini/skills.
 - [Antigravity](https://antigravity.google/docs/cli/mcp/) .gemini/config/mcp_config.json and .agents/mcp_config.json. [Discovery](https://antigravity.google/docs/customization-discovery/) documents legacy CLI directories. Shared .gemini/config/skills default follows the build brief.
+- Devin, Cline, Kiro, Amp, Qwen Code, Zed, Warp, Junie, Factory Droid and Kilo Code are listed with their sources in [agent setup](AGENTS.md#how-the-assistants-were-checked).
 
 ## Pipeline
 D:\Qwen\models\Qwen3-4B-heretic-Q4_K_M.gguf reported GGUF general.architecture qwen3. No Ollama on PATH. D:\Qwen\llama\llama-server.exe supported --reasoning off and parallel slots. scripts/smoke.mjs returned a validated JSON boolean from loopback port 18089 in 4582 ms, 3.98 generated tokens/s. Original model untouched. Test server stopped. Semgrep 1.188.0 available. [Gitleaks](https://github.com/gitleaks/gitleaks) unavailable locally.
