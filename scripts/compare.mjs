@@ -5,6 +5,9 @@
 //   node scripts/compare.mjs --candidate piyush01singh-skillpick-1.0.0.tgz \
 //     --catalog catalog/build --out compare.json [--runs 5] [--only install,first]
 //
+// To publish a run, use --out docs/comparison/run<N>.json and then run
+// `pnpm compare:summary && pnpm site:build`.
+//
 // Every step runs in a throwaway HOME with a cleared environment. The catalog
 // directory is only read. Sections that need the network download the pinned
 // packages and, for preview.4, its published catalog and models.
@@ -403,6 +406,7 @@ results.environment = {
   memoryGiB: Math.round(totalmem() / 2 ** 30),
   runs,
   pins: { ...PINS, candidate: "local npm pack, unpublished" },
+  candidateVersion: /-(\d+\.\d+\.\d+.*)\.tgz$/.exec(candidate)?.[1],
   candidateTarballBytes: statSync(candidate).size,
 };
 const wanted = (name) => !only || only.includes(name);

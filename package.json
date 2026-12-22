@@ -50,6 +50,7 @@
     "check:routing": "tsx scripts/check-routing.ts",
     "check:profiles": "tsx scripts/check-profiles.ts",
     "runtime": "node scripts/runtime.mjs",
+    "compare:summary": "tsx scripts/comparison.ts",
     "site:build": "tsx scripts/site-pages.ts"
   },
   "dependencies": {

@@ -8,7 +8,7 @@
 
 > **Status:** these instructions describe 1.0.0, which is not published yet.
 > `@latest` currently installs `1.0.0-preview.4`, which has no `try`, `scan`,
-> `import`, `recommend` or `collection` command.
+> `add`, `local`, `recommend` or `collection` command.
 
 <!-- /release-status -->
 
@@ -37,7 +37,9 @@ one; it never runs a skill's scripts.
 
 ## Try it
 
-You need [Node.js](https://nodejs.org/) 20 or newer.
+You need [Node.js](https://nodejs.org/) 20 or newer. Include the
+`@piyush01singh/` scope: the npm package named plain `skillpick` is a different
+project.
 
 ```sh
 npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"
@@ -78,7 +80,8 @@ IDs: `antigravity`, `claude-code`, `codex`, `copilot`, `cursor`, `gemini-cli`,
 
 ```sh
 skillpick scan                  # make local skills searchable
-skillpick import owner/repo     # review and pin skills from GitHub
+skillpick add owner/repo        # review and pin skills from GitHub
+skillpick local                 # list them
 skillpick recommend             # suggestions for this project
 skillpick collection list       # five pinned sets
 ```
@@ -86,12 +89,31 @@ skillpick collection list       # five pinned sets
 Private skills stay on your machine. See
 [private skills and collections](docs/LOCAL_SKILLS.md).
 
-## With Vercel Skills and OpenSkills
+## Compared with Vercel Skills
 
-Those tools install and manage skills; Skillpick helps pick one for a task. They
-work together, and in several respects they are ahead: Vercel Skills supports
-many more assistants and both have much smaller installs. See the
-[measured comparison](docs/COMPARISON.md).
+[Vercel Skills](https://github.com/vercel-labs/skills) (`npx skills`) installs
+and updates skills. Skillpick helps choose one for a task.
+[They work together](docs/COMPARISON.md#use-both).
+
+<!-- comparison:short -->
+
+|  | Vercel Skills | Skillpick | Ahead |
+| --- | --- | --- | --- |
+| Purpose | Installs skills into your assistants' folders, then updates and removes them | Picks up to three skills for a task you describe, then loads the one you choose | Depends |
+| Several goals typed as one sentence | 4 of 27 goals covered | 18 of 27 goals covered | **Skillpick** |
+| One short keyword search per goal | 27 of 27 goals covered | Not measured this way. One sentence covered 18 of 27 | **Vercel Skills** |
+| Search works offline | No: 0 of 10 searches succeeded | Yes, once the catalog is downloaded: 10 of 10 succeeded | **Skillpick** |
+| Finding your private skills by task | 0 of 5 found, because the search covers the public directory. It can install and list private skills | 5 of 5 in the top three after `skillpick scan` | **Skillpick** |
+| Install size (download) | 1.1 MB | 76.5 MB | **Vercel Skills** |
+| Assistants supported | 78 documented | 7 configured | **Vercel Skills** |
+| Where skills can come from | Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages | A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan | **Vercel Skills** |
+
+<!-- /comparison -->
+
+The figures come from a small test written by Skillpick's own author, with a
+1.0.0 package that was not yet published. See the
+[full comparison, method and limits](docs/COMPARISON.md), including the
+[command equivalents](docs/COMPARISON.md#commands) and OpenSkills.
 
 ## Privacy and limits
 
