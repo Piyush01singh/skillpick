@@ -3,6 +3,7 @@
 | Symptom | Check and recovery |
 | --- | --- |
 | Command missing | Verify Node 20+ with `node -v`. Check `npm prefix -g` and your shell PATH, then reopen the terminal. Use `Get-Command skillpick` in PowerShell or `command -v skillpick` on Unix. |
+| `skillpick` behaves unlike these docs, or lacks these commands | Check which package is installed with `npm ls -g --depth=0`. This project is `@piyush01singh/skillpick`. The npm package named plain `skillpick` is unrelated. If you installed that one by mistake, run `npm uninstall -g skillpick`, then `npm install -g @piyush01singh/skillpick@latest`. |
 | Missing current catalog | Run `skillpick update` and then `skillpick doctor` as the same account your assistant uses. Installing the npm CLI alone does not fetch data. |
 | Offline first install | Download the signed `offline.zip` or `light.zip` matching your CLI from the [GitHub release](https://github.com/Piyush01singh/skillpick/releases) on a connected computer. On the target run `skillpick update --offline-bundle ./offline.zip` (add `--light` for `light.zip`), then `skillpick doctor` and `skillpick setup`. Preview archives exclude models. |
 | GitHub update failed | Check access to GitHub release assets, free disk space and the tag matching `skillpick --version`. Retry update when connected. A signed offline bundle must match your CLI version. |

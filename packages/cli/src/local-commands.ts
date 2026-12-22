@@ -14,7 +14,7 @@ import {
   saveRegistry,
   withLocal,
 } from "../../core/src/local";
-import { applyImport, planImport, removeImport } from "./import";
+import { applyImport, parseSource, planImport, removeImport } from "./import";
 import {
   addCollection,
   listCollections,
@@ -183,12 +183,13 @@ export function registerLocal(
     });
   cli
     .command("import <repository>")
+    .alias("add")
     .description(
       "Import skills from a public GitHub repository at a pinned commit",
     )
     .option("--ref <ref>", "branch, tag or commit to pin")
-    .option("--skill <name...>", "import only these skills")
-    .option("--yes", "confirm without prompting")
+    .option("-s, --skill <name...>", "import only these skills")
+    .option("-y, --yes", "confirm without prompting")
     .option("--dry-run", "show the review without importing")
     .option("--allow-unknown-license")
     .option("--remove", "delete previously imported skills")
@@ -234,6 +235,45 @@ export function registerLocal(
           return;
       }
       print({ ...summary, imported: applyImport(plan) });
+      if (!isJson())
+        console.error(
+          "Skillpick search can now suggest these. Assistant skill folders were not changed.",
+        );
+    });
+  cli
+    .command("remove <skill...>")
+    .alias("rm")
+    .description("Delete imported skills by name, ID or owner/repository")
+    .action((targets: string[]) => {
+      // With `skills`, owner/repo@name means one skill. Never widen that to all.
+      for (const t of targets)
+        if (t.includes("/") && !t.startsWith("local/") && parseSource(t).ref)
+          throw Error("Use a skill name, or owner/repository without @: " + t);
+      print({ removed: removeImport(targets) });
+    });
+  cli
+    .command("local")
+    .description("List your own skills that search can use here")
+    .action(() => {
+      const skills = activeSkills();
+      print({
+        skills: skills.map((s) => ({
+          id: s.id,
+          name: s.name,
+          scope: s.scope,
+          agents: s.agents,
+          dir: s.dir,
+          license: s.license,
+          hasScripts: s.hasScripts,
+          ...(s.via ? { via: s.via } : {}),
+          ...(s.source ? { source: s.source } : {}),
+        })),
+        ...(skills.length
+          ? {}
+          : {
+              tip: "Run skillpick scan to add skills from this computer, or skillpick import owner/repository.",
+            }),
+      });
     });
   cli
     .command("recommend")
@@ -243,22 +283,25 @@ export function registerLocal(
     );
   const sets = cli
     .command("collection")
-    .description("Curated public skill collections");
-  sets.command("list").action(() =>
-    print(
-      listCollections().map((c) => ({
-        name: c.name,
-        title: c.title,
-        description: c.description,
-        agents: c.compatibility,
-        skills: c.skills.map((s) => ({
-          id: s.id,
-          reason: s.reason,
-          license: s.license,
+    .description("List, add or remove curated sets of public skills");
+  sets
+    .command("list")
+    .description("Show each set and its skills")
+    .action(() =>
+      print(
+        listCollections().map((c) => ({
+          name: c.name,
+          title: c.title,
+          description: c.description,
+          agents: c.compatibility,
+          skills: c.skills.map((s) => ({
+            id: s.id,
+            reason: s.reason,
+            license: s.license,
+          })),
         })),
-      })),
-    ),
-  );
+      ),
+    );
   for (const action of ["add", "remove"] as const)
     sets
       .command(action + " <name>")
