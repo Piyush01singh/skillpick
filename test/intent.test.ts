@@ -51,6 +51,36 @@ describe("goal decomposition", () => {
   });
 });
 
+it("reads an English name that Chinese, Japanese or Korean text runs into", async () => {
+  const skills = [{ ...f[0], name: "nuxt", description: "nuxt" }];
+  expect(
+    (await new Router(skills).find("Nuxtで直してほしい")).results[0]?.name,
+  ).toBe("nuxt");
+  const seen: string[] = [];
+  const v = new Float32Array(384).fill(1);
+  const hybrid = new Router(
+    skills,
+    undefined,
+    {
+      embed: async (text) => (seen.push(text), v),
+      rank: async () => 1,
+      close: async () => {},
+    },
+    v,
+  );
+  for (const q of [
+    "帮我修一下nuxt的问题",
+    "nuxt에서 useFetch를 고쳐줘",
+    "fix the nuxt app",
+  ])
+    await hybrid.find(q);
+  expect(seen).toEqual([
+    "帮我修一下 nuxt 的问题",
+    "nuxt 에서 usefetch 를 고쳐줘",
+    "fix the nuxt app",
+  ]);
+});
+
 it("recognizes requests without a subject", () => {
   for (const q of ["fix it", "make it better", "please help with my project"])
     expect(isVague(q)).toBe(true);

@@ -129,6 +129,12 @@ type Reply = {
   uncovered?: string[];
 };
 
+// Chinese, Japanese and Korean text often runs straight into an English name
+// ("nuxtでブログ"), which would otherwise read as one unknown word. This marks
+// the places where the two scripts meet.
+const mixedScript =
+  /(?<=[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af])(?=[a-z0-9])|(?<=[a-z0-9+#])(?=[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af])/g;
+
 // Remove assistant invocations and unambiguous response-format requests.
 // Only drop trailing preferences after a separate task. "Write a summary"
 // by itself, or "summarize this report", is still a real search.
@@ -197,7 +203,7 @@ export class Router {
       .toLowerCase()
       .trim()
       .replace(/\s+/g, " ");
-    q = searchText(q);
+    q = searchText(q).replace(mixedScript, " ");
     if (q.length > 512) {
       const cleaned = q
         .replace(/\b0x[0-9a-f]{6,}\b/g, " ")

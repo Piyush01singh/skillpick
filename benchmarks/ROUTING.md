@@ -282,3 +282,34 @@ Frozen v2 and the held-back tasks were each run twice: once when the design was 
 ### Known gaps
 
 Requests that avoid all of a guide's vocabulary, and most requests that are not in English, remain weak: about 45% first on the latter. Both need better language models or examples for every guide, not another weighting.
+
+## Names inside Chinese, Japanese and Korean text
+
+These languages often write an English name against the surrounding text, as in "nuxtでブログ". The router read the whole run as one unknown word, so the name matched nothing. It now puts a space where the two scripts meet. Other requests are searched as before. No model, data file or threshold changed.
+
+"Before" is the branch with the detailed-request ranking above.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Non-English situational practice requests (116), first pick / top three | 48 / 57 | 52 / 61 |
+| Read practice tasks (84 with a guide), first pick / top three | 65 / 68 | 66 / 69 |
+| Held-back practice tasks (84 with a guide), first pick / top three | 62 / 72 | 63 / 73 |
+| Held-back practice tasks, unrelated answered | 1/28 | 1/28 |
+| Frozen v2 precision | 78.67% | 78.77% |
+| Frozen v2 first pick | 77.88% | 77.98% |
+| Frozen v2 top three | 87.39% | 87.59% |
+| Frozen v2 unrelated requests answered | 2.07% | 2.07% |
+| Public check precision / top three | 90.67% / 97.33% | 90.67% / 97.33% |
+| Agent suite precision / top three, every host | 91.33% / 97.33% | 91.33% / 97.33% |
+| Breadth first / top three, hybrid; keyword | 20, 20; 17, 17 of 20 | 20, 20; 17, 17 of 20 |
+
+All practice requests are AI-written and the gains are a handful of requests. A read practice task showed the problem. This is not an independent review.
+
+### Tried and dropped
+
+- **Counting Chinese and Japanese characters toward the length of a detailed request.** No more first picks, and one fewer request in the top three.
+- **Refitting the detailed-request weights**, alone and with a stemmed description overlap, name matches, capability or the cascade's picks. Gains on one half of the data were lost on the other.
+- **Penalising guides whose vectors sit close to many others.** No gain.
+- **Filling the second and third slots from the trained ranker or the cascade.** Within one or two requests of the current order.
+- **Answering long requests that the cascade leaves unanswered.** At most one in four of the added first picks was right.
+- **Letting the searched guide lead a brief rule at any certainty in detailed requests.** It gained 3 of 55, too few to separate from noise.

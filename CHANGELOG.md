@@ -50,6 +50,8 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   [measurements](benchmarks/ROUTING.md).
 - Requests of a sentence or more put the right guide first more often, and typo
   correction no longer changes real words such as "NestJS" or "motion".
+- An English name written straight into Chinese, Japanese or Korean text, as in
+  "nuxtでブログ", is now read as that name.
 - `update` repairs damaged files of the installed release, and `uninstall`
   finishes what it can while an assistant is open.
 - Settings you add to Skillpick's MCP entry are kept when you run setup again.
