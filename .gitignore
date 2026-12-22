@@ -17,5 +17,6 @@ catalog/models/
 .wrangler/
 *.tmp
 offline.zip
+light.zip
 index.zip
 catalog-input.zip

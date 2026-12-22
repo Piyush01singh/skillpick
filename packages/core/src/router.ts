@@ -1,4 +1,5 @@
 import { guideForBrief } from "./brief";
+import { decompose, isVague, plainLanguage } from "./decompose";
 import type { AdaptiveIndex } from "./adaptive";
 import { EvidenceIndex, informative, normalizeQuery } from "./evidence";
 import { CapabilityIndex } from "./capabilities";
@@ -110,6 +111,7 @@ export function index(skills: SkillRecord[]) {
 export type Match = ReturnType<typeof label> & {
   id: string;
   name: string;
+  source?: string;
   why: string;
   confidence: number;
   order: number;
@@ -120,6 +122,7 @@ type Reply = {
   results: Match[];
   engine: "cache" | "keyword-only" | "hybrid";
   tip?: string;
+  uncovered?: string[];
 };
 
 // Remove assistant invocations and unambiguous response-format requests.
@@ -222,28 +225,19 @@ export class Router {
         technologies: c.technologies?.filter(excluded.keep),
       };
     }
-    const parts = q
-      .split(
-        /\s*(?:;|,\s*then\b|\b(?:and then|then also|and also)\b|,\s*(?=(?:and\s+)?(?:build(?! (?:system|tool|time|pipeline|output|artifact))|create|deploy|write|configure|add|test(?! (?:suite|results?|cases?|coverage|data|plan|report|files?|runs?|outputs?))|audit|review|optimize|automate|set up|fix|improve|integrate|migrate|convert|design(?! (?:specification|system|token|pattern|doc|guideline|review))|style|secure|monitor|containerize|make|implement|document|generate|refactor|profile|analyze|instrument|trace|measure|track|publish|establish|standardize|speed up)\b)|\band\s+(?=(?:build(?! (?:system|tool|time|pipeline|output|artifact))|create|deploy|write|configure|add|test(?! (?:suite|results?|cases?|coverage|data|plan|report|files?|runs?|outputs?))|audit|review|optimize|automate|set up|fix|improve|integrate|migrate|convert|design(?! (?:specification|system|token|pattern|doc|guideline|review))|style|secure|monitor|containerize|make|implement|document|generate|refactor|profile|analyze|instrument|trace|measure|track|establish|standardize|speed up)\b))\s*/,
-      )
-      .filter(Boolean);
-    // A web brief can list integrations as nouns rather than extra verbs.
-    let webIntegrationSplit = false;
-    if (
-      !c.force &&
-      /\b(?:build|create|make|design|develop|need|want)\b/.test(
-        parts[0] ?? "",
-      ) &&
-      /\b(?:website|site|storefront|online store|online shop|web app|landing page|ecommerce|saas)\b/.test(
-        parts[0],
-      )
-    ) {
-      const [primary, ...integrations] = parts[0].split(
-        /(?:, | with | and | including | plus )(?=(?:stripe|paypal|payments?|billing|vercel|deploy(?:ment)?|google analytics|analytics|seo(?: audit)?|postgres(?:ql)?|database|auth(?:entication)?|login|oauth|accessibility|wcag|testing|tests|responsive|mobile)\b)/,
-      );
-      if (integrations.length) webIntegrationSplit = true;
-      parts.splice(0, 1, primary, ...integrations);
+    const hinted = c.intents?.length || c.technologies?.length;
+    if (!c.force && !hinted && isVague(q)) {
+      const reply: Reply = {
+        results: [],
+        engine: this.model && this.vectors.length > 0 ? "hybrid" : "keyword-only",
+        tip: "Say what you are working on, such as the framework, file type or outcome.",
+      };
+      this.cache.set(key, reply);
+      return reply;
     }
+    const { parts, listed } = c.force
+      ? { parts: [q], listed: false }
+      : decompose(q);
     const intents = [
       ...new Set(c.intents?.map((t) => t.trim().toLowerCase()).filter(Boolean)),
     ];
@@ -255,16 +249,23 @@ export class Router {
           ? intents.map((t) => q + " " + t)
           : [q];
     const context = { ...c, blocked: [...(c.blocked ?? []), ...excluded.ids] };
+    // Retry in technical vocabulary only when the user's words find nothing.
+    const search = async (text: string, context: Context) => {
+      const reply = await this.search(text, context, enabled);
+      const plain = c.force ? text : plainLanguage(text);
+      return reply.results.length || plain === text
+        ? reply
+        : this.search(plain, context, enabled);
+    };
     let reply: Reply;
-    if (goals.length === 1) reply = await this.search(q, context, enabled);
+    if (goals.length === 1)
+      reply = await search(goals[0], context);
     else {
       for (const id of this.capabilities.search(q).excluded)
         context.blocked.push(id);
       const replies: Reply[] = [];
       for (const goal of goals.slice(0, 5))
-        replies.push(
-          await this.search(goal, { ...context, intents: undefined }, enabled),
-        );
+        replies.push(await search(goal, { ...context, intents: undefined }));
       const full = parts.length > 1 ? await this.search(q, context, enabled) : undefined;
       const results: Match[] = [];
       const canAdd = (x: Match) => {
@@ -273,6 +274,7 @@ export class Router {
           const prior = this.byId.get(y.id)!;
           return (
             prior.family !== s.family &&
+            prior.name !== s.name &&
             !prior.conflicts_with.includes(s.id) &&
             !s.conflicts_with.includes(prior.id) &&
             !prior.supersedes.includes(s.id) &&
@@ -286,7 +288,7 @@ export class Router {
       );
       const answeredParts = replies.filter((r) => r.results.length > 0).length;
       if (
-        !webIntegrationSplit &&
+        !listed &&
         full?.results[0] &&
         ((parts.length === 2 && full.results[0].confidence >= maxPartConf - 0.08) ||
           (parts.length >= 3 && answeredParts < 3 && full.results[0].confidence >= maxPartConf - 0.02))
@@ -321,6 +323,17 @@ export class Router {
       reply = results.length
         ? { results, engine: replies[0].engine }
         : await this.search(q, context, enabled);
+      // Say which goals none of the returned guides was found for.
+      const chosen = new Set(reply.results.map((x) => x.id));
+      const uncovered = goals
+        .map((goal, i) => ({
+          goal: parts.length > 1 ? goal : intents[i],
+          found: replies[i]?.results.some((x) => chosen.has(x.id)),
+        }))
+        .filter((x) => !x.found)
+        .map((x) => x.goal.slice(0, 60));
+      if (reply.results.length && uncovered.length)
+        reply = { ...reply, uncovered: uncovered.slice(0, 3) };
     }
     if (this.cache.size >= 128)
       this.cache.delete(this.cache.keys().next().value!);
@@ -632,6 +645,7 @@ export class Router {
         picks.some(
           ({ s: p }) =>
             p.family === s.family ||
+            p.name === s.name ||
             p.conflicts_with.includes(s.id) ||
             s.conflicts_with.includes(p.id),
         ) ||
@@ -649,6 +663,7 @@ export class Router {
       ...label(s),
       id: s.id,
       name: s.name,
+      source: s.source.repo,
       why,
       confidence: +score.toFixed(3),
       order: i + 1,

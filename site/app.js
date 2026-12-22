@@ -30,7 +30,7 @@ window
   .matchMedia("(max-width: 760px)")
   .addEventListener("change", () => setMenu(false));
 
-const sections = [...nav.querySelectorAll("a")].map((link) => ({
+const sections = [...nav.querySelectorAll('a[href^="#"]')].map((link) => ({
   link,
   target: get(link.hash.slice(1)),
 }));
@@ -84,7 +84,7 @@ function notify(message) {
     get("status").textContent = "";
   }, 3200);
 }
-for (const button of document.querySelectorAll(".copy")) {
+function bindCopy(button) {
   const code = button.closest(".command").querySelector("code");
   button.hidden = false;
   button.addEventListener("click", async () => {
@@ -106,6 +106,7 @@ for (const button of document.querySelectorAll(".copy")) {
     }
   });
 }
+document.querySelectorAll(".copy").forEach(bindCopy);
 
 const glyphs = {
   layout: "M3 4h18v16H3z M3 9h18 M9 9v11",
@@ -225,7 +226,9 @@ async function loadExamples() {
     task.disabled = false;
     const retried = !get("load-error").hidden;
     get("load-error").hidden = true;
-    for (const el of document.querySelectorAll(".results, .pager, .replay"))
+    for (const el of document.querySelectorAll(
+      ".screen > .results, .pager, .replay",
+    ))
       el.hidden = false;
     if (retried) task.focus({ preventScroll: true });
   } catch {

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test-driven development agent skill | Skillpick</title>
+<meta name="description" content="A red, green, refactor routine for assistants that tend to write code first and tests later, or not at all.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/skills/test-driven-development/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="Test-driven development agent skill | Skillpick">
+<meta property="og:description" content="A red, green, refactor routine for assistants that tend to write code first and tests later, or not at all.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/skills/test-driven-development/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test-driven development agent skill | Skillpick">
+<meta name="twitter:description" content="A red, green, refactor routine for assistants that tend to write code first and tests later, or not at all.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Test-driven development","description":"A red, green, refactor routine for assistants that tend to write code first and tests later, or not at all.","url":"https://skillpick-site.vercel.app/skills/test-driven-development/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Skills","item":"https://skillpick-site.vercel.app/skills/"},{"@type":"ListItem","position":3,"name":"Test-driven development","item":"https://skillpick-site.vercel.app/skills/test-driven-development/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Skills</a></nav>
+<h1>Test-driven development</h1>
+<p>A red, green, refactor routine for assistants that tend to write code first and tests later, or not at all.</p>
+<h2>When to use it</h2>
+<p>Reach for it when you are adding behaviour or reproducing a bug and want proof that the change does what you meant. The useful habit is asking the assistant to show the new test failing before it writes the implementation, so you know the test can fail.</p>
+<h2>Example task</h2>
+<pre><code>skillpick search --human &quot;Add a discount rule to the checkout total, with a failing test first&quot;
+skillpick use addyosmani/agent-skills/test-driven-development</code></pre>
+<p>The second command prints the guide so you can read it before giving it to an assistant. Search results can differ by project and catalog version.</p>
+<h2>What to check afterwards</h2>
+<ul>
+<li>The failing run is shown and fails for the expected reason, not an import error.</li>
+<li>Assertions describe observable results instead of internal calls.</li>
+<li>The refactor step leaves the same tests passing without edits.</li>
+</ul>
+<h2>When to skip it</h2>
+<p>It adds little to throwaway spikes or pure styling changes, where there is no behaviour worth pinning down.</p>
+<h2>Source and license</h2>
+<dl>
+<dt>Skill</dt><dd>test-driven-development</dd>
+<dt>Author</dt><dd>addyosmani/agent-skills contributors</dd>
+<dt>License</dt><dd>MIT</dd>
+<dt>Reviewed revision</dt><dd><code>57d90c8b288b</code></dd>
+<dt>Scripts</dt><dd>No scripts listed in the catalog.</dd>
+</dl>
+<p><a href="https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/test-driven-development">Read the original at this revision</a>. The text on this page is Skillpick's own summary, not a copy of the guide.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="../../skills/debugging-and-error-recovery/">Debugging and error recovery</a>: A root-cause routine: reproduce, localise, reduce, fix and guard, before any guesswork.</li>
+<li><a href="../../skills/e2e-testing/">End-to-end testing patterns</a>: Playwright and Cypress patterns for browser tests that fail for real reasons.</li>
+</ul>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>

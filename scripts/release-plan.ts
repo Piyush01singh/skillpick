@@ -1,14 +1,10 @@
-// A new preview needs an explicitly reviewed, model-free input archive.
-const pins: Record<string, string> = {
-  "v1.0.0-preview.1":
-    "dad5f4472e1f76fb984e8e518098ca90b7df2b58be591152ac7652a993ebbfa6",
-  "v1.0.0-preview.2":
-    "eb297b5e2b8ecdefe1149f99f8c281a8587e9cd2e2dfa5630d34f91771a5f0a6",
-  "v1.0.0-preview.3":
-    "fc6c391c37c85fc261dbea12821e430741517d363744109602be9c74bb09eb1f",
-  "v1.0.0-preview.4":
-    "987075685f352c816611bbc2f37e28b299f86af25a7c0f30baffb38944a3f671",
-};
+// SHA-256 of each reviewed stable catalog-input.zip, keyed by release tag.
+// Produce the archive with `tsx scripts/release.ts stable-input`, review that
+// exact file, then add its digest here in the commit that will be tagged.
+// A tag without an entry stops before anything is extracted or published.
+export const stableInputs: Record<string, string> = {};
+
+const stableTag = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 export function releasePlan(
   tag: string,
@@ -18,17 +14,12 @@ export function releasePlan(
     name: string;
     packages: { registryType: string; identifier: string; version: string }[];
   },
+  inputs: Record<string, string> = stableInputs,
 ) {
+  if (!stableTag.test(tag))
+    throw Error("Only stable vMAJOR.MINOR.PATCH tags can be released");
   if (tag !== "v" + pkg.version)
     throw Error("Release tag does not match package version");
-  const stable = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag);
-  const checksum = pins[tag];
-  if (
-    !stable &&
-    (!/^v\d+\.\d+\.\d+-preview\.\d+$/.test(tag) ||
-      !/^[a-f0-9]{64}$/.test(checksum))
-  )
-    throw Error("Unapproved prerelease or missing catalog checksum");
   const entry = server.packages.find((p) => p.registryType === "npm");
   if (
     !pkg.mcpName ||
@@ -38,5 +29,8 @@ export function releasePlan(
     entry.version !== pkg.version
   )
     throw Error("MCP metadata does not match the npm package");
-  return { channel: stable ? "stable" : "preview", checksum: checksum ?? "" };
+  const checksum = Object.hasOwn(inputs, tag) ? inputs[tag] : "";
+  if (!/^[a-f0-9]{64}$/.test(checksum))
+    throw Error("No reviewed catalog input digest for " + tag);
+  return { version: pkg.version, checksum };
 }

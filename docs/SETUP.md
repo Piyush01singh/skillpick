@@ -1,11 +1,57 @@
-# Guided setup in preview.4 and later
+# Setup
 
-Check `skillpick --help` first. Older preview.3 uses `skillpick update`, `skillpick doctor` and `skillpick install --agent codex` instead.
+These commands describe 1.0.0. The `try` command, `setup --dry-run` and light stable downloads are not in the published preview.4 or earlier. Check `skillpick --help` for the version you have. Older preview.3 uses `skillpick update`, `skillpick doctor` and `skillpick install --agent codex`.
 
-- Run `skillpick setup` from a stable installation. Leave the assistant selection empty for search only. Confirm before writing. The CLI checks the catalog, reports model availability and runs a real example.
-- Run `skillpick setup --yes --agent codex cursor` for explicit unattended configuration. Restart those applications. With CI=true, setup skips interactive prompts even in a terminal. Without an explicit list unattended setup configures no assistants. Telemetry consent stays unchanged.
-- Use `skillpick setup --light` or `skillpick update --light` to skip new preview model downloads. When activating a new preview, Skillpick copies cached model files that match the new build’s size and checksum requirements. Allow space for those copies alongside the previous catalog. Without models you get keyword matching. Use a regular update to add them later.
-- A temporary npm exec installation can prepare search data but setup, install and doctor --fix refuse to persist assistant paths inside the npx cache. Re-run setup from a stable installation after moving or upgrading it.
-- Setup reuses the active catalog when its version matches the CLI. A version mismatch stops setup before it writes assistant settings. For a new version use `skillpick update`. Check with `skillpick doctor`. The previous version, when available, can be restored with `skillpick rollback`.
-- Network attempts time out after two minutes each. Transient errors allow up to three attempts per file. A failed integrity check stops that file. Fix the connection or version mismatch before retrying. Interrupted model downloads can be retried with update.
-- Disconnect with `skillpick uninstall --agent codex cursor --keep-data`. Replace the IDs with the ones you chose. For existing local archives use `skillpick install --offline-bundle <path> --agent codex`.
+## Try without installing
+
+```sh
+npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"
+```
+
+- Prints ranked matches, the catalog source and version, the search mode and where data is cached.
+- Never edits assistant settings or project files. The first run downloads the signed catalog without models, so ranking is keyword-only. It reuses an installed catalog, including its models, when one exists.
+- Later runs need no network for the catalog. `npx` itself may still contact the npm registry; `npx --offline` uses npm's cache.
+- Remove the data with `npx -y @piyush01singh/skillpick@latest uninstall`. If you connected assistants earlier, this also disconnects them. npm keeps its own package cache; `npm cache clean --force` clears it.
+
+## Durable setup
+
+```sh
+npm install -g @piyush01singh/skillpick@latest
+skillpick setup
+skillpick doctor
+skillpick search --human "Add Stripe payments and deploy to Vercel"
+```
+
+- `skillpick setup` lets you choose assistants. Leave the selection empty for search only. It verifies the catalog, runs a real example search, lists the files it would change and asks again before writing them. Unrelated settings are preserved and previous files are copied to `~/.skillpick/backups`. A failed write is rolled back.
+- `skillpick setup --dry-run --agent codex cursor` shows planned changes without writing. It reports `needsCatalog: true` before the first catalog download.
+- Unattended: `skillpick setup --yes --agent codex cursor`. Without a terminal, or with `CI=true`, setup never prompts and configures only the assistants you list. Telemetry consent stays unchanged. Add `--json` for machine-readable output.
+- Restart connected assistants. Running setup again is safe and reports no changes when everything is current.
+- Temporary runners (`npx`, `pnpm dlx`, `yarn dlx`, `bunx`) can search but cannot connect assistants, because their paths expire.
+
+## Light mode
+
+`skillpick setup --light`, `skillpick update --light` and `try` skip the optional models and give keyword matching. On a stable release they download `light.zip`, which is the catalog without models. If a release has no `light.zip`, the full `offline.zip` is downloaded and its models are not stored. Preview archives never include models.
+
+Run `skillpick setup` or `skillpick update` without `--light` to add models later. Model files already on disk that still match the signed checksums are reused.
+
+## Verification
+
+Stable releases are verified on your machine with the Sigstore libraries bundled in the package. No Cosign installation is needed. The signature must chain to the pinned Sigstore trust root, appear in the transparency log and name the workflow `release.yml` at the tag of your CLI version, and every file must match the signed manifest. If anything fails, the active catalog stays as it is. Preview packages instead pin the checksums of the manifest and signature that their release workflow verified.
+
+## Offline installation
+
+On a connected computer download `offline.zip` (or `light.zip`) from the [release](https://github.com/Piyush01singh/skillpick/releases) matching `skillpick --version`, then on the target:
+
+```sh
+skillpick update --offline-bundle ./offline.zip
+skillpick update --offline-bundle ./light.zip --light
+```
+
+This activates the catalog without touching assistant settings. Connect assistants afterward with `skillpick setup`.
+
+## Upgrading, rollback and removal
+
+- Upgrade: `npm install -g @piyush01singh/skillpick@latest`, then `skillpick update`, then `skillpick setup`. Setup stops before writing settings while the catalog and CLI versions differ.
+- `skillpick rollback` restores the previous catalog when retained. Install the matching CLI version separately if needed.
+- Disconnect but keep data: `skillpick uninstall --agent codex cursor --keep-data`.
+- Remove everything: `skillpick uninstall`, then `npm uninstall -g @piyush01singh/skillpick`. Data is deleted only when no assistant stays connected. Settings backups remain in `~/.skillpick/backups`; delete that folder yourself when you no longer need them.

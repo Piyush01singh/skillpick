@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL table design agent skill | Skillpick</title>
+<meta name="description" content="Data types, constraints, indexes, partitioning and PostgreSQL specific traps.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/skills/postgresql-table-design/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="PostgreSQL table design agent skill | Skillpick">
+<meta property="og:description" content="Data types, constraints, indexes, partitioning and PostgreSQL specific traps.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/skills/postgresql-table-design/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PostgreSQL table design agent skill | Skillpick">
+<meta name="twitter:description" content="Data types, constraints, indexes, partitioning and PostgreSQL specific traps.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"PostgreSQL table design","description":"Data types, constraints, indexes, partitioning and PostgreSQL specific traps.","url":"https://skillpick-site.vercel.app/skills/postgresql-table-design/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Skills","item":"https://skillpick-site.vercel.app/skills/"},{"@type":"ListItem","position":3,"name":"PostgreSQL table design","item":"https://skillpick-site.vercel.app/skills/postgresql-table-design/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Skills</a></nav>
+<h1>PostgreSQL table design</h1>
+<p>Data types, constraints, indexes, partitioning and PostgreSQL specific traps.</p>
+<h2>When to use it</h2>
+<p>Use it when creating tables or reviewing a schema before real data arrives. Describe the queries you expect, because indexes follow access patterns and not the table's columns.</p>
+<h2>Example task</h2>
+<pre><code>skillpick search --human &quot;Design tables for subscriptions, invoices and payment attempts&quot;
+skillpick use wshobson/agents/postgresql-table-design</code></pre>
+<p>The second command prints the guide so you can read it before giving it to an assistant. Search results can differ by project and catalog version.</p>
+<h2>What to check afterwards</h2>
+<ul>
+<li>Money and timestamps use types that do not lose information.</li>
+<li>Foreign keys used in joins are indexed on purpose.</li>
+<li>Constraints enforce the rules the application assumes.</li>
+</ul>
+<h2>When to skip it</h2>
+<p>Changing a large live table also needs a migration plan.</p>
+<h2>Source and license</h2>
+<dl>
+<dt>Skill</dt><dd>postgresql-table-design</dd>
+<dt>Author</dt><dd>wshobson/agents contributors</dd>
+<dt>License</dt><dd>MIT</dd>
+<dt>Reviewed revision</dt><dd><code>36715e2bc309</code></dd>
+<dt>Scripts</dt><dd>No scripts listed in the catalog.</dd>
+</dl>
+<p><a href="https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/database-design/skills/postgresql-table-design">Read the original at this revision</a>. The text on this page is Skillpick's own summary, not a copy of the guide.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="../../skills/database-migration/">Database migration</a>: Schema and data changes across common ORMs, with rollback and zero-downtime tactics.</li>
+<li><a href="../../skills/api-and-interface-design/">API and interface design</a>: Contract-first design, consistent errors, boundary validation and additive change.</li>
+</ul>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>

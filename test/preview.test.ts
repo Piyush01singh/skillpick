@@ -2,7 +2,10 @@ import { join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import { fake } from "./fixtures/home";
-import { fetchPreviewModels } from "../packages/cli/src/preview-models-download";
+import {
+  fetchPreviewModels,
+  reusePreviewModels,
+} from "../packages/cli/src/preview-models-download";
 import { sha } from "../packages/core/src/router";
 import { atomic } from "../packages/core/src/store";
 import { release, verifyPreviewPins } from "../packages/cli/src/update";
@@ -86,47 +89,20 @@ it("ships the published preview catalog pins and matching revision in a local bu
   );
 });
 
-it("reuses only locally verified preview models across catalog versions without network access", async () => {
+it("reuses only locally verified preview models across catalog versions without network access", () => {
   const f = fake();
   try {
-    const { activate } = await import("../packages/cli/src/update");
-    const { zipSync } = await import("fflate");
-    function change(n: number) {
-      const files: Record<string, Buffer> = {
-        "catalog.json": Buffer.from(
-          readFileSync(join(f.root, "catalog.json"), "utf8") + " ".repeat(n),
-        ),
-        "bm25.json": Buffer.alloc(0),
-        "vectors.f32": Buffer.alloc(0),
-      };
-      const manifest = {
-        version,
-        schema: 1,
-        files: Object.entries(files).map(([path, b]) => ({
-          path,
-          bytes: b.length,
-          sha256: sha(b),
-        })),
-      };
-      const id = activate(
-        zipSync({
-          ...files,
-          "manifest.json": Buffer.from(JSON.stringify(manifest)),
-          "manifest.sig": Buffer.of(1),
-        }),
-        f.home,
-        () => {},
-      );
-      return join(f.home, "versions", id, "models/test");
-    }
-    const first = change(1);
-    atomic(first, "abc");
-    const second = change(2);
-    expect(existsSync(second)).toBe(true);
-    expect(readFileSync(second, "utf8")).toBe("abc");
-    atomic(second, "bad");
-    expect(existsSync(change(3))).toBe(false);
+    const get = vi.spyOn(globalThis, "fetch");
+    const [first, second, third] = ["a", "b", "c"].map((n) => join(f.dir, n));
+    atomic(join(first, "models/test"), "abc");
+    reusePreviewModels(first, second);
+    expect(readFileSync(join(second, "models/test"), "utf8")).toBe("abc");
+    atomic(join(second, "models/test"), "bad");
+    reusePreviewModels(second, third);
+    expect(existsSync(join(third, "models/test"))).toBe(false);
+    expect(get).not.toHaveBeenCalled();
   } finally {
+    vi.restoreAllMocks();
     f.cleanup();
   }
 });

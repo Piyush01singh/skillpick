@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging and error recovery agent skill | Skillpick</title>
+<meta name="description" content="A root-cause routine: reproduce, localise, reduce, fix and guard, before any guesswork.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/skills/debugging-and-error-recovery/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="Debugging and error recovery agent skill | Skillpick">
+<meta property="og:description" content="A root-cause routine: reproduce, localise, reduce, fix and guard, before any guesswork.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/skills/debugging-and-error-recovery/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Debugging and error recovery agent skill | Skillpick">
+<meta name="twitter:description" content="A root-cause routine: reproduce, localise, reduce, fix and guard, before any guesswork.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Debugging and error recovery","description":"A root-cause routine: reproduce, localise, reduce, fix and guard, before any guesswork.","url":"https://skillpick-site.vercel.app/skills/debugging-and-error-recovery/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Skills","item":"https://skillpick-site.vercel.app/skills/"},{"@type":"ListItem","position":3,"name":"Debugging and error recovery","item":"https://skillpick-site.vercel.app/skills/debugging-and-error-recovery/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Skills</a></nav>
+<h1>Debugging and error recovery</h1>
+<p>A root-cause routine: reproduce, localise, reduce, fix and guard, before any guesswork.</p>
+<h2>When to use it</h2>
+<p>Use it when a build breaks, a test that passed yesterday fails, or an assistant has started trying random fixes. Asking for a reproduction first stops it from editing files that have nothing to do with the fault.</p>
+<h2>Example task</h2>
+<pre><code>skillpick search --human &quot;The login test started failing after yesterday's merge&quot;
+skillpick use addyosmani/agent-skills/debugging-and-error-recovery</code></pre>
+<p>The second command prints the guide so you can read it before giving it to an assistant. Search results can differ by project and catalog version.</p>
+<h2>What to check afterwards</h2>
+<ul>
+<li>There is a command that reproduces the failure on demand.</li>
+<li>The explanation names a cause, not only a change that made the symptom go away.</li>
+<li>A regression test or assertion remains after the fix.</li>
+</ul>
+<h2>When to skip it</h2>
+<p>For an obvious typo reported by the compiler, the full routine is more ceremony than you need.</p>
+<h2>Source and license</h2>
+<dl>
+<dt>Skill</dt><dd>debugging-and-error-recovery</dd>
+<dt>Author</dt><dd>addyosmani/agent-skills contributors</dd>
+<dt>License</dt><dd>MIT</dd>
+<dt>Reviewed revision</dt><dd><code>57d90c8b288b</code></dd>
+<dt>Scripts</dt><dd>No scripts listed in the catalog.</dd>
+</dl>
+<p><a href="https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/debugging-and-error-recovery">Read the original at this revision</a>. The text on this page is Skillpick's own summary, not a copy of the guide.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="../../skills/test-driven-development/">Test-driven development</a>: A red, green, refactor routine for assistants that tend to write code first and tests later, or not at all.</li>
+<li><a href="../../skills/github-actions-templates/">GitHub Actions workflow templates</a>: Starting points for test, build, matrix and deployment workflows on GitHub Actions.</li>
+</ul>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>

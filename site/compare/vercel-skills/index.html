@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skillpick and Vercel Skills compared | Skillpick</title>
+<meta name="description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/compare/vercel-skills/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="Skillpick and Vercel Skills compared | Skillpick">
+<meta property="og:description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/compare/vercel-skills/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Skillpick and Vercel Skills compared | Skillpick">
+<meta name="twitter:description" content="Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Skillpick and Vercel Skills","description":"Vercel Skills installs skills from repositories. Skillpick picks one for a task from a local catalog. See how they fit together.","url":"https://skillpick-site.vercel.app/compare/vercel-skills/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://skillpick-site.vercel.app/compare/"},{"@type":"ListItem","position":3,"name":"Skillpick and Vercel Skills","item":"https://skillpick-site.vercel.app/compare/vercel-skills/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Compare</a></nav>
+<h1>Skillpick and Vercel Skills</h1>
+<p>Vercel Skills, run as npx skills, is a package manager for skills: you add them from git repositories or local paths, update them and remove them. Skillpick is a search and routing tool: you describe a task and it suggests up to three guides from a catalog, without installing them all.</p>
+<p>Checked against each project's public README on December 22, 2026. Tools change, so confirm details at the source. Speed and size measurements, including where Skillpick loses, are published separately in the repository.</p>
+<p><a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/COMPARISON.md">Measured results, method and limits</a></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead><tr><th>Question</th><th>Vercel Skills 1.12</th><th>Skillpick</th></tr></thead>
+<tbody>
+<tr><td>Main job</td><td>Add, update and remove skills</td><td>Choose skills for a task and load them</td></tr>
+<tr><td>Finding skills</td><td>skills find searches the skills.sh directory</td><td>Searches a catalog stored on your computer</td></tr>
+<tr><td>Assistants</td><td>78, according to its README</td><td>7 with tested configuration writers</td></tr>
+<tr><td>Source of skills</td><td>Any repository or local path you choose</td><td>A signed catalog snapshot</td></tr>
+<tr><td>Private skills</td><td>Installs from local paths and private repositories</td><td>Searches local folders after skillpick scan (1.0.0, not released yet)</td></tr>
+<tr><td>Download size</td><td>About 1 MB</td><td>About 76 MB, plus the catalog on first use</td></tr>
+<tr><td>Telemetry</td><td>Anonymous, on unless disabled by environment variable</td><td>Off unless you opt in</td></tr>
+<tr><td>Node.js</td><td>22.20 or later</td><td>20 or later</td></tr>
+</tbody></table></div>
+<h2>Where Vercel Skills is the better choice</h2>
+<ul>
+<li>You already know which repository or skill you want.</li>
+<li>Your assistant is not one of the seven Skillpick configures.</li>
+<li>You want a project lock file that records installed skill contents.</li>
+<li>You want the newest listings in a large public directory.</li>
+</ul>
+<h2>Using both</h2>
+<p>They do not have to compete. Skillpick's router is itself installable with Vercel Skills:</p>
+<pre><code>npx skills add Piyush01singh/skillpick --skill skillpick-router</code></pre>
+<p>The router calls Skillpick's MCP tools, so also install and connect Skillpick itself.</p>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://github.com/vercel-labs/skills">vercel-labs/skills README</a></li>
+<li><a href="https://github.com/Piyush01singh/skillpick">Skillpick repository</a></li>
+<li><a href="../openskills/">Compare with OpenSkills</a></li>
+</ul>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>

@@ -1,1 +1,18 @@
+# Only what the build needs. Catalogs, models, profiles and evaluation data stay out.
 **
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!tsup.config.ts
+!README.md
+!LICENSE
+!NOTICE
+!router-skill
+!collections
+!packages
+!scripts
+!.git/HEAD
+!.git/refs
+!.git/packed-refs
+**/node_modules

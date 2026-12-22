@@ -1,0 +1,231 @@
+{
+  "name": "frontend",
+  "title": "Frontend craft",
+  "description": "React and Next.js components, styling, responsive layout, accessibility and component tests.",
+  "compatibility": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "gemini-cli",
+    "opencode",
+    "cursor",
+    "copilot"
+  ],
+  "skills": [
+    {
+      "id": "wshobson/agents/nextjs-app-router-patterns",
+      "reason": "Server and client component boundaries in Next.js.",
+      "name": "nextjs-app-router-patterns",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/frontend-mobile-development/skills/nextjs-app-router-patterns",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/frontend-mobile-development/skills/nextjs-app-router-patterns",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8de4ab196350d6bb2d191260e13d1645822b7ec1bae205a2018a24cdc3f9b26c",
+          "bytes": 3714
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "ce694daee93b0bba3373ae77bc3dbe66583807fee394088a24b33b8adae1d96e",
+          "bytes": 9939
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/react-state-management",
+      "reason": "Choosing between local, global and server state.",
+      "name": "react-state-management",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/frontend-mobile-development/skills/react-state-management",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/frontend-mobile-development/skills/react-state-management",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "71abf349b19fe5cef64f4e4f2dd4a89011a5e947d8ce278d53a489292f508032",
+          "bytes": 4005
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "30bc6c3a9a05ab3649d6fbbbccf3f9806e97688c76b64af85e369353ccd37404",
+          "bytes": 7750
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/tailwind-design-system",
+      "reason": "Design tokens and component variants in Tailwind CSS v4.",
+      "name": "tailwind-design-system",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/frontend-mobile-development/skills/tailwind-design-system",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/frontend-mobile-development/skills/tailwind-design-system",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "b6577edb7b7f71a6954f68b80c7eea1748ccdf31862759f864bce558fb2bcf83",
+          "bytes": 5290
+        },
+        {
+          "path": "references/advanced-patterns.md",
+          "sha256": "40a4a9fa931f4bc95213870ea1fe7c32ce50aacf3531af07954b660c4f51e1a2",
+          "bytes": 8108
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "06db0dc31dabeced9ea5ee27dfe2f98fd1783756a3930e6aeacf09ab4fc6562a",
+          "bytes": 10661
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/responsive-design",
+      "reason": "Container queries, fluid type and mobile-first layout.",
+      "name": "responsive-design",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/ui-design/skills/responsive-design",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/ui-design/skills/responsive-design",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "c8bd56f8fc0f122c4ff392b02617f0e6bb4a353b2d0189235c6ee77cdcfe8690",
+          "bytes": 1989
+        },
+        {
+          "path": "references/breakpoint-strategies.md",
+          "sha256": "d086c14641856aacdd38fd8aebf2988fb0055b7ed1b8773feb3104e69c7d1506",
+          "bytes": 10658
+        },
+        {
+          "path": "references/container-queries.md",
+          "sha256": "67b1697186a531751ec2aa364506919b9ae44680744603613c511d5132eb5a24",
+          "bytes": 9913
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "6b8d84250249319719fc5d4a545628267edd16b8763c107536cf7341d37740b4",
+          "bytes": 10667
+        },
+        {
+          "path": "references/fluid-layouts.md",
+          "sha256": "d67ad19e57b015101da5d4c4a9208015909f60b89db5b7922d0bf9ca17673860",
+          "bytes": 10731
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/accessibility-compliance",
+      "reason": "WCAG 2.2 patterns for keyboard and screen reader support.",
+      "name": "accessibility-compliance",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/ui-design/skills/accessibility-compliance",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/ui-design/skills/accessibility-compliance",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "3ad0fbcb0a69b69e70652641a8eeb59f168cceb4bc9d9b9c8b47154072b9e1a2",
+          "bytes": 2402
+        },
+        {
+          "path": "references/aria-patterns.md",
+          "sha256": "72e2f2cb2d168bb5d82260b703be863a6371284ba3cf4ac22da28a309728c14a",
+          "bytes": 13204
+        },
+        {
+          "path": "references/details.md",
+          "sha256": "1789504a4268186e62126059da48d8deb95d36631fac6263b368e715df2ca2fb",
+          "bytes": 9668
+        },
+        {
+          "path": "references/mobile-accessibility.md",
+          "sha256": "b293d6c2b0a44c7f6ebb4848f7fe09d33713e91bbb1b97d88a561e7360b90201",
+          "bytes": 13077
+        },
+        {
+          "path": "references/wcag-guidelines.md",
+          "sha256": "09bf683d0e15c7100bd9d1bc4a5e7bf019c580fd447bceccdd0ee30d4ccc01ce",
+          "bytes": 14206
+        }
+      ]
+    },
+    {
+      "id": "wshobson/agents/web-component-design",
+      "reason": "Reusable component APIs and composition.",
+      "name": "web-component-design",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "wshobson/agents contributors",
+      "repo": "wshobson/agents",
+      "path": "plugins/ui-design/skills/web-component-design",
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "url": "https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/ui-design/skills/web-component-design",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "a7978f5e9e3fa7129cf3eb8d607cedece4e207011321893d9a3c5dd92cf32603",
+          "bytes": 7475
+        },
+        {
+          "path": "references/accessibility-patterns.md",
+          "sha256": "cecf82569bb7cbe89c96bd1d00ac0bee91d121515f19908a26e15634d13d3e3b",
+          "bytes": 15848
+        },
+        {
+          "path": "references/component-patterns.md",
+          "sha256": "a258c10793aae4b2628ff291fc7557d5605c73821d4946b98b923d6ef014c787",
+          "bytes": 9730
+        },
+        {
+          "path": "references/css-styling-approaches.md",
+          "sha256": "fe34ea85c3c3116982783c9148217c5642a15fcb73207458326ed91de05e592e",
+          "bytes": 12783
+        }
+      ]
+    },
+    {
+      "id": "affaan-m/ECC/react-testing",
+      "reason": "Behavior-focused component and accessibility tests.",
+      "name": "react-testing",
+      "tier": "standard",
+      "license": "MIT",
+      "attribution": "affaan-m/ECC contributors",
+      "repo": "affaan-m/ECC",
+      "path": ".kiro/skills/react-testing",
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "url": "https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/.kiro/skills/react-testing",
+      "has_scripts": false,
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "82ecdce94f7f058e1e44bcf0cdfa67fd48f15106afec854a54b81c61d6f59771",
+          "bytes": 13156
+        }
+      ]
+    }
+  ]
+}
