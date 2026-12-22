@@ -131,7 +131,16 @@ it("groups every command with a description in the help", async () => {
     ...["setup", "doctor", "update", "rollback", "install", "uninstall"],
     ...["scan", "refresh", "local", "import", "remove", "collection"],
     ...["init", "pin", "off", "unpin", "list"],
-    ...["export", "tools", "pack", "cache", "telemetry", "serve", "version"],
+    ...[
+      "export",
+      "tools",
+      "pack",
+      "runtime",
+      "cache",
+      "telemetry",
+      "serve",
+      "version",
+    ],
   ]);
   const bare = await run();
   expect(bare).toMatchObject({ exitCode: 0, stdout });
