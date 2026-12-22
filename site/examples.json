@@ -205,6 +205,22 @@
         "why": "Adapt a web layout to different screen sizes",
         "order": 1,
         "has_scripts": false
+      },
+      {
+        "tier": "link-only",
+        "link_only": true,
+        "warning": "review before running scripts",
+        "name": "ui-styling",
+        "why": "Matches create, responsive",
+        "order": 2,
+        "has_scripts": true
+      },
+      {
+        "tier": "standard",
+        "name": "tailwindcss-development",
+        "why": "Matches responsive",
+        "order": 3,
+        "has_scripts": false
       }
     ],
     "query": "Create a responsive dashboard",

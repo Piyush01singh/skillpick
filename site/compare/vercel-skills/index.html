@@ -59,10 +59,7 @@
 <p>Vercel Skills, Node.js 22.20 or later:</p>
 <pre><code>npx skills find playwright</code></pre>
 <p>Skillpick, Node.js 20 or later. Keep the <code>@piyush01singh/</code> scope: the npm package named plain <code>skillpick</code> is a different project.</p>
-<pre><code>npm install -g @piyush01singh/skillpick@latest
-skillpick update
-skillpick search --human &quot;Test a login form with Playwright&quot;</code></pre>
-<p class="notice"><strong>Before you try it.</strong> Skillpick 1.0.0 is not published yet. npm serves 1.0.0-preview.4, which has search, setup, <code>use</code> and <code>update</code> but not <code>find</code>, <code>add</code>, <code>remove</code>, <code>local</code>, <code>scan</code>, <code>import</code>, <code>refresh</code> or <code>try</code>.</p>
+<pre><code>npx -y @piyush01singh/skillpick@latest try &quot;Test a login form with Playwright&quot;</code></pre>
 <h2 id="table">Side by side</h2>
 <table class="stacked" role="table">
 <caption>What each tool does and which one is ahead. “Depends” means they do different things.</caption>
@@ -107,7 +104,7 @@ skillpick search --human &quot;Test a login form with Playwright&quot;</code></p
 <p>Choose with Skillpick, then install with Vercel Skills. A public result shows the skill's name, and its ID starts with the repository.</p>
 <pre><code>skillpick search --human &quot;Write a failing test first, then implement the feature&quot;
 npx skills add addyosmani/agent-skills --skill test-driven-development</code></pre>
-<p>Or install with Vercel Skills, then let Skillpick search what you have. <code>skillpick scan</code> reads the folders that Vercel Skills writes to and arrives with 1.0.0.</p>
+<p>Or install with Vercel Skills, then let Skillpick search what you have. <code>skillpick scan</code> reads the folders that Vercel Skills writes to.</p>
 <pre><code>npx skills add owner/repo
 skillpick scan
 skillpick search --human &quot;describe a task that one of them covers&quot;</code></pre>

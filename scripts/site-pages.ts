@@ -696,7 +696,7 @@ ${table(
     [
       "Private skills",
       "Installs from local paths and private repositories",
-      "Searches local folders after skillpick scan (1.0.0, not released yet)",
+      "Searches local folders after skillpick scan",
     ],
     ["License", "Apache-2.0", "MIT"],
   ],

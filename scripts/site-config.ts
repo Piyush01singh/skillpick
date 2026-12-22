@@ -6,7 +6,7 @@ export const PACKAGE = "@piyush01singh/skillpick";
 
 // The version npm `latest` serves today. Raise it only after publication, then
 // run `pnpm site:build`: pages stop labelling newer commands as unreleased.
-export const PUBLISHED_VERSION = "1.0.0-preview.4";
+export const PUBLISHED_VERSION = "1.0.0";
 export const STABLE_PUBLISHED = !PUBLISHED_VERSION.includes("-");
 
 // Licenses whose metadata the site may redistribute with attribution.

@@ -7,8 +7,6 @@ Skillpick helps you or your assistant choose a skill for a task. You can
 
 <!-- comparison:status -->
 
-**Skillpick 1.0.0 is not published yet. npm serves 1.0.0-preview.4, which has search, setup, `use` and `update` but not `find`, `add`, `remove`, `local`, `scan`, `import`, `refresh` or `try`.**
-
 <!-- /comparison -->
 
 ## Summary
