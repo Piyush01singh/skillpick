@@ -324,7 +324,7 @@ export function compareRows(summary: Summary): Row[] {
     row(
       "discovery",
       "How you find a skill",
-      "`skills find` searches the skills.sh directory by keyword or GitHub owner, or with a picker",
+      "`skills find` searches the skills.sh directory on its server, matching sentences by meaning, or by GitHub owner or with a picker",
       "`skillpick search` ranks a catalog on your computer against a task description",
       "Depends",
     ),
@@ -405,8 +405,8 @@ export function compareRows(summary: Summary): Row[] {
     row(
       "integrity",
       "Integrity checking",
-      "Records a commit and content hash for project skills, can fail on a mismatch, and shows skills.sh audit results for public GitHub sources",
-      "Checks the catalog's release signature and each file's SHA-256 before use. Imports record the exact commit",
+      "Records a commit and content hash for project skills, can fail on a mismatch, and asks before installing a skill that skills.sh security audits flag",
+      "Checks the catalog's release signature and each file's SHA-256 before use. Imports record the exact commit and get warnings from static rules, not audits",
       "Depends",
     ),
     row(
