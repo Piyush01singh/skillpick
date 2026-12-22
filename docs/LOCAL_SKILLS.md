@@ -11,6 +11,7 @@ skillpick scan            # record this project's and your user skills
 skillpick scan --dry-run  # show what would be recorded
 skillpick refresh         # rescan and report added, changed and removed
 skillpick scan --clear    # forget discovered skills (imports remain)
+skillpick local           # list your own skills that search can use here
 ```
 
 Scanning is opt-in: search ignores local skills until you run it. The registry
@@ -58,8 +59,14 @@ skill's name or description. It does not use the semantic models.
 skillpick import owner/repository --dry-run          # review only
 skillpick import owner/repository                    # review, then confirm
 skillpick import owner/repository@v1.2.0 --skill release-notes --yes
-skillpick import owner/repository --remove
+skillpick remove release-notes                       # one skill, by name or ID
+skillpick remove owner/repository                    # everything from there
 ```
+
+`skillpick add` is the same command as `import`, and `rm` the same as `remove`.
+Import stores a copy for Skillpick's search and MCP tools. It does not write to
+an assistant's skill folder; the [Skills CLI](https://github.com/vercel-labs/skills)
+does that. `import owner/repository --remove` also still works.
 
 Import downloads one archive of a public GitHub repository and records the
 commit it came from, the source URL and the license. The review lists each

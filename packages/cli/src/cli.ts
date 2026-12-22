@@ -31,6 +31,7 @@ import { stack, sha } from "../../core/src/router";
 import { serve, cards } from "../../server/src/server";
 import { adapter, install, transaction } from "./adapters";
 import { registerLocal } from "./local-commands";
+import { organizeHelp } from "./help";
 import {
   activeSkills,
   findLocal,
@@ -341,6 +342,7 @@ export async function run(argv: string[]) {
   cli.command("rollback").action(() => print(rollback()));
   cli
     .command("search <query...>")
+    .alias("find")
     .option("--human", "show plain-text matches and warnings")
     .action(async (q: string[], options) => {
       const { router, model } = await new Store().router();
@@ -491,15 +493,20 @@ export async function run(argv: string[]) {
   cli.command("serve").action(async () => {
     await serve();
   });
+  organizeHelp(cli);
   if (Number(process.versions.node.split(".")[0]) < 20)
     throw Error("Node 20+ required");
   try {
     await cli.parseAsync(argv, { from: "user" });
   } catch (error) {
     if (error instanceof CommanderError && error.exitCode === 0) return;
+    // A bare `skillpick` or `skillpick collection` shows its help.
+    if (error instanceof CommanderError && error.code === "commander.help")
+      return run([...argv, "--help"]);
     const stages = {
       setup: "setup",
       search: "search",
+      find: "search",
       try: "search",
       use: "load",
     } as const;

@@ -13,6 +13,13 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
   `import` adds skills from a public GitHub repository at a pinned commit,
   `recommend` suggests skills for a project and `collection` installs five
   pinned sets. See [private skills](docs/LOCAL_SKILLS.md).
+- Names that Skills CLI users will recognize: `find` runs `search`, `add` runs
+  `import`, and `remove` (or `rm`) deletes imported skills by name, ID or
+  repository. `local` lists your own skills. `list`, `update`, `install` and
+  `init` keep their Skillpick meaning; see the
+  [command table](docs/COMPARISON.md#commands).
+- `skillpick --help` groups commands and describes each one. Running `skillpick`
+  alone shows it.
 - Stable releases ship `light.zip`, the catalog without model weights.
 - Stable catalogs are verified in Node with the Sigstore libraries in the
   package. Cosign is not needed. Models are part of the signed release bundle.
