@@ -307,7 +307,7 @@ ${code(`skillpick install --agent ${a.id} --dry-run\nskillpick install --agent $
 <dt>Entry added</dt><dd>${escape(a.entry)}</dd>
 </dl>
 <p>${escape(a.tip)}</p>
-<h2>Try it</h2>
+${a.sources ? `<h2>How this was checked</h2>\n<p>The locations come from ${escape(a.name)} documentation, read on 22 December 2026: ${a.sources.map(([label, url]) => link(url, label)).join(" and ")}. Skillpick's tests check the files it writes and restores. They do not run ${escape(a.name)}.</p>\n` : ""}<h2>Try it</h2>
 <p>Restart ${escape(a.name)} and ask it to find a skill for a task you have today, then ask why it picked that one before loading it.</p>
 <h2>Disconnect</h2>
 ${code(`skillpick uninstall --agent ${a.id} --keep-data`)}
@@ -326,8 +326,7 @@ ${list([
   pages.push({
     path: "agents/",
     title: "Supported coding assistants | Skillpick",
-    description:
-      "Skillpick connects to seven assistants. See the files each setup changes and how to preview and undo it.",
+    description: `Skillpick connects to ${assistants.length} assistants. See the files each setup changes and how to preview and undo it.`,
     heading: "Supported assistants",
     type: "CollectionPage",
     body: `${paragraphs(

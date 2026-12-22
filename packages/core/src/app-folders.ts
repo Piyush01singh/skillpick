@@ -1,7 +1,8 @@
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-// Settings folders whose location depends on the platform. Kilo follows
-// XDG_CONFIG_HOME everywhere, the others only on Linux.
+// Settings folders whose location depends on the platform. XDG_CONFIG_HOME
+// applies to Kilo everywhere, to Devin outside Windows, and to Zed and Warp
+// only on Linux.
 export function appFolders(
   base = homedir(),
   env: NodeJS.ProcessEnv = process.env,
@@ -14,14 +15,16 @@ export function appFolders(
     roaming = from("APPDATA", "AppData/Roaming"),
     local = from("LOCALAPPDATA", "AppData/Local"),
     windows = platform === "win32",
-    unix = platform === "darwin" ? join(base, ".config") : xdg;
+    mac = platform === "darwin";
   return {
-    devin: join(windows ? roaming : unix, "devin"),
-    zed: windows ? join(roaming, "Zed") : join(unix, "zed"),
+    devin: join(windows ? roaming : xdg, "devin"),
+    zed: windows
+      ? join(roaming, "Zed")
+      : join(mac ? join(base, ".config") : xdg, "zed"),
     kilo: join(xdg, "kilo"),
     warp: windows
       ? join(local, "warp/Warp")
-      : platform === "darwin"
+      : mac
         ? join(base, ".warp")
         : join(xdg, "warp-terminal"),
   };

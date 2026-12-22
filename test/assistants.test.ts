@@ -178,6 +178,8 @@ it("resolves platform folders the way each assistant documents them", () => {
     ".config/devin/mcp_config.json",
     ".config/devin/skills",
   ]);
+  for (const platform of ["darwin", "linux"])
+    expect(at("devin", platform, xdg)[0]).toBe("xdg/devin/mcp_config.json");
   for (const platform of ["win32", "darwin", "linux"]) {
     expect(at("kilo", platform, xdg)[0]).toBe("xdg/kilo/kilo.jsonc");
     expect(at("amp", platform, xdg)[0]).toBe(".config/amp/settings.json");

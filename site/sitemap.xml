@@ -2,13 +2,23 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://skillpick-site.vercel.app/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/amp/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/antigravity/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/claude-code/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/cline/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/codex/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/copilot/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/cursor/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/devin/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/droid/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/gemini-cli/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/junie/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/kilo/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/kiro/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/agents/opencode/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/qwen-code/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/warp/</loc></url>
+<url><loc>https://skillpick-site.vercel.app/agents/zed/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/collections/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/collections/code-quality/</loc></url>
 <url><loc>https://skillpick-site.vercel.app/collections/frontend/</loc></url>

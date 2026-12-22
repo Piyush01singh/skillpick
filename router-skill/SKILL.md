@@ -9,6 +9,6 @@ description: Finds skills for the current task in a catalog of 1,200. Use at the
 4. "/skill use <name>" forces a skill; "/skill off <name>" blocks it here; "/skills list" shows pinned and blocked; "/tools <topic>" or questions about tools call suggest_tools.
 5. Without a find_skills tool, the Skillpick MCP server is not connected: say so once, give these steps (run only if asked), and continue:
    `npm install -g @piyush01singh/skillpick@latest`
-   `skillpick setup --agent <claude-code|codex|cursor|copilot|gemini-cli|opencode|antigravity>`
+   `skillpick setup --agent <claude-code|codex|cursor|copilot|gemini-cli|opencode|antigravity|devin|cline|kiro|amp|qwen-code|zed|warp|junie|droid|kilo>`
    Restart the assistant; check with `skillpick doctor`. If setup says this skill exists: `npx skills remove -g skillpick-router`, then retry.
    If a call fails, suggest `skillpick doctor`.
