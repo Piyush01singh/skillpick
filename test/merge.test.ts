@@ -129,3 +129,39 @@ it("keeps the surest goals when a request has more parts than slots", async () =
   ]);
   expect(reply.uncovered).toEqual(["audit the yak barn"]);
 });
+
+it("lets a specific guide lead a brief rule sooner in a detailed request", async () => {
+  const at = (certainty: number) =>
+    setup(() => ({ picks: [["winery-tours", 0.9]], certainty }));
+  const task =
+    "build a website for our vineyard where guests pick a tasting date and pay a deposit";
+  expect((await found(at(0.6), task))[0]).toBe("winery-tours");
+  expect((await found(at(0.3), task))[0]).toBe("frontend-design");
+});
+
+const pair = (whole: number) =>
+  setup((q) => {
+    const zebra = q.includes("zebra"),
+      yak = q.includes("yak");
+    if (zebra && yak) return { picks: [["ibex-guide", 0.7]], certainty: whole };
+    return zebra
+      ? { picks: [["zebra-guide", 0.9]], certainty: 0.8 }
+      : { picks: [["yak-guide", 0.9]], certainty: 0.8 };
+  });
+
+it("leads with the whole request's guide when prose only looks like two goals", async () => {
+  const task =
+    "the zebra enclosure floods whenever it rains hard at night and fix whatever keeps the yak barn drains from clearing properly";
+  expect((await found(pair(0.7), task))[0]).toBe("ibex-guide");
+  expect((await found(pair(0.2), task))[0]).toBe("zebra-guide");
+});
+
+it("keeps the requested order when the wording lists steps", async () => {
+  const task =
+    "review the zebra enclosure drains before the winter rain, then audit the yak barn heating and lights";
+  expect(await found(pair(0.7), task)).toEqual([
+    "zebra-guide",
+    "yak-guide",
+    "ibex-guide",
+  ]);
+});

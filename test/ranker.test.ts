@@ -3,9 +3,11 @@ import { expect, test } from "vitest";
 import {
   candidateFeatures,
   featurize,
+  isDetailed,
   parseRanker,
   queryFeatures,
   rankCandidates,
+  rankDetailed,
   type CandidateSignals,
 } from "../packages/core/src/ranker";
 
@@ -74,4 +76,31 @@ test("featurize emits every declared feature as a finite number", () => {
   for (const r of rows)
     for (const f of candidateFeatures) expect(Number.isFinite(r[f])).toBe(true);
   for (const f of queryFeatures) expect(Number.isFinite(query[f])).toBe(true);
+});
+
+test("only requests of twelve words or more use the detailed score", () => {
+  expect(isDetailed("optimize slow postgres queries")).toBe(false);
+  expect(isDetailed("a b c d e f g h i j k")).toBe(false);
+  expect(isDetailed("a b c d e f g h i j k l")).toBe(true);
+});
+
+test("the detailed score weighs the retrieval signals together", () => {
+  const { order, weak } = rankDetailed(
+    [
+      signal({ intent: 0.7 }),
+      // Slightly further from the learned goal, but every other signal agrees.
+      signal({ intent: 0.68, dense: 0.75, header: 0.7, support: 12, best: 0.4 }),
+      signal({ intent: 0.5 }),
+    ],
+    9,
+  );
+  expect(order.map(([, i]) => i)).toEqual([1, 0, 2]);
+  expect(order.reduce((sum, [p]) => sum + p, 0)).toBeCloseTo(1);
+  expect(weak).toBe(false);
+});
+
+test("a detailed request with only distant guides is reported as weak", () => {
+  const far = signal({ intent: 0.5, dense: 0.5, header: 0.45, support: 0, best: 0 });
+  expect(rankDetailed([far, far], 14).weak).toBe(true);
+  expect(rankDetailed([], 14)).toEqual({ weak: true, order: [] });
 });

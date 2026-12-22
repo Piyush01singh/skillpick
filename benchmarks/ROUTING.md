@@ -214,6 +214,8 @@ Requests that match a brief rule now cost a normal search instead of none. With 
 
 ### Can the private gate be reached?
 
+These figures predate the next section, which raises precision by about two points and does not change the conclusion.
+
 The gate asks for precision above 90% and the right guide in the top three for at least 85% of all tasks. Sorting slot 2 by the ranker's certainty shows the trade:
 
 | Share of requests answered | Precision | Top three, of all requests |
@@ -224,3 +226,59 @@ The gate asks for precision above 90% and the right guide in the top three for a
 | 98% | 68.2% | 80.9% |
 
 The ranker's certainty is a good signal and the displayed `confidence` is a poor one: its top 39% are only 81.6% right. Better calibration would make replies more honest, but abstaining cannot meet both limits. With 85% of requests answered, first picks would have to be right for more than 76.5% of all tasks and nearly every mistake would have to be withheld. On prompts like frozen v2 the gate is not reachable with the current models. It may pass on private data that resembles the public suites, which are closer to how a guide describes itself.
+
+## Detailed requests
+
+### What was wrong
+
+The rule cascade was tuned on short requests of about eight words. People often write 25 to 45. On 3,492 English situational requests the right guide was among the roughly 60 candidates 97% of the time but came first only 64% of the time. Three causes were found:
+
+- The cascade's rules did not suit longer text.
+- A brief rule led with its general guide in detailed requests it only partly described. On 95 such requests it was right 36% of the time, and searching the whole request was right 67% of the time.
+- One request in prose ("fix X and add Y") was split into several goals. With three or more parts the split was right first 55% of the time, and the whole request 78%.
+
+### What changed
+
+- Requests of 12 words or more are ordered by a weighted sum of five signals already computed for every candidate (`detailed` in `packages/core/src/ranker.ts`). The cascade still decides whether to answer, and keeps its pick when the scores are close or the request names the guide. A minimum score rejects requests no guide fits.
+- In a detailed request a specific guide outranks a brief rule at a certainty of 0.5 instead of 0.9.
+- The whole request's guide leads its parts when it is clearly more certain, or when the wording is prose with no "then" or "finally".
+- Typo correction no longer changes real words. It had turned "nestjs" into "nextjs", "motion" into "notion" and "preview" into "review".
+
+No model, data file or download changed.
+
+### Data
+
+The weights were fitted on reserved catalog slot 0 and on situational requests for half of the guides that have them, then tested on slot 2 and the other half. The situational requests were written by AI agents that saw only guide names and descriptions. They cover 582 of 1,164 guides, because a safety filter stopped the other batches and they were not retried. The weights are shared by all guides, so guides without requests are not put at a disadvantage. Another 224 practice tasks, also written by AI agents, were split in two: one half was read to diagnose, the other was only scored. None of this is an independent review.
+
+### Before and after
+
+| Measure | Before | After |
+|---|---:|---:|
+| Held-back practice tasks, precision (84 with a guide, 28 without) | 66.7% | 74.7% |
+| Held-back practice tasks, top three | 88.1% | 85.7% |
+| Held-back practice tasks, unrelated answered | 5/28 | 1/28 |
+| Frozen v2 precision | 76.54% | 78.67% |
+| Frozen v2 first pick | 75.78% | 77.88% |
+| Frozen v2 top three | 87.89% | 87.39% |
+| Frozen v2 beginner / professional top three | 79.76% / 96.00% | 78.96% / 95.80% |
+| Frozen v2 unrelated requests answered | 2.07% | 2.07% |
+| Frozen v2 website top three | 76.09% | 75.76% |
+| Frozen v2 goal coverage | 59.38% | 61.72% |
+| Frozen v2 complete multi-goal (59 prompts) | 33.90% | 38.98% |
+| Public check precision / top three | 90.67% / 97.33% | 90.67% / 97.33% |
+| Agent suite precision / top three, every host | 91.33% / 97.33% | 91.33% / 97.33% |
+
+First picks improved. Top three fell slightly, and in several-goal requests the first goal's guide leads a little less often (88% to 85% on a quarter of the generated suite).
+
+Frozen v2 and the held-back tasks were each run twice: once when the design was fixed, and once after the typo correction, which a unit test exposed. Before that fix, frozen precision was 78.56% and held-back precision 73.5%. Neither result was used to change anything.
+
+### Tried and dropped
+
+- **A learned projection of the query vector.** It gained 5 points on catalog prompts and lost points on public and practice requests. With situational requests in training it memorised the guides it was trained on.
+- **A larger retrained ranker.** 2 to 3 points at most on situational requests, with public first picks lost.
+- **More weight for the cross-encoder.** No gain on situational requests.
+- **Adding the situational requests to the guides' own profiles.** Guides that had them rose by 5 to 14 points and the others fell by 2 to 5. Worth repeating only with requests for every guide.
+
+### Known gaps
+
+Requests that avoid all of a guide's vocabulary, and most requests that are not in English, remain weak: about 45% first on the latter. Both need better language models or examples for every guide, not another weighting.

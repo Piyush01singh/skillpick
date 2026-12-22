@@ -48,6 +48,8 @@ First stable release. To move from a preview, read [Migration](docs/MIGRATION.md
 - Requests such as "build a website" now fill all three results, and a request
   with more goals than results keeps the surest matches. See the
   [measurements](benchmarks/ROUTING.md).
+- Requests of a sentence or more put the right guide first more often, and typo
+  correction no longer changes real words such as "NestJS" or "motion".
 - `update` repairs damaged files of the installed release, and `uninstall`
   finishes what it can while an assistant is open.
 - Settings you add to Skillpick's MCP entry are kept when you run setup again.

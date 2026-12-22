@@ -3,6 +3,7 @@ import { decompose, isVague, plainLanguage } from "./decompose";
 import type { AdaptiveIndex } from "./adaptive";
 import { EvidenceIndex, informative, normalizeQuery } from "./evidence";
 import { CapabilityIndex } from "./capabilities";
+import { isDetailed } from "./ranker";
 import { label, visible, priority } from "./tiers";
 import MiniSearch from "minisearch";
 import { createHash } from "node:crypto";
@@ -160,6 +161,15 @@ function published({ results, engine, tip }: Searched): Reply {
 // Ranker probability at which a specific guide outranks a brief rule. Chosen on
 // reserved catalog prompts and the public suites (benchmarks/ROUTING.md).
 const BRIEF_OVERRIDE = 0.9;
+// Brief rules read a few words. A detailed request says more than they can
+// see, so its own best guide needs less certainty to lead.
+const DETAILED_OVERRIDE = 0.5;
+// One detailed request often reads like several goals ("fix X and add Y"). The
+// guide for the whole request leads when it is this certain and either beats
+// the first part's guide by the margin, or the wording is prose: long parts
+// and no "then" or "finally".
+const WHOLE_REQUEST = { certainty: 0.4, margin: 0.2, partWords: 7 };
+const sequenced = /\b(?:then|finally|lastly|next|after that|afterwards?)\b|;/;
 
 export class Router {
   private byId: Map<string, SkillRecord>;
@@ -286,11 +296,21 @@ export class Router {
         ...replies.map((r) => r.results[0]?.confidence ?? 0),
       );
       const answeredParts = replies.filter((r) => r.results.length > 0).length;
+      const firstPart = replies.find((r) => r.results.length);
+      const whole = full?.certainty ?? 0;
       if (
         !listed &&
         full?.results[0] &&
-        ((parts.length === 2 && full.results[0].confidence >= maxPartConf - 0.08) ||
-          (parts.length >= 3 && answeredParts < 3 && full.results[0].confidence >= maxPartConf - 0.02))
+        ((parts.length === 2 &&
+          full.results[0].confidence >= maxPartConf - 0.08) ||
+          (parts.length >= 3 &&
+            answeredParts < 3 &&
+            full.results[0].confidence >= maxPartConf - 0.02) ||
+          (isDetailed(q) &&
+            whole >= WHOLE_REQUEST.certainty &&
+            (whole > (firstPart?.certainty ?? 0) + WHOLE_REQUEST.margin ||
+              (!sequenced.test(q) &&
+                q.split(" ").length > WHOLE_REQUEST.partWords * parts.length))))
       ) {
         results.push({ ...full.results[0], order: 1 });
       }
@@ -305,6 +325,8 @@ export class Router {
       for (const part of replies) {
         if (results.length >= 3) break;
         if (answeredParts > 3 && !kept.has(part)) continue;
+        // Its best guide is already listed, so leave the slot to another goal.
+        if (results.some((x) => x.id === part.results[0]?.id)) continue;
         const choice = part.results.find((x) => canAdd(x));
         if (choice) {
           const choiceSkill = this.byId.get(choice.id)!;
@@ -352,8 +374,9 @@ export class Router {
   // A rule for common briefs names one general guide from a few words. It is a
   // good default, but it cannot see the rest of the request: let a specific
   // guide the ranker is sure about lead, and fill the open slots.
-  private withBrief(pick: Match, found: Searched): Searched {
-    const lead = (found.certainty ?? 0) >= BRIEF_OVERRIDE;
+  private withBrief(pick: Match, found: Searched, detail: boolean): Searched {
+    const lead =
+      (found.certainty ?? 0) >= (detail ? DETAILED_OVERRIDE : BRIEF_OVERRIDE);
     const picks = [pick];
     for (const [i, x] of found.results.entries()) {
       if (picks.length >= 3) break;
@@ -728,7 +751,7 @@ export class Router {
         .matches.some((m) => !allowed(this.byId.get(m.id)));
     if (brief && adaptive && results.length) {
       const found = await this.search(q, c, enabled, false);
-      return this.withBrief(results[0], found);
+      return this.withBrief(results[0], found, isDetailed(q));
     }
     const reply: Searched = {
       results,
