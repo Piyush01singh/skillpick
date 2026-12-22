@@ -813,6 +813,7 @@ export class AdaptiveIndex {
     const result: Map<string, number> & {
       uncertain?: boolean;
       learned?: boolean;
+      certainty?: number;
     } = new Map();
     const signals = list.map((x) => x.signals);
     const order = list.length
@@ -832,6 +833,8 @@ export class AdaptiveIndex {
     if (picks.length && cascade.get(picks[0])! >= 0.64) {
       const id = picks[0];
       const value = cascade.get(id)!;
+      result.certainty =
+        order.find(([, i]) => list[i].s.id === id)?.[0] ?? 0;
       result.set(id, value);
       families.add(list.find((x) => x.s.id === id)?.s.family ?? id);
       ceiling = value;
