@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { z } from "zod";
-import { agents } from "../packages/core/src/schema";
+import { catalogAgents } from "../packages/core/src/schema";
 import { Store } from "../packages/core/src/store";
 import { sha } from "../packages/core/src/router";
 import { checkRelevance } from "./metrics";
@@ -44,7 +44,9 @@ assert.equal(positives, 150);
 assert.equal(negatives, 50);
 const only = process.argv.indexOf("--agent");
 const hosts =
-  only === -1 ? agents : agents.filter((a) => a === process.argv[only + 1]);
+  only === -1
+    ? catalogAgents
+    : catalogAgents.filter((a) => a === process.argv[only + 1]);
 assert.ok(hosts.length);
 console.log(
   JSON.stringify({

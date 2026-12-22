@@ -1,5 +1,8 @@
 import { z } from "zod";
-export const agents = [
+// Assistants rated in published catalogs and accepted by the telemetry
+// collector. Both formats are strict and already released, so this list is
+// frozen. Add new assistants to `agents` only.
+export const catalogAgents = [
   "claude-code",
   "codex",
   "antigravity",
@@ -7,6 +10,20 @@ export const agents = [
   "opencode",
   "cursor",
   "copilot",
+] as const;
+export const catalogAgent = z.enum(catalogAgents);
+export const agents = [
+  ...catalogAgents,
+  "devin",
+  "cline",
+  "kiro",
+  "amp",
+  "qwen-code",
+  "zed",
+  "warp",
+  "junie",
+  "droid",
+  "kilo",
 ] as const;
 export const agent = z.enum(agents);
 export type Agent = z.infer<typeof agent>;
@@ -101,8 +118,8 @@ export const skill = z.object({
   light_version_path: str.optional(),
   requires,
   compat: z
-    .record(agent, z.enum(["ok", "partial", "no"]))
-    .refine((x) => agents.every((a) => x[a])),
+    .record(catalogAgent, z.enum(["ok", "partial", "no"]))
+    .refine((x) => catalogAgents.every((a) => x[a])),
   agent_specific_refs: list,
   has_scripts: bool,
   risk: z.object({ level: z.enum(["none", "low"]), findings: list }),
@@ -151,7 +168,7 @@ export const tool = z.object({
   detect: command,
   install: z.object({ win: str, mac: str, linux: str }).partial(),
   setup_per_agent: z.partialRecord(
-    agent,
+    catalogAgent,
     z.union([str, z.record(z.string(), z.unknown())]),
   ),
   verify: command,

@@ -1,4 +1,4 @@
-import { agents, skill } from "../../packages/core/src/schema";
+import { catalogAgents, skill } from "../../packages/core/src/schema";
 import { sha } from "../../packages/core/src/router";
 export const body = "Fixture content.\n";
 export const fixtures = Array.from({ length: 30 }, (_, i) =>
@@ -30,7 +30,7 @@ export const fixtures = Array.from({ length: 30 }, (_, i) =>
       mcp: [],
       env_keys: [],
     },
-    compat: Object.fromEntries(agents.map((a) => [a, "ok"])),
+    compat: Object.fromEntries(catalogAgents.map((a) => [a, "ok"])),
     has_scripts: false,
     agent_specific_refs: [],
     quality: {

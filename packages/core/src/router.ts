@@ -390,7 +390,9 @@ export class Router {
       visible(s, enabled) &&
       (c.force === s.id || !capabilities.excluded.has(s.id)) &&
       !c.blocked?.includes(s.id) &&
-      (!c.agent || s.compat[c.agent] !== "no");
+      // Catalogs do not rate every assistant. Unrated ones see everything.
+      (!c.agent ||
+        (s.compat as Partial<Record<Agent, string>>)[c.agent] !== "no");
     const allowed = (s: SkillRecord | undefined): s is SkillRecord =>
       compatible(s) &&
       (c.bash !== false ||

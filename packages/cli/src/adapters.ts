@@ -9,14 +9,16 @@ import {
   accessSync,
   constants,
 } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname, resolve, relative, isAbsolute } from "node:path";
 import { homedir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { lockSync } from "proper-lockfile";
 import { atomic, dist, home, read, Store } from "../../core/src/store";
-import { agents, type Agent } from "../../core/src/schema";
+import { appFolders } from "../../core/src/app-folders";
+import { agents, type Agent, type catalogAgents } from "../../core/src/schema";
 import { sha } from "../../core/src/router";
-const paths: Record<Agent, string[]> = {
+type FirstAgent = (typeof catalogAgents)[number];
+const paths: Record<FirstAgent, string[]> = {
   "claude-code": [".claude", ".claude.json", "claude"],
   codex: [".agents", ".codex/config.toml", "codex"],
   antigravity: [".gemini/config", ".gemini/config/mcp_config.json", "agy"],
@@ -25,7 +27,111 @@ const paths: Record<Agent, string[]> = {
   cursor: [".cursor", ".cursor/mcp.json", "cursor"],
   copilot: [".copilot", ".copilot/mcp-config.json", "copilot"],
 };
-export function adapter(id: Agent, base = homedir()) {
+// Sources for each location are listed in docs/AGENTS.md. Any path in `signs`
+// means the assistant is present. No program is started to find out.
+type Layout = {
+  config: string;
+  skills: string;
+  projectSkills: string;
+  signs: string[];
+};
+const firstExisting = (files: string[]) =>
+  files.find((f) => existsSync(f)) ?? files[0];
+function layout(
+  id: Exclude<Agent, FirstAgent>,
+  base: string,
+  app: ReturnType<typeof appFolders>,
+): Layout {
+  const dot = (folder: string, config: string): Layout => ({
+    config: join(base, folder, config),
+    skills: join(base, folder, "skills"),
+    projectSkills: folder + "/skills",
+    signs: [join(base, folder)],
+  });
+  switch (id) {
+    case "devin":
+      return {
+        config: join(app.devin, "mcp_config.json"),
+        skills: join(app.devin, "skills"),
+        projectSkills: ".devin/skills",
+        signs: [app.devin],
+      };
+    case "cline":
+      return dot(".cline", "data/settings/cline_mcp_settings.json");
+    case "kiro":
+      return dot(".kiro", "settings/mcp.json");
+    case "amp":
+      return {
+        config: firstExisting(
+          ["settings.json", "settings.jsonc"].map((f) =>
+            join(base, ".config/amp", f),
+          ),
+        ),
+        skills: join(base, ".config/amp/skills"),
+        projectSkills: ".agents/skills",
+        signs: [join(base, ".config/amp")],
+      };
+    case "qwen-code":
+      return dot(".qwen", "settings.json");
+    case "zed":
+      // Zed reads user skills only from the shared folder.
+      return {
+        config: join(app.zed, "settings.json"),
+        skills: join(base, ".agents/skills"),
+        projectSkills: ".agents/skills",
+        signs: [app.zed],
+      };
+    case "warp": {
+      const warp = dot(".warp", ".mcp.json");
+      return { ...warp, signs: [...warp.signs, app.warp] };
+    }
+    case "junie":
+      return dot(".junie", "mcp/mcp.json");
+    case "droid":
+      return dot(".factory", "mcp.json");
+    case "kilo":
+      return {
+        // Kilo merges these files and saves to the first that exists.
+        config: firstExisting(
+          [
+            "kilo.jsonc",
+            "kilo.json",
+            "opencode.jsonc",
+            "opencode.json",
+            "config.json",
+          ].map((f) => join(app.kilo, f)),
+        ),
+        skills: join(base, ".kilo/skills"),
+        projectSkills: ".kilo/skills",
+        signs: [app.kilo, join(base, ".kilo")],
+      };
+  }
+}
+const isFirst = (id: Agent): id is FirstAgent => id in paths;
+export function adapter(
+  id: Agent,
+  base = homedir(),
+  // Another base is a sandbox, so this machine's folders do not apply to it.
+  env: NodeJS.ProcessEnv = base === homedir() ? process.env : {},
+  platform: string = process.platform,
+) {
+  const restartHint = "Restart " + id + " to reload skills and MCP.";
+  if (!isFirst(id)) {
+    const at = layout(id, base, appFolders(base, env, platform));
+    return {
+      id,
+      detect: () => at.signs.some((p) => within(base, p) && existsSync(p)),
+      version: () => undefined,
+      skillsDir: (project?: string) =>
+        project ? join(project, at.projectSkills) : at.skills,
+      mcpConfig: (project?: string) => {
+        if (project) throw Error("No project MCP configuration for " + id);
+        return at.config;
+      },
+      supportsHooks: false,
+      restartHint,
+    };
+  }
   const [folder, file, exe] = paths[id];
   const config = join(base, file);
   const version = () =>
@@ -52,7 +158,7 @@ export function adapter(id: Agent, base = homedir()) {
           ? config + "c"
           : config,
     supportsHooks: id === "claude-code",
-    restartHint: "Restart " + id + " to reload skills and MCP.",
+    restartHint,
   };
 }
 export function value(
@@ -60,14 +166,20 @@ export function value(
   node = process.execPath,
   server = join(dist, "server.js"),
 ) {
-  return id === "opencode"
+  return id === "opencode" || id === "kilo"
     ? { type: "local", command: [node, server, id], enabled: true }
     : id === "copilot"
       ? { type: "local", command: node, args: [server, id], tools: ["*"] }
       : { command: node, args: [server, id] };
 }
-const key = (id: Agent) =>
-  id === "codex" ? "mcp_servers" : id === "opencode" ? "mcp" : "mcpServers";
+const keys: Partial<Record<Agent, string>> = {
+  codex: "mcp_servers",
+  opencode: "mcp",
+  kilo: "mcp",
+  amp: "amp.mcpServers",
+  zed: "context_servers",
+};
+const key = (id: Agent) => keys[id] ?? "mcpServers";
 function decode(id: Agent, raw: string) {
   const errors: ParseError[] = [];
   const obj =
@@ -125,6 +237,10 @@ type RecordFile = {
   entry?: unknown;
 };
 type Ledger = Partial<Record<Agent, RecordFile[]>>;
+const within = (base: string, path: string) => {
+  const r = relative(base, path);
+  return !r.startsWith("..") && !isAbsolute(r);
+};
 const snapshot = (p: string) => (existsSync(p) ? read(p) : null);
 const restore = (p: string, data: string | null) =>
   data === null ? rmSync(p, { force: true }) : atomic(p, data);
@@ -186,6 +302,13 @@ export function install(
         )
       )
         hints.push("Legacy Antigravity skills found");
+      if (
+        id === "amp" &&
+        ["settings.json", "settings.jsonc"].every((f) =>
+          existsSync(join(base, ".config/amp", f)),
+        )
+      )
+        hints.push("Both Amp settings files exist. Using " + a.mcpConfig());
       const desired = new Map<string, string>();
       if (!remove) {
         desired.set(
@@ -204,10 +327,18 @@ export function install(
         desired.set(a.mcpConfig(), "");
       }
       for (const p of new Set([...old.map((f) => f.path), ...desired.keys()])) {
+        // Assistants can read the same skills folder. Every one of them
+        // records the file, and only the last one to leave restores it.
+        const shared = agents
+          .filter((other) => other !== id)
+          .flatMap((other) => records[other] ?? [])
+          .filter((f) => f.path === p && !f.config);
+        const prior = old.find((f) => f.path === p) ?? shared[0];
+        if (shared.length && !desired.has(p)) continue;
         // The Skills CLI may already have installed the very same router,
         // often as a link. Reuse it instead of reporting a collision.
         const identical =
-          !old.some((f) => f.path === p) &&
+          !prior &&
           p !== a.mcpConfig() &&
           desired.has(p) &&
           existsSync(p) &&
@@ -222,14 +353,15 @@ export function install(
             throw Error("Linked agent directory");
           ancestor = dirname(ancestor);
         }
-        if (ancestor !== base) throw Error("Unexpected agent path");
+        if (ancestor !== base)
+          throw Error("Unexpected agent path outside your home folder: " + p);
         if (existsSync(p)) {
           if (lstatSync(p).isSymbolicLink())
             throw Error("Refusing linked destination");
           accessSync(p, constants.W_OK);
         }
-        const current = snapshot(p),
-          prior = old.find((f) => f.path === p),
+        // An assistant earlier in this run may already have planned a write.
+        const current = changes.has(p) ? changes.get(p)! : snapshot(p),
           config = prior?.config || p === a.mcpConfig(),
           entry = value(id, process.execPath, server);
         let after: string | null;
@@ -262,6 +394,7 @@ export function install(
             config,
             entry: config ? entry : undefined,
           });
+          for (const f of shared) f.after = after;
         } else if (prior && current === prior.after) after = prior.before;
         else if (config && current && prior)
           after = merge(id, current, undefined, prior.entry);

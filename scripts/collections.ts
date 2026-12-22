@@ -3,7 +3,7 @@
 //   pnpm exec tsx scripts/collections.ts [catalog/build]
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { catalog, agents } from "../packages/core/src/schema";
+import { catalog, catalogAgents } from "../packages/core/src/schema";
 
 const picks: Record<string, [string, string, [string, string][]]> = {
   saas: [
@@ -191,7 +191,7 @@ for (const [name, [title, description, list]] of Object.entries(picks)) {
       })),
     };
   });
-  const compatibility = agents.filter((a) =>
+  const compatibility = catalogAgents.filter((a) =>
     list.every(
       ([id]) => data.skills.find((x) => x.id === id)!.compat[a] !== "no",
     ),
