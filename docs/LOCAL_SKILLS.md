@@ -78,6 +78,19 @@ to import those. It shows what changed and asks
 again before replacing it. `skillpick refresh --check-imports` compares
 imports with upstream without changing them.
 
+## Warnings
+
+`scan` and `import` read a skill's text with static rules and record what
+stands out, such as a command that downloads and runs code, hidden characters,
+instructions to ignore rules, or a bundled `node_modules` folder (which is never
+read or imported). The warnings appear in the import review, in search results
+and when the skill is loaded.
+
+A warning is not proof of harm, and no warning does not mean a skill is safe.
+Security guides often warn because they quote attacks. Read a skill before you
+trust it. Run `skillpick refresh` to check skills recorded by an older version,
+and import again to check old imports.
+
 ## Recommend
 
 `skillpick recommend` reads manifest files in the project (for example
