@@ -2,7 +2,9 @@
 // Produce the archive with `tsx scripts/release.ts stable-input`, review that
 // exact file, then add its digest here in the commit that will be tagged.
 // A tag without an entry stops before anything is extracted or published.
-export const stableInputs: Record<string, string> = {};
+export const stableInputs: Record<string, string> = {
+  "v1.0.0": "2f40b2a248e42b35feba0fd393e916766f5ea1c14eb16f8f8f71c790ad59cb2d",
+};
 
 const stableTag = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
