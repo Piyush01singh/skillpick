@@ -48,6 +48,8 @@
     "benchmark:catalog": "tsx benchmarks/catalog-holdout.ts",
     "benchmark:agents": "tsx benchmarks/generalization.ts",
     "benchmark:breadth": "tsx benchmarks/breadth.ts",
+    "benchmark:external": "tsx benchmarks/external.ts",
+    "benchmark:everyday": "tsx benchmarks/everyday.ts",
     "benchmark:routing": "tsx benchmarks/routing.ts",
     "check:routing": "tsx scripts/check-routing.ts",
     "check:profiles": "tsx scripts/check-profiles.ts",

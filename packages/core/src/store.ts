@@ -1,6 +1,8 @@
 import { nativeAvailable, nativeModels } from "./native";
 import { loadIndex } from "./load-index";
 import type { AdaptiveIndex } from "./adaptive";
+import { Lexicon, LightIndex } from "./lexicon";
+import { Vocabulary } from "./vocabulary";
 import { linked, label, visible } from "./tiers";
 import * as fs from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -229,7 +231,13 @@ export class Store {
   }
   async router(
     runtime = dist,
-    tuning?: { threshold: number; rerankLimit: number; adaptive?: boolean },
+    tuning?: {
+      threshold?: number;
+      rerankLimit?: number;
+      adaptive?: boolean;
+      // Ignore installed models, as on a light install.
+      light?: boolean;
+    },
   ) {
     const p = join(this.root, "bm25.json");
     const enabled =
@@ -239,6 +247,7 @@ export class Store {
           fs.existsSync(join(this.root, "chunks.json"))));
     const dir = join(this.root, "models");
     const semantic =
+      !tuning?.light &&
       fs.existsSync(join(this.root, "vectors.f32")) &&
       (!this.signedChunks || fs.existsSync(join(this.root, "chunks.json"))) &&
       names.every((name) => fs.existsSync(join(dir, name)));
@@ -261,6 +270,7 @@ export class Store {
       : undefined;
     let bm: MiniSearch | undefined;
     let adaptive: AdaptiveIndex | undefined;
+    let light: LightIndex | undefined;
     let vectors = new Float32Array();
     try {
       bm =
@@ -289,6 +299,7 @@ export class Store {
           adaptive = index;
         }
       }
+      if (!model && bm) light = this.light(runtime, bm);
     } catch (e) {
       await model?.close();
       throw e;
@@ -304,8 +315,24 @@ export class Store {
         this.research,
         tuning?.rerankLimit,
         adaptive,
+        light,
       ),
       model,
     };
+  }
+  // The word vectors ship with Skillpick itself, so a light catalog needs no
+  // extra download. Without them, search falls back to keywords.
+  private light(runtime: string, bm: MiniSearch) {
+    const [words, terms] = ["lexicon.bin", "vocabulary.bin"].map((f) =>
+      join(runtime, f),
+    );
+    if (!fs.existsSync(words) || !fs.existsSync(terms)) return;
+    return new LightIndex(
+      new Lexicon(fs.readFileSync(words)),
+      this.data.skills,
+      new Vocabulary(fs.readFileSync(terms), this.data.skills),
+      bm,
+      options.tokenize,
+    );
   }
 }

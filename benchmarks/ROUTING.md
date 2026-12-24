@@ -13,8 +13,12 @@ pnpm benchmark:agents
 pnpm benchmark --public-check
 pnpm benchmark:routing
 pnpm benchmark:routing --stress
-pnpm benchmark:routing --keyword
-pnpm benchmark:routing --keyword --stress
+pnpm benchmark:routing --light
+pnpm benchmark:routing --light --stress
+pnpm benchmark:external
+pnpm benchmark:external --light
+pnpm benchmark:everyday
+pnpm benchmark:everyday --light
 ```
 
 The strict routing benchmark uses 150 positive tasks and 50 unrelated requests in [routing.jsonl](routing.jsonl). Each positive has one expected catalog ID. A reasonable alternative counts as a miss under this strict rule. The set covers 75 guide IDs in 74 families. It includes short requests, non-English examples, typos and tasks with several constraints. It was written separately from the catalog generation data and checked for exact overlap with the existing evaluation prompts. The aggregate results informed development, so keep the private release evaluation separate.
@@ -38,7 +42,7 @@ The catalog includes 1,200 guides. The default search can use 1,164 of them. The
 | New MCP suite, final retest per host | 135/150 | 138/150 | 1/50 |
 | Catalog holdout, strict ID | 689/1,164 | 760/1,164 | No unrelated prompts |
 
-The strict public set uses one exact ID per prompt. It informed development. Hybrid search answered 148 of 150 positive requests, so 137/148 or 92.6% had the expected first pick. The small [breadth suite](breadth.jsonl) accepts one of several public names. Its minimum first and top-three rates are 90% and 95% for hybrid search, 75% and 80% for keyword search, with zero unrelated matches allowed.
+The strict public set uses one exact ID per prompt. It informed development. Hybrid search answered 148 of 150 positive requests, so 137/148 or 92.6% had the expected first pick. The small [breadth suite](breadth.jsonl) accepts one of several public names. Its minimum first and top-three rates are 90% and 95% for hybrid search, 75% and 80% for the keyword search of 1.0.0, with zero unrelated matches allowed.
 
 The [new suite](generalization.jsonl) uses 150 newly authored prompts covering 125 distinct names with one expected guide name per task, plus 50 unrelated requests. The prompts and labels were frozen before scoring. The initial 88.7% precision prompted changes to ambiguous matches using development data. The retest measures regression performance. It is no longer a blind evaluation. Each host received the same requests, so the seven runs provide 200 distinct prompts, not 1,400 independent samples. The benchmark starts a separate built MCP process in a temporary home per host, with Bash enabled and no agent hints. It tests the protocol and host configuration. It cannot determine whether a live assistant invokes the tool or follows its advice.
 
@@ -313,3 +317,50 @@ All practice requests are AI-written and the gains are a handful of requests. A 
 - **Filling the second and third slots from the trained ranker or the cascade.** Within one or two requests of the current order.
 - **Answering long requests that the cascade leaves unanswered.** At most one in four of the added first picks was right.
 - **Letting the searched guide lead a brief rule at any certainty in detailed requests.** It gained 3 of 55, too few to separate from noise.
+
+## Light mode
+
+Light mode is what `try`, `--light` and any machine without the models use. In
+1.0.0 it matched keywords. It now also compares meaning, with one 128-number
+vector per word piece in `lexicon.bin` (2.3 MB, inside the npm package). A request
+is the weighted sum of its vectors, so no model runs. Replies take about 10 ms at
+the 95th percentile, and loading takes about 0.2 seconds longer.
+
+Three signals are added up: closeness in meaning, the shipped word statistics and
+the keyword score. A separate rule looks at the same signals and stays silent when
+the request does not look like work a guide could help with.
+
+| Evaluation | 1.0.0 | Now | Full models |
+|---|---:|---:|---:|
+| Outside tasks, first pick right | 40.6% | 85.7% | 84.0% |
+| Outside tasks, in top three | 49.1% | 96.0% | 94.3% |
+| Everyday questions answered (lower is better) | 9.3% | 1.3% | 4.7% |
+| Reserved catalog prompts (slot 2), in top three | 41.1% | 74.7% | 80.9% |
+| Strict public set, in top three | 71.3% | 96.7% | 97.3% |
+| Strict public set with wording changes, in top three | 70.7% | 95.6% | 92.3% |
+| Website requests, in top three | 83.1% | 95.5% | not run |
+| Two goals in one request, goals covered | 36.3% | 65.0% | 72.5% |
+| Unrelated requests in the strict set answered | 0/50 | 2/50 | 0/50 |
+
+The last row is a regression: "Translate good morning into Italian" now finds a
+translation guide, and one arithmetic question gets a weak match.
+
+**Outside tasks** are the 175 requests in [external.jsonl](external.jsonl), from
+[SkillRet](https://huggingface.co/datasets/ThakiCloud/SKILLRET) (arXiv 2605.05726,
+Apache-2.0). They cover 80 guides that are also in this catalog, and nobody on this
+project wrote the requests or the labels. They were written by a model, as were
+the training requests from the same dataset, so shared style may flatter light
+mode. They were left out of training, as was every other SkillRet request for a
+guide in this catalog.
+
+**Everyday questions** are 300 questions people wrote for
+[Dolly 15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k)
+(CC BY-SA 3.0), in [everyday.jsonl](everyday.jsonl), also left out of training.
+They are clearly unrelated to software work. Requests that sound like work but
+have no guide are harder and are not measured here.
+
+The mix and the silence rule were fitted on reserved slot 0 and other Dolly
+questions. Slot 2 and the public sets then guided the choice between a few
+settings, so read them as development results. To rebuild the file, run
+`scripts/lexicon/data.ts`, `train.py` and `fit.ts` in that order. The first script
+names the two free downloads it needs.

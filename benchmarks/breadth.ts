@@ -4,7 +4,6 @@ import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { z } from "zod";
 import { Store } from "../packages/core/src/store";
-import { Router } from "../packages/core/src/router";
 
 // Several publishers may offer the same guide. Score this suite by acceptable
 // public names, independently of the strict ID-based routing evaluation.
@@ -26,9 +25,10 @@ const positives = rows.filter((x) => x.accept.length).length;
 const negatives = rows.length - positives;
 assert.ok(positives >= 20 && negatives >= 10);
 const { router, model } = await store.router(resolve("dist"));
+const light = await store.router(resolve("dist"), { light: true });
 assert.ok(model, "The breadth check needs the local models");
 try {
-  for (const r of [router, new Router(store.data.skills)]) {
+  for (const r of [router, light.router]) {
     const hybrid = r === router;
     let first = 0,
       three = 0,
@@ -46,8 +46,8 @@ try {
     }
     console.log({ hybrid, first, three, positives, falseHits, negatives });
     if (
-      first / positives < (hybrid ? 0.9 : 0.75) ||
-      three / positives < (hybrid ? 0.95 : 0.8) ||
+      first / positives < 0.9 ||
+      three / positives < 0.95 ||
       falseHits > 0
     )
       process.exitCode = 1;

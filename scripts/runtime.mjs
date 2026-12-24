@@ -6,7 +6,7 @@ const src = readFileSync(
   "utf8",
 );
 mkdirSync("dist", { recursive: true });
-for (const file of ["intents.bin", "vocabulary.bin", "postings.bin"])
+for (const file of ["intents.bin", "vocabulary.bin", "postings.bin", "lexicon.bin"])
   writeFileSync("dist/" + file, readFileSync("packages/core/" + file));
 // Learned ranker weights (scripts/train-ranker.ts). Optional: without them
 // the router keeps the hand-tuned reranker.

@@ -11,7 +11,6 @@ import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { agents } from "../packages/core/src/schema";
-import { Router } from "../packages/core/src/router";
 import { Store } from "../packages/core/src/store";
 
 // Development regressions, separate from independent benchmark labels.
@@ -47,7 +46,10 @@ const cases = [
   ["make a sandwich"],
 ];
 const catalog = resolve("catalog/build");
-const keywords = new Router(new Store(catalog, () => false).visible());
+const { router: keywords } = await new Store(catalog, () => false).router(
+  resolve("dist"),
+  { light: true },
+);
 const dir = mkdtempSync(join(tmpdir(), "skillpick-routing-"));
 const home = join(dir, ".skillpick");
 let checked = 0;
@@ -129,7 +131,10 @@ try {
         await keywords.find(multi, { agent, bash: false }),
       ]) {
         assert.deepEqual(
-          reply.results.map((x: { name: string }) => x.name),
+          // Light mode may add a third, less certain guide.
+          reply.results
+            .slice(0, reply.engine === "hybrid" ? 3 : 2)
+            .map((x: { name: string }) => x.name),
           ["grafana-dashboards", "github-actions-templates"],
           agent + " " + reply.engine,
         );

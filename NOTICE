@@ -4,3 +4,6 @@ The generated text runtimes adapt Hugging Face Transformers.js 3.8.1 under Apach
 Tool names and project summaries identify their respective upstream projects. Sources are recorded in docs/tool-sources.json.
 
 Native CPU libraries are repackaged from Microsoft's onnxruntime-node 1.21.0. They are published as separate release files, one per platform, and loaded with a modified binding loader. The portable fallback uses the Node WebAssembly files from onnxruntime-web 1.22.0-dev.20250409-89f8206ba4. ONNX Runtime notices and license terms are included under dist/ort.
+
+dist/lexicon.bin holds word vectors for searching without the full models. They start from BAAI/bge-small-en-v1.5 (MIT) and were trained by scripts/lexicon/train.py on SkillRet by ThakiCloud (arXiv 2605.05726, Apache-2.0) and on this catalog. Questions from databricks-dolly-15k by Databricks (CC BY-SA 3.0) taught it which requests no skill fits. The file contains numbers only, no text from either dataset.
+In the source repository, benchmarks/external.jsonl contains requests from SkillRet under Apache-2.0, and benchmarks/everyday.jsonl contains questions from databricks-dolly-15k under CC BY-SA 3.0. Neither file is in the npm package.
