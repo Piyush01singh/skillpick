@@ -13,6 +13,8 @@
   private skills, the right one comes first for 81% of requests, up from 62%.
 - Every result carries an `about` line in the guide's own words, so an assistant
   can check a pick before loading it.
+- Plugins for Claude Code and Codex, installed from this repository. See
+  [setup](docs/SETUP.md#plugins-for-claude-code-and-codex).
 - MCP tools say whether they only read, and errors explain the next step.
 - Two tests with outside data: `pnpm benchmark:external` and
   `pnpm benchmark:everyday`.

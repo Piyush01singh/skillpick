@@ -50,10 +50,27 @@ skillpick search --human "Create a GitHub Actions workflow for CI and CD"
 ```
 
 `setup` verifies the catalog, lists every file it would change and asks before
-writing. Semantic search downloads about 80 MB in all; `--light` stays at 16 MB and
-uses keyword matching.
+writing. The full models download about 80 MB in all. `--light` stays at 16 MB and
+searches with [a small word table](benchmarks/ROUTING.md#light-mode) instead.
 
 ## Connect your assistant
+
+**Claude Code**, as a plugin (2.1.275 or later):
+
+```text
+/plugin install skillpick --marketplace Piyush01singh/skillpick
+```
+
+**Codex**, as a plugin:
+
+```sh
+codex plugin marketplace add Piyush01singh/skillpick
+codex plugin add skillpick@skillpick
+```
+
+Either one adds the search tools and the router skill. The first search asks you to
+download the catalog. For these and 15 other assistants you can use `setup`, which
+also starts faster, instead of a plugin:
 
 ```sh
 skillpick setup --dry-run --agent claude-code codex

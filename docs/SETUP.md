@@ -9,7 +9,7 @@ npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"
 ```
 
 - Prints ranked matches, the catalog source and version, the search mode and where data is cached.
-- Never edits assistant settings or project files. The first run downloads the signed catalog without models, so ranking is keyword-only. It reuses an installed catalog, including its models, when one exists.
+- Never edits assistant settings or project files. The first run downloads the signed catalog without models, so it searches in [light mode](#light-mode). It reuses an installed catalog, including its models, when one exists.
 - Later runs need no network for the catalog. `npx` itself may still contact the npm registry; `npx --offline` uses npm's cache.
 - Remove the data with `npx -y @piyush01singh/skillpick@latest uninstall`. If you connected assistants earlier, this also disconnects them. npm keeps its own package cache; `npm cache clean --force` clears it.
 
@@ -28,11 +28,28 @@ skillpick search --human "Add Stripe payments and deploy to Vercel"
 - Restart connected assistants. Running setup again is safe and reports no changes when everything is current.
 - Temporary runners (`npx`, `pnpm dlx`, `yarn dlx`, `bunx`) can search but cannot connect assistants, because their paths expire.
 
+## Plugins for Claude Code and Codex
+
+```text
+/plugin install skillpick --marketplace Piyush01singh/skillpick
+```
+
+```sh
+codex plugin marketplace add Piyush01singh/skillpick
+codex plugin add skillpick@skillpick
+```
+
+- The plugin adds the MCP server and the router skill. It has no hooks and changes no other settings.
+- The server runs with `npx`, so Node.js 20 or newer must be installed. The first start downloads the npm package (about 9 MB).
+- The plugin does not download the catalog. On the first search your assistant tells you to run `npx -y @piyush01singh/skillpick@latest update`, or the same with `--light`.
+- Use the plugin or `skillpick setup` for one assistant, not both, or the tools appear twice. `skillpick uninstall` does not remove a plugin; use `/plugin uninstall skillpick` or `codex plugin remove skillpick@skillpick`.
+- Installing and connecting were checked with Claude Code 2.1.332 and Codex 0.172.0 on Windows.
+
 ## Light mode
 
-`skillpick setup --light`, `skillpick update --light` and `try` skip semantic search and give keyword matching. On a stable release they download `light.zip` (about 16 MB), which is the catalog without models, vectors and the passage index. If a release has no `light.zip`, the full `offline.zip` is downloaded and those files are not stored. Preview archives never include models.
+`skillpick setup --light`, `skillpick update --light` and `try` skip the search models. Search then combines keywords with a 2.3 MB table of word vectors that ships in the npm package, so it still understands different wording. [Measured results](../benchmarks/ROUTING.md#light-mode). `--json` output calls this mode `keyword-only`. On a stable release they download `light.zip` (about 16 MB), which is the catalog without models, vectors and the passage index. If a release has no `light.zip`, the full `offline.zip` is downloaded and those files are not stored. Preview archives never include models.
 
-Run `skillpick setup` or `skillpick update` without `--light` to add semantic search later (about 73 MB, plus the runtime below). Files already on disk that still match the signed checksums are reused, so later updates do not download unchanged models again.
+Run `skillpick setup` or `skillpick update` without `--light` to add the models later (about 73 MB, plus the runtime below). Files already on disk that still match the signed checksums are reused, so later updates do not download unchanged models again.
 
 ## Native runtime
 

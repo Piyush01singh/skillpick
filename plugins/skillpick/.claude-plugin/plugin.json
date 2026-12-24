@@ -1,0 +1,14 @@
+{
+  "name": "skillpick",
+  "displayName": "Skillpick",
+  "version": "1.0.0",
+  "description": "Finds and loads the right skill for the current task from a local catalog of 1,200",
+  "author": {
+    "name": "Piyush Singh",
+    "url": "https://github.com/Piyush01singh"
+  },
+  "homepage": "https://github.com/Piyush01singh/skillpick",
+  "repository": "https://github.com/Piyush01singh/skillpick",
+  "license": "MIT",
+  "keywords": ["skills", "mcp", "search"]
+}
