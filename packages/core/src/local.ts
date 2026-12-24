@@ -15,6 +15,7 @@ import { parseDocument } from "yaml";
 import { bundledModules, screen } from "./screen";
 import { appFolders } from "./app-folders";
 import { atomic, home, read, sanitize } from "./store";
+import { brief } from "./tiers";
 import { options, sha, type Context, type Match } from "./router";
 import { safePart, type Agent } from "./schema";
 
@@ -682,6 +683,7 @@ export function withLocal<T extends Reply>(
     ...localLabel(s),
     id: s.id,
     name: s.name,
+    about: brief(s.description),
     why,
     confidence: +score.toFixed(3),
     order: 0,

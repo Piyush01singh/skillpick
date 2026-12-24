@@ -10,7 +10,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { parseDocument } from "yaml";
-import { linked, label } from "../../core/src/tiers";
+import { linked, label, brief } from "../../core/src/tiers";
 import { join, delimiter } from "node:path";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 
@@ -21,6 +21,7 @@ import {
   type ToolRecord,
 } from "../../core/src/schema";
 import { stack } from "../../core/src/router";
+import { explain, input } from "./errors";
 import {
   activeSkills,
   findLocal,
@@ -72,8 +73,24 @@ const defs = [
     ["id", "outcome"],
   ],
 ] as const;
+// Hosts use these to decide whether a call needs the user's approval. Only
+// skill_feedback writes, and only to a log on this computer. Reading a
+// link-only guide contacts GitHub, so those tools are open-world.
+const behavior = {
+  find_skills: ["Find skills", true, false],
+  load_skill: ["Load a skill", true, true],
+  read_skill_file: ["Read a skill file", true, true],
+  suggest_tools: ["Suggest tools", true, false],
+  skill_feedback: ["Record skill feedback", false, false],
+} as const;
 export const tools = defs.map(([name, properties, required]) => ({
   name,
+  annotations: {
+    title: behavior[name][0],
+    readOnlyHint: behavior[name][1],
+    destructiveHint: false,
+    openWorldHint: behavior[name][2],
+  },
   description: {
     find_skills:
       "Find skills for a task. For complex requests, pass context.intents in priority order with technologies per goal. Use context.technologies for shared tools. Omit secrets.",
@@ -90,16 +107,30 @@ export const tools = defs.map(([name, properties, required]) => ({
   },
 }));
 // Keep a reply within 300 tokens. The result id already names the source
-// repository, so repeat fields go before any recommendation does.
+// repository, so repeat fields go first, then the summaries get shorter. A
+// recommendation is dropped last.
 export function fit<
-  T extends { results: { source?: string }[]; uncovered?: string[] },
+  T extends {
+    results: { source?: string; about?: string }[];
+    uncovered?: string[];
+  },
 >(reply: T, count: (text: string) => number): T {
   const over = (r: T) => count(JSON.stringify(r)) > 300;
   let out = reply;
   if (over(out))
     out = { ...out, results: out.results.map(({ source: _, ...x }) => x) };
+  for (const length of [90, 60])
+    if (over(out))
+      out = {
+        ...out,
+        results: out.results.map((x) =>
+          x.about ? { ...x, about: brief(x.about, length) } : x,
+        ),
+      };
   if (over(out) && out.uncovered)
     out = { ...out, uncovered: out.uncovered.map((x) => x.slice(0, 32)) };
+  if (over(out))
+    out = { ...out, results: out.results.map(({ about: _, ...x }) => x) };
   out = { ...out, results: [...out.results] };
   while (out.results.length && over(out)) out.results.pop();
   return out;
@@ -269,23 +300,25 @@ export async function serve(
   async function call(name: string, args: unknown) {
     switch (name) {
       case "find_skills": {
-        const { task, context } = z
-          .object({
-            task: string,
-            context: z
-              .object({
-                agent: agent.optional(),
-                bash: z.boolean().optional(),
-                force: string.optional(),
-                intents: hintList,
-                technologies: hintList,
-                task_type: z.string().trim().min(1).max(48).optional(),
-              })
-              .strict()
-              .optional(),
-          })
-          .strict()
-          .parse(args);
+        const { task, context } = input(
+          z
+            .object({
+              task: string,
+              context: z
+                .object({
+                  agent: agent.optional(),
+                  bash: z.boolean().optional(),
+                  force: string.optional(),
+                  intents: hintList,
+                  technologies: hintList,
+                  task_type: z.string().trim().min(1).max(48).optional(),
+                })
+                .strict()
+                .optional(),
+            })
+            .strict(),
+          args,
+        );
         active++;
         clearTimeout(timer);
         try {
@@ -332,10 +365,10 @@ export async function serve(
         }
       }
       case "load_skill": {
-        const p = z
-          .object({ id: string, light: z.boolean().optional() })
-          .strict()
-          .parse(args);
+        const p = input(
+          z.object({ id: string, light: z.boolean().optional() }).strict(),
+          args,
+        );
         const own = findLocal(p.id);
         // Private skills are never reported.
         if (own) return loadLocal(own, p.light);
@@ -344,7 +377,7 @@ export async function serve(
         return loaded;
       }
       case "read_skill_file": {
-        const p = z.object({ id: string, path: string }).strict().parse(args);
+        const p = input(z.object({ id: string, path: string }).strict(), args);
         const own = findLocal(p.id);
         if (own)
           return {
@@ -362,16 +395,18 @@ export async function serve(
       case "suggest_tools":
         return cards(
           store().data.tools,
-          z.object({ topic: string }).strict().parse(args).topic,
+          input(z.object({ topic: string }).strict(), args).topic,
         );
       case "skill_feedback": {
-        const p = z
-          .object({
-            id: string,
-            outcome: z.enum(["helped", "not_helpful", "wrong_skill"]),
-          })
-          .strict()
-          .parse(args);
+        const p = input(
+          z
+            .object({
+              id: string,
+              outcome: z.enum(["helped", "not_helpful", "wrong_skill"]),
+            })
+            .strict(),
+          args,
+        );
         const own = findLocal(p.id);
         if (!own) store().skill(p.id);
         mkdirSync(join(home, "logs"), { recursive: true });
@@ -401,7 +436,7 @@ export async function serve(
           },
         ],
       };
-    } catch {
+    } catch (error) {
       const stages = {
         find_skills: "search",
         load_skill: "load",
@@ -414,7 +449,7 @@ export async function serve(
         content: [
           {
             type: "text",
-            text: "Request failed. Check arguments and run skillpick doctor.",
+            text: explain(error),
           },
         ],
       };

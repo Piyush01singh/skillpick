@@ -22,6 +22,7 @@ export function formatSearch(reply: {
     lines.push(
       "",
       hit.order + ". " + plain(hit.name),
+      ...(hit.about ? ["   " + plain(hit.about)] : []),
       "   " + plain(hit.why),
       "   " + plain(hit.id),
     );

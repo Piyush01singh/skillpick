@@ -4,7 +4,7 @@ import type { AdaptiveIndex } from "./adaptive";
 import { EvidenceIndex, informative, normalizeQuery } from "./evidence";
 import { CapabilityIndex } from "./capabilities";
 import { isDetailed } from "./ranker";
-import { label, visible, priority } from "./tiers";
+import { brief as summary, label, visible, priority } from "./tiers";
 import MiniSearch from "minisearch";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
@@ -113,6 +113,8 @@ export type Match = ReturnType<typeof label> & {
   id: string;
   name: string;
   source?: string;
+  // What the guide is for, in its author's words.
+  about?: string;
   why: string;
   confidence: number;
   order: number;
@@ -742,6 +744,7 @@ export class Router {
       id: s.id,
       name: s.name,
       source: s.source.repo,
+      about: summary(s.description),
       why,
       confidence: +score.toFixed(3),
       order: i + 1,
