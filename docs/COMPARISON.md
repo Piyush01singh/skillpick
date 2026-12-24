@@ -203,9 +203,7 @@ Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 5 private skills.
 
 All three can handle private skills: Skills and OpenSkills install them from
 local paths or private repositories, and an assistant can read their
-descriptions. The measured difference is only searching them by task. Skillpick's
-private matching is by keyword, so wording that shares no words with a skill's
-name or description will miss.
+descriptions. The measured difference is only searching them by task.
 
 ### Assistant setup
 

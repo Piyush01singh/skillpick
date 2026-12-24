@@ -318,6 +318,29 @@ All practice requests are AI-written and the gains are a handful of requests. A 
 - **Answering long requests that the cascade leaves unanswered.** At most one in four of the added first picks was right.
 - **Letting the searched guide lead a brief rule at any certainty in detailed requests.** It gained 3 of 55, too few to separate from noise.
 
+## Private skills
+
+Private skills are ranked apart from the catalog, by the same word vectors as
+[light mode](#light-mode). `benchmarks/private.ts` builds 60 libraries of 30 skills
+from the test split of SkillRet, which is in neither the catalog nor any training
+data here, and asks for ten of the skills in each.
+
+| Measure | Keywords only (1.0.0) | Now |
+|---|---:|---:|
+| Right private skill first | 62.0% | 81.0% |
+| Right private skill in top three | 68.2% | 86.8% |
+| Same, using only the first seven words of each request | 15.5% | 28.0% |
+| Right private skill leads the whole reply (light mode) | 54.8% | 79.3% |
+| A private skill shown for a public catalog task | 3.8% | 7.4% |
+| A private skill shown for a short public task | 3.1% | 10.6% |
+| A private skill leads the reply to a public catalog task | 1.3% | 3.7% |
+| A private skill shown for an everyday question | 0.7% | 1.3% |
+
+The last four rows are the cost: private skills get in the way more often. Some of
+those are fair matches, since the libraries hold general skills. A weak match only
+takes the last place. The limits were chosen on libraries built this way. Short
+requests that share no words with a skill's description are still often missed.
+
 ## Light mode
 
 Light mode is what `try`, `--light` and any machine without the models use. In

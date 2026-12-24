@@ -132,6 +132,19 @@ export async function upstream(s: SkillRecord, path: string) {
     throw Error("Digest mismatch");
   return bytes;
 }
+// The word vectors that ship with Skillpick, read once. Missing from a source
+// checkout before the build, where search falls back to keywords.
+const lexicons = new Map<string, Lexicon | undefined>();
+export function lexicon(runtime = dist) {
+  if (!lexicons.has(runtime)) {
+    const path = join(runtime, "lexicon.bin");
+    lexicons.set(
+      runtime,
+      fs.existsSync(path) ? new Lexicon(fs.readFileSync(path)) : undefined,
+    );
+  }
+  return lexicons.get(runtime);
+}
 export class Store {
   data;
   private signedChunks?: string;
@@ -323,12 +336,11 @@ export class Store {
   // The word vectors ship with Skillpick itself, so a light catalog needs no
   // extra download. Without them, search falls back to keywords.
   private light(runtime: string, bm: MiniSearch) {
-    const [words, terms] = ["lexicon.bin", "vocabulary.bin"].map((f) =>
-      join(runtime, f),
-    );
-    if (!fs.existsSync(words) || !fs.existsSync(terms)) return;
+    const words = lexicon(runtime);
+    const terms = join(runtime, "vocabulary.bin");
+    if (!words || !fs.existsSync(terms)) return;
     return new LightIndex(
-      new Lexicon(fs.readFileSync(words)),
+      words,
       this.data.skills,
       new Vocabulary(fs.readFileSync(terms), this.data.skills),
       bm,

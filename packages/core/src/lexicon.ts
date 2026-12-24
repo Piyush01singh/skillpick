@@ -18,7 +18,7 @@ export class Lexicon {
   private scales: Float32Array;
   private table: Uint8Array;
   private rows = new Map<string, Float32Array>();
-  private bodyWeight: number;
+  private seen = new Map<string, Float32Array>();
   private gate: Float32Array;
 
   constructor(data: Buffer) {
@@ -28,7 +28,6 @@ export class Lexicon {
       data.readUInt32LE(i),
     );
     this.dimension = size;
-    this.bodyWeight = data.readFloatLE(28);
     const floats = (at: number, count: number) =>
       Float32Array.from({ length: count }, (_, i) =>
         data.readFloatLE(at + 4 * i),
@@ -110,11 +109,15 @@ export class Lexicon {
   }
 
   // A guide this file has never seen, such as a private skill.
-  describe(name: string, description: string, body = "") {
-    const out = this.embed(name.replaceAll("-", " ") + ". " + description, 160);
-    if (!body) return out;
-    const more = this.embed(body.slice(0, 2500), 400);
-    return unit(out.map((x, k) => x + this.bodyWeight * more[k]));
+  describe(name: string, description: string) {
+    const text = name.replaceAll("-", " ") + ". " + description;
+    let vector = this.seen.get(text);
+    if (!vector) {
+      vector = this.embed(text, 160);
+      if (this.seen.size >= 4000) this.seen.clear();
+      this.seen.set(text, vector);
+    }
+    return vector;
   }
 
   skill(s: SkillRecord) {

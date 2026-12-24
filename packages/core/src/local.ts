@@ -14,7 +14,8 @@ import { homedir } from "node:os";
 import { parseDocument } from "yaml";
 import { bundledModules, screen } from "./screen";
 import { appFolders } from "./app-folders";
-import { atomic, home, read, sanitize } from "./store";
+import { atomic, home, lexicon, read, sanitize } from "./store";
+import { dot, type Lexicon } from "./lexicon";
 import { brief } from "./tiers";
 import { options, sha, type Context, type Match } from "./router";
 import { safePart, type Agent } from "./schema";
@@ -592,7 +593,7 @@ const stop = new Set(
   ).split(" "),
 );
 const stem = (t: string) =>
-  t.length > 4 ? t.replace(/(ies)$/, "y").replace(/(ing|es|ed|s)$/, "") : t;
+  t.length > 4 ? t.replace(/(ies)$/, "y").replace(/(ing|es|ed|e|s)$/, "") : t;
 const terms = (s: string) =>
   new Set(
     options
@@ -603,7 +604,20 @@ const terms = (s: string) =>
 const NEGATED =
   /\b(?:without|not|no|don't|never|avoid)\s+(?:use\s+|using\s+)?([\p{L}\p{N}+#.-]+)/gu;
 
-export function rankLocal(task: string, skills: LocalSkill[], c: Context = {}) {
+// Closeness in meaning from which a private skill is offered without shared
+// words. Chosen on simulated libraries (benchmarks/private.ts).
+const CLOSE = 0.4;
+const PART = 0.1;
+// In a few words, one shared word is telling, so less closeness is enough.
+const CLOSE_SHORT = 0.32;
+const SHORT = 8;
+
+export function rankLocal(
+  task: string,
+  skills: LocalSkill[],
+  c: Context = {},
+  words?: Lexicon,
+) {
   const query = String(task ?? "")
     .slice(0, 2048)
     .toLowerCase();
@@ -618,8 +632,10 @@ export function rankLocal(task: string, skills: LocalSkill[], c: Context = {}) {
     (text) => ({
       text: " " + [...terms(text)].join(" ") + " ",
       set: terms(text),
+      vector: words?.embed(text),
     }),
   );
+  const short = positive.split(/\s+/).filter(Boolean).length <= SHORT;
   return skills
     .flatMap((s) => {
       if (
@@ -633,6 +649,13 @@ export function rankLocal(task: string, skills: LocalSkill[], c: Context = {}) {
       if ([...negated].some((t) => name.has(t))) return [];
       let score = c.force ? 1 : 0;
       let matched: string[] = [];
+      const vector = words?.describe(s.name, s.description);
+      const meaning = vector
+        ? Math.max(
+            // One part of a longer request says less, so it must fit better.
+            ...goals.map((g, i) => dot(g.vector!, vector) - (i ? PART : 0)),
+          )
+        : 0;
       for (const goal of goals) {
         const hits = [...goal.set].filter((t) => body.has(t));
         const named =
@@ -650,19 +673,31 @@ export function rankLocal(task: string, skills: LocalSkill[], c: Context = {}) {
           matched = hits;
         }
       }
+      // Meaning decides, unless the request names the skill. Shared words alone
+      // are the weaker reason.
+      const shared = short && [...goals[0].set].some((t) => body.has(t));
+      const close = score < 0.97 && meaning >= (shared ? CLOSE_SHORT : CLOSE);
+      if (close) score = Math.min(0.95, 0.73 + (meaning - CLOSE));
       if (c.pinned?.includes(s.id) && score) score = Math.min(1, score + 0.1);
       return score >= 0.65
         ? [
             {
               s,
               score,
-              why:
-                "Private skill matches " +
-                matched.slice(0, 4).join(", ").slice(0, 48),
+              close,
+              why: matched.length
+                ? "Private skill matches " +
+                  matched.slice(0, 4).join(", ").slice(0, 48)
+                : "Private skill close in meaning",
             },
           ]
         : [];
     })
+    .map((x, _, all) =>
+      !x.close && x.score < 0.97 && all.some((y) => y.close)
+        ? { ...x, score: Math.min(x.score, 0.7) }
+        : x,
+    )
     .sort((a, b) => b.score - a.score || a.s.id.localeCompare(b.s.id))
     .slice(0, 3);
 }
@@ -675,9 +710,10 @@ export function withLocal<T extends Reply>(
   task: string,
   c: Context,
   skills: LocalSkill[],
+  words?: Lexicon,
 ): T {
   if (!skills.length || reply.tip?.startsWith("Conflicting")) return reply;
-  const hits = rankLocal(task, skills, c);
+  const hits = rankLocal(task, skills, c, words ?? lexicon());
   if (!hits.length) return reply;
   const own = hits.map(({ s, score, why }) => ({
     ...localLabel(s),

@@ -9,11 +9,18 @@
   175 outside tasks the right guide is in the top three for 96%, up from 49%.
   It answers 1.3% of everyday questions no guide is for, down from 9.3%. See
   [the measurements](benchmarks/ROUTING.md#light-mode).
+- Private skills are found by meaning too, not only by shared words. With 30
+  private skills, the right one comes first for 81% of requests, up from 62%.
 - Every result carries an `about` line in the guide's own words, so an assistant
   can check a pick before loading it.
 - MCP tools say whether they only read, and errors explain the next step.
 - Two tests with outside data: `pnpm benchmark:external` and
   `pnpm benchmark:everyday`.
+
+### Fixed
+
+- Private skills matched "invoice" but not "invoices", and other words that end
+  in "e".
 
 ## 1.0.0
 

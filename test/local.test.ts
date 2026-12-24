@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -13,6 +14,7 @@ import { zipSync } from "fflate";
 import { execa } from "execa";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { Lexicon } from "../packages/core/src/lexicon";
 import { fake } from "./fixtures/home";
 import {
   activeSkills,
@@ -202,6 +204,34 @@ it("routes private skills without touching unrelated public replies", () => {
     expect(rankLocal("use ledger-export", skills)[0].score).toBeGreaterThan(
       0.9,
     );
+  } finally {
+    w.cleanup();
+  }
+});
+
+it("finds a private skill by meaning when keywords miss", () => {
+  const w = workspace();
+  try {
+    const add = (name: string, description: string) =>
+      put(
+        join(w.base, ".claude/skills", name, "SKILL.md"),
+        skillMd(name, description),
+      );
+    add("ledger-export", "Export quarterly invoice ledgers to CSV for finance");
+    add("on-call-handover", "Summarize open incidents for the next engineer");
+    w.scan();
+    const skills = w.active();
+    const words = new Lexicon(readFileSync("packages/core/lexicon.bin"));
+    const find = (task: string, c = {}) =>
+      rankLocal(task, skills, c, words).map((x) => x.s.name);
+    const task = "give me our invoices as an excel file";
+    expect(rankLocal(task, skills)).toEqual([]);
+    expect(find(task)).toEqual(["ledger-export"]);
+    // Naming a skill still wins, and unrelated tasks still find nothing.
+    expect(find("use on-call-handover")[0]).toBe("on-call-handover");
+    expect(find("who painted the Mona Lisa")).toEqual([]);
+    expect(find("build a react app")).toEqual([]);
+    expect(find(task, { blocked: ["local/user/ledger-export"] })).toEqual([]);
   } finally {
     w.cleanup();
   }

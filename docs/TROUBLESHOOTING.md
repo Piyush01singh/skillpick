@@ -20,7 +20,7 @@
 | Catalog or native library files are damaged | Run `skillpick update`. It downloads damaged files of the same release again. `skillpick doctor --fix` also restores the native libraries. |
 | `uninstall` says files are in use | Your assistant settings are already cleaned. Close your assistants and run `skillpick uninstall` again to remove the remaining files. |
 | `doctor` shows `"runtime":"portable"` | Search works, only slower. Run `skillpick runtime` to download the native libraries, or `skillpick runtime ./runtime-<platform>.zip` with a file from the matching release. |
-| Your own skill is not suggested | Private skills are searched only after `skillpick scan` in that project. Matching is by keyword, so use words from the skill's name or description. Run `skillpick refresh` after editing a skill. |
+| Your own skill is not suggested | Private skills are searched only after `skillpick scan` in that project. Matching reads the skill's name and description, so say there what it is for. Run `skillpick refresh` after editing a skill. |
 | `update` or `try` returns HTTP 404 | No release exists for your CLI's version, which is normal for a source build. Install a published version, or use `update --offline-bundle`. |
 | Is the assistant really connected? | Claude Code: `claude mcp list` should show `skillpick ... Connected`. Codex: `codex mcp list` should list `skillpick`. For other apps, look for the five tools in the app's MCP settings. |
 | Another command is writing | Wait 30 seconds for a stale lock to expire and retry. |
