@@ -18,7 +18,10 @@ for (let i = 0; i < 100; i++) {
 const warm = timings.sort((a, b) => a - b)[94],
   active = mb();
 const { encode } = await import("gpt-tokenizer");
-const schema = encode(JSON.stringify(tools)).length,
+// Hosts read annotations themselves. Models only get the name, description and
+// input schema, so those are what the budget covers.
+const seen = tools.map(({ annotations: _, ...tool }) => tool);
+const schema = encode(JSON.stringify(seen)).length,
   routerTokens = encode(read("router-skill/SKILL.md")).length,
   reply = encode(JSON.stringify(first)).length;
 console.log({ cold, warm, before, active, schema, routerTokens, reply });

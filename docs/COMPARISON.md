@@ -17,13 +17,13 @@ Skillpick helps you or your assistant choose a skill for a task. You can
 | --- | --- | --- | --- |
 | Purpose | Installs skills into your assistants' folders, then updates and removes them | Picks up to three skills for a task you describe, then loads the one you choose | Depends |
 | How you find a skill | `skills find` searches the skills.sh directory on its server, matching sentences by meaning, or by GitHub owner or with a picker | `skillpick search` ranks a catalog on your computer against a task description | Depends |
-| Several goals typed as one sentence | 4 of 27 goals covered | 19 of 27 goals covered with semantic search, 14 of 27 with the light download | **Skillpick** |
-| One short keyword search per goal | 27 of 27 goals covered | Not measured this way. One sentence covered 19 of 27 | **Vercel Skills** |
+| Several goals typed as one sentence | 4 of 27 goals covered | 20 of 27 goals covered with semantic search, 18 of 27 with the light download | **Skillpick** |
+| One short keyword search per goal | 27 of 27 goals covered | Not measured this way. One sentence covered 20 of 27 | **Vercel Skills** |
 | Search works offline | No: 0 of 10 searches succeeded | Yes, once the catalog is downloaded: 10 of 10 succeeded | **Skillpick** |
 | Finding your private skills by task | 0 of 5 found, because the search covers the public directory. It can install and list private skills | 5 of 5 in the top three after `skillpick scan` | **Skillpick** |
-| Package download | 1.1 MB | 8.5 MB. Searching also needs a catalog, see the next rows | **Vercel Skills** |
-| Download up to the first search result | 1.2 MB | About 24.9 MB with `try` or `--light`, without the search models (calculated) | **Vercel Skills** |
-| Download for the best search quality | 1.2 MB. Its search runs on skills.sh | About 88.0 MB, because the models run on your computer (calculated) | **Vercel Skills** |
+| Package download | 1.2 MB | 10.3 MB. Searching also needs a catalog, see the next rows | **Vercel Skills** |
+| Download up to the first search result | 1.2 MB | About 26.7 MB with `try` or `--light`, without the search models (calculated) | **Vercel Skills** |
+| Download for the best search quality | 1.2 MB. Its search runs on skills.sh | About 89.8 MB, because the models run on your computer (calculated) | **Vercel Skills** |
 | Assistants supported | 78 documented | 17 configured | **Vercel Skills** |
 | Where skills can come from | Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages | A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan | **Vercel Skills** |
 | Keeping installed skills current | `skills check` and `skills update`, and a lock file that restores the same set elsewhere | The catalog updates as a whole. Import a repository again to update its skills | **Vercel Skills** |
@@ -87,6 +87,42 @@ skillpick scan
 skillpick search --human "describe a task that one of them covers"
 ```
 
+## Do you need either?
+
+Not always. Assistants already choose among the skills you have installed. Claude
+Code puts every skill's name in front of the model, and
+[starts dropping descriptions](https://code.claude.com/docs/en/skills) when the
+list passes 1% of the context window. With a handful of skills you know well,
+install them and stop there.
+
+Research on whether skills help points both ways:
+
+- [SkillsBench](https://arxiv.org/abs/2602.12670) measured pass rates rising from
+  33.9% to 50.5% with hand-picked skills. A later
+  [audit](https://arxiv.org/abs/2611.33943) lowered the average gain slightly and
+  still found it real.
+- When agents had to find skills themselves among 34,000,
+  [the gain shrank](https://arxiv.org/abs/2604.04323), in the hardest settings
+  to almost nothing.
+
+So the choice of skill matters, and a wrong one is not free. Neither study tested
+Skillpick or Vercel Skills.
+
+## Where the skills come from
+
+An assistant acts on a skill's text, so its source matters. In December 2026
+[malicious copies of popular skills](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh)
+reached the Hot and Trending lists on skills.sh. Vercel removed one group of
+sources and was still investigating others when this page was written. Compare the
+owner and repository before you install.
+
+Skillpick's catalog is a fixed list of 43 GitHub repositories, each pinned to one
+commit and covered by the release signature. New repositories cannot add
+themselves, and a later change to a listed one does not reach you until the
+catalog is rebuilt. That is a smaller target, not a guarantee: the skills are
+checked by static rules, not audited by a person. `skillpick add` accepts any
+public repository, so the same care applies there.
+
 ## Other skill routers
 
 These tools also choose a skill for a task. The rows come from their READMEs, read
@@ -136,12 +172,12 @@ An asterisk marks a figure that is not one end-to-end measurement:
 
 |  | Time, median | Range | Downloaded | On disk |
 | --- | ---: | ---: | ---: | ---: |
-| skills | 2.9 s | 2.3 s to 3.5 s | 1.1 MB | 4.1 MB |
-| openskills | 5.2 s | 4.1 s to 8.1 s | 3.5 MB | 1.8 MB |
-| Skillpick preview.4 | 20.7 s | 11.5 s to 39.1 s | 76.4 MB | 94.5 MB |
-| Skillpick candidate | 3.1 s\* | 2.7 s to 4.1 s | 8.5 MB\* | 26.7 MB |
+| skills | 3.2 s | 2.6 s to 3.6 s | 1.2 MB | 4.1 MB |
+| openskills | 8.5 s | 6.4 s to 9.8 s | 3.4 MB | 1.8 MB |
+| Skillpick preview.4 | 5.5 s | 5.0 s to 8.7 s | 76.4 MB | 94.5 MB |
+| Skillpick candidate | 3.5 s\* | 3.0 s to 4.2 s | 10.3 MB\* | 29.0 MB |
 
-Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 5 runs.
+Source: [run5](comparison/run5.json), 2026-12-25 UTC, n = 5 runs.
 
 <!-- /comparison -->
 
@@ -154,15 +190,13 @@ form with Playwright".
 
 |  | Steps | Time, median | Downloaded |
 | --- | --- | ---: | ---: |
-| skills, sentence | `skills find` with the task | 5.4 s (n=5) | 1.2 MB |
-| skills, keyword | `skills find playwright` | 4.4 s (n=5) | 1.2 MB |
-| Skillpick preview.4 | `update`, then `search` | 71.1 s (n=4) | 134 MB |
-| Skillpick candidate | `try`, catalog already on disk | 13.8 s\* (n=5) | 24.9 MB\* |
-| openskills | `install anthropics/skills`, then `list` (no search) | 18.6 s (n=5) | 7.6 MB |
+| skills, sentence | `skills find` with the task | 4.2 s (n=5) | 1.2 MB |
+| skills, keyword | `skills find playwright` | 4.7 s (n=5) | 1.2 MB |
+| Skillpick preview.4 | `update`, then `search` | 26.5 s (n=5) | 134 MB |
+| Skillpick candidate | `try`, catalog already on disk | 5.2 s\* (n=5) | 26.7 MB\* |
+| openskills | `install anthropics/skills`, then `list` (no search) | 13.7 s (n=5) | 7.7 MB |
 
-1 of 5 preview.4 runs failed because the catalog download gave up. Failed runs are left out of the median.
-
-Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 5 runs.
+Source: [run5](comparison/run5.json), 2026-12-25 UTC, n = 5 runs.
 
 <!-- /comparison -->
 
@@ -175,12 +209,12 @@ The tools also differ in what they return. For the top names of each run, see
 
 |  | Online, median | Offline success | Offline, median | Network per search |
 | --- | ---: | ---: | ---: | ---: |
-| `skills find playwright` | 1.2 s | 0 of 10 | fails | 5 KB |
-| Skillpick candidate `search` | 1.8 s | 10 of 10 | 1.7 s | none |
-| Skillpick preview.4 `search` | 1.7 s | 10 of 10 | 1.9 s | none |
-| `openskills list` (not a search) | 0.38 s | 10 of 10 | 0.33 s | none |
+| `skills find playwright` | 1.4 s | 0 of 10 | fails | 5 KB |
+| Skillpick candidate `search` | 1.3 s | 10 of 10 | 1.3 s | none |
+| Skillpick preview.4 `search` | 1.2 s | 10 of 10 | 1.2 s | none |
+| `openskills list` (not a search) | 0.26 s | 10 of 10 | 0.27 s | none |
 
-Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 10 searches.
+Source: [run5](comparison/run5.json), 2026-12-25 UTC, n = 10 searches.
 
 <!-- /comparison -->
 
@@ -194,13 +228,13 @@ judged, because `skills find` prints no description.
 
 | How it was asked | Goals covered | Tasks fully covered |
 | --- | ---: | ---: |
-| Skillpick candidate, whole sentence, top 3 | 19 of 27 | 6 of 12 |
+| Skillpick candidate, whole sentence, top 3 | 20 of 27 | 6 of 12 |
 | Skillpick preview.4, whole sentence, top 3 | 18 of 27 | 5 of 12 |
 | `skills find`, whole sentence, top 3 | 4 of 27 | 0 of 12 |
 | `skills find`, whole sentence, all results | 4 of 27 | 0 of 12 |
 | `skills find`, one short query per goal, top 3 each | 27 of 27 | 12 of 12 |
 
-Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 12 tasks.
+Source: [run5](comparison/run5.json), 2026-12-25 UTC, n = 12 tasks.
 
 <!-- /comparison -->
 
@@ -217,7 +251,7 @@ each, not naming the skill.
 | skills (`list`, `find`) | 5 of 5 | 0 of 5 |
 | openskills | lists installed skills | no search |
 
-Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 5 private skills.
+Source: [run5](comparison/run5.json), 2026-12-25 UTC, n = 5 private skills.
 
 <!-- /comparison -->
 
@@ -235,11 +269,11 @@ downloading a catalog, which had been copied in.
 
 |  | Commands | Time, median | What the assistants get |
 | --- | ---: | ---: | --- |
-| Skillpick candidate `setup` | 1 | 1.6 s | MCP server in 3 configs, router and 8 guides, catalog search |
-| skills `add` | 1 | 0.49 s | the added skill's files |
-| openskills `install`, `sync` | 2 | 0.68 s | the skill's files and an `AGENTS.md` entry |
+| Skillpick candidate `setup` | 1 | 1.8 s | MCP server in 3 configs, router and 8 guides, catalog search |
+| skills `add` | 1 | 0.53 s | the added skill's files |
+| openskills `install`, `sync` | 2 | 0.63 s | the skill's files and an `AGENTS.md` entry |
 
-Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 5 runs.
+Source: [run5](comparison/run5.json), 2026-12-25 UTC, n = 5 runs.
 
 <!-- /comparison -->
 
@@ -267,7 +301,7 @@ Source: [run4](comparison/run4.json), 2026-12-22 UTC, n = 5 runs.
 ```sh
 pnpm install && pnpm build && npm pack
 node scripts/compare.mjs --candidate piyush01singh-skillpick-1.0.0.tgz \
-  --catalog catalog/build --out docs/comparison/run5.json --runs 5
+  --catalog catalog/build --out docs/comparison/run6.json --runs 5
 pnpm compare:summary
 pnpm site:build
 ```
@@ -278,6 +312,7 @@ the newest run that contains it, writes
 [`summary.json`](comparison/summary.json) and refreshes the tables here and in
 the README. `site:build` updates the website from the same file. Raw runs:
 [run1](comparison/run1.json), [run2](comparison/run2.json),
-[run3](comparison/run3.json) (relevance only) and
-[run4](comparison/run4.json), the current one, which measures the smaller
-package and the last routing change.
+[run3](comparison/run3.json) (relevance only), [run4](comparison/run4.json), and
+[run5](comparison/run5.json), the current one, which measures searching by meaning
+in light mode. A little other work ran on the machine during run5, so prefer its
+counts to its times.

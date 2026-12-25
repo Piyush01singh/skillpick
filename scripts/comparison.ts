@@ -626,7 +626,9 @@ export function markdownBlocks(summary: Summary): Record<string, string> {
         }),
         [2, 3],
       ) +
-      `\n\n${failures.value} of ${failures.of} preview.4 runs failed because the catalog download gave up. Failed runs are left out of the median.\n\n` +
+      (failures.value
+        ? `\n\n${failures.value} of ${failures.of} preview.4 runs failed because the catalog download gave up. Failed runs are left out of the median.\n\n`
+        : "\n\n") +
       from("first.skillsSentence.ms"),
     repeat:
       markdown(

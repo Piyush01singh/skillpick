@@ -4,6 +4,13 @@ export const linked = (s: SkillRecord) =>
   s.tier === "link-only" || !!s.link_only;
 export const visible = (s: SkillRecord, enabled = false) =>
   s.tier !== "excluded" && (s.tier !== "pack:security-research" || enabled);
+// Repositories keep translated copies in a folder named after the language,
+// such as docs/ja-JP/skills. A search by meaning finds them as easily as the
+// English guide, which is the one an English request wants.
+export const translated = (s: SkillRecord) =>
+  /(?:^|\/)(?:docs|i18n|locales?|translations?)\/(?!en\b)[a-z]{2}(?:-[A-Za-z]{2,4})?\//.test(
+    s.source.path,
+  );
 export function label(s: SkillRecord) {
   const warning =
     s.tier === "pack:security-research"

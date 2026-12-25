@@ -5,7 +5,13 @@ import type { LightIndex, Ranked } from "./lexicon";
 import { EvidenceIndex, informative, normalizeQuery } from "./evidence";
 import { CapabilityIndex } from "./capabilities";
 import { isDetailed } from "./ranker";
-import { brief as summary, label, visible, priority } from "./tiers";
+import {
+  brief as summary,
+  label,
+  priority,
+  translated,
+  visible,
+} from "./tiers";
 import MiniSearch from "minisearch";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
@@ -185,6 +191,8 @@ export class Router {
   private evidence: EvidenceIndex;
   private capabilities: CapabilityIndex;
   private cache = new Map<string, Reply>();
+  // Translated copy to the English guide it was made from.
+  private originals = new Map<string, SkillRecord>();
   constructor(
     readonly skills: SkillRecord[],
     private bm = index(skills),
@@ -198,6 +206,14 @@ export class Router {
     private light?: LightIndex,
   ) {
     this.byId = new Map(skills.map((s) => [s.id, s]));
+    const guide = (s: SkillRecord) => s.source.repo + "\n" + s.name;
+    const english = new Map(
+      skills.filter((s) => !translated(s)).map((s) => [guide(s), s]),
+    );
+    for (const s of skills) {
+      const original = translated(s) && english.get(guide(s));
+      if (original) this.originals.set(s.id, original);
+    }
     this.evidence = adaptive?.evidence ?? new EvidenceIndex(skills);
     this.capabilities = adaptive?.capabilities ?? new CapabilityIndex(skills);
   }
@@ -773,7 +789,14 @@ export class Router {
       }
     }
     for (const item of scored) add(item);
-    const results = picks.map(({ s, score, why }, i) => ({
+    const inEnglish = (s: SkillRecord) => {
+      if (c.force || c.pinned?.includes(s.id) || /[^\x00-\x7f]/.test(q))
+        return s;
+      const original = this.originals.get(s.id);
+      return original && allowed(original) ? original : s;
+    };
+    const chosen = picks.map((x) => ({ ...x, s: inEnglish(x.s) }));
+    const results = chosen.map(({ s, score, why }, i) => ({
       ...label(s),
       id: s.id,
       name: s.name,
