@@ -158,7 +158,9 @@ describe("comparison page", () => {
     for (const [, url] of llms.matchAll(/\]\((https:[^)]+)\)/g)) {
       const { hostname, pathname } = new URL(url);
       if (hostname.endsWith("vercel.app"))
-        expect(known, url).toContain(pathname.slice(1) + "index.html");
+        expect(known, url).toContain(
+          pathname.slice(1) + (pathname.endsWith("/") ? "index.html" : ""),
+        );
       else if (pathname.includes("/main/"))
         expect(text(pathname.split("/main/")[1]).length).toBeGreaterThan(0);
     }

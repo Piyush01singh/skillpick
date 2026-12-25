@@ -3,10 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Skillpick — Find the right agent skill, locally</title>
+    <title>
+      Skillpick — Local AI skill search for Claude Code, Codex and Cursor
+    </title>
     <meta
       name="description"
       content="Describe a coding task and get up to three matching agent skills, with reasons and sources. Search in your browser, then install for Claude Code, Codex, Cursor and more."
+    />
+    <link
+      rel="alternate"
+      type="text/plain"
+      href="llms-full.txt"
+      title="Skillpick guide reference"
     />
     <link rel="canonical" href="https://skillpick-site.vercel.app/" />
     <link rel="icon" href="mark.svg" />
@@ -28,10 +36,7 @@
       property="og:description"
       content="Describe a coding task and get matching agent skills. Your words stay on your device."
     />
-    <meta
-      property="og:url"
-      content="https://skillpick-site.vercel.app/"
-    />
+    <meta property="og:url" content="https://skillpick-site.vercel.app/" />
     <meta
       property="og:image"
       content="https://skillpick-site.vercel.app/social.png"
@@ -59,6 +64,10 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Skillpick",
+        "softwareVersion": "1.1.1",
+        "isAccessibleForFree": true,
+        "downloadUrl": "https://www.npmjs.com/package/@piyush01singh/skillpick",
+        "description": "Local CLI and MCP server for finding public and private agent skills.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Windows, Linux, macOS",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -133,7 +142,7 @@
         <nav id="navigation" aria-label="Main">
           <a href="#play">Playground</a>
           <a href="skills/">Skills</a>
-          <a href="#how">How it works</a>
+          <a href="guides/">Guides</a>
           <a href="#install">Install</a>
           <a href="compare/vercel-skills/">Compare</a>
           <a href="#faq">FAQ</a>
@@ -171,29 +180,32 @@
               ></em>
             </h1>
             <p>
-              Stop guessing which skill to install. Describe a coding task and
-              Skillpick picks up to three matching guides for your AI
-              assistant, searching locally.
+              Describe a coding task. Skillpick searches 1,200 public skills and
+              your own local guides, then suggests up to three for Claude Code,
+              Codex, Cursor and more.
             </p>
             <div class="actions">
-              <a class="button primary" href="#install"
-                >Get started
+              <a class="button primary" href="#play"
+                >Try it now
                 <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg
               ></a>
-              <a
-                class="button"
-                href="https://github.com/Piyush01singh/skillpick/tree/main/docs"
+              <a class="button" href="#install"
                 ><svg class="icon" aria-hidden="true"><use href="#book" /></svg>
-                Read docs</a
+                Install Skillpick</a
               >
             </div>
+            <p class="try-label">
+              Or try in a terminal · Node.js 20+ · No assistant settings changed
+            </p>
+            <!-- prettier-ignore -->
             <div class="command quick">
-              <code>npm install -g @piyush01singh/skillpick@latest</code
+              <code
+                >npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"</code
               ><button
                 class="copy"
                 type="button"
-                aria-label="Copy npm command"
-                title="Copy npm command"
+                aria-label="Copy one-time trial command"
+                title="Copy one-time trial command"
                 hidden
               >
                 <svg class="icon" aria-hidden="true"><use href="#copy" /></svg>
@@ -228,9 +240,27 @@
                     aria-describedby="own-note"
                   />
                 </div>
+                <div class="starters" aria-label="Sample searches">
+                  <button
+                    type="button"
+                    data-task="Test a login form with Playwright"
+                  >
+                    Playwright</button
+                  ><button
+                    type="button"
+                    data-task="Add Stripe payments and deploy to Vercel"
+                  >
+                    Stripe + Vercel</button
+                  ><button
+                    type="button"
+                    data-task="Create a GitHub Actions workflow for CI and CD"
+                  >
+                    GitHub Actions</button
+                  ><button type="button" data-task="">Clear</button>
+                </div>
                 <p class="note" id="own-note">
-                  Keyword search in this page. Your words are not sent anywhere.
-                  The CLI also ranks with local models, so its results differ.
+                  Browser search uses public metadata. Your words stay here. The
+                  CLI also searches by meaning.
                 </p>
                 <p class="note" id="own-status"></p>
                 <div class="results" id="own-results" hidden>
@@ -417,6 +447,11 @@
       </section>
       <section class="container section" aria-labelledby="explore">
         <h2 id="explore">Explore</h2>
+        <p class="learn-links">
+          <a href="guides/">Browse 20 practical guides</a> ·
+          <a href="guides/private-skills/">Search private skills</a> ·
+          <a href="guides/offline/">Work offline</a>
+        </p>
         <ul class="cards">
           <li>
             <a href="skills/">Skill guides</a>
@@ -452,7 +487,8 @@
                 your setup and try a search.
               </p>
               <p class="hint">
-                First download &nbsp;·&nbsp; About 88 MB including the CLI, catalog, models and native runtime
+                First download &nbsp;·&nbsp; About 90 MB including the CLI,
+                catalog, models and native runtime
               </p>
             </div>
             <div class="shell command">
@@ -510,12 +546,13 @@ skillpick search "Create a GitHub Actions workflow for CI and CD"</code></pre>
                   <option value="kilo">Kilo Code</option>
                 </select>
                 <label class="dry" hidden
-                  ><input type="checkbox" id="dry" /> Preview only</label
+                  ><input type="checkbox" id="dry" checked /> Preview
+                  only</label
                 >
               </div>
               <div class="command">
                 <code id="connect" aria-live="polite"
-                  >skillpick install --agent claude-code</code
+                  >skillpick install --agent claude-code --dry-run</code
                 ><button
                   class="copy"
                   type="button"
@@ -529,7 +566,8 @@ skillpick search "Create a GitHub Actions workflow for CI and CD"</code></pre>
                 </button>
               </div>
               <p id="agent-hint" class="hint">
-                The install command adds the router and MCP server.
+                Preview the connection first. Clear Preview only to get the
+                install command.
               </p>
             </div>
           </div>
@@ -538,6 +576,16 @@ skillpick search "Create a GitHub Actions workflow for CI and CD"</code></pre>
       <section id="faq" class="container section questions">
         <div>
           <h2>Frequently asked questions</h2>
+          <details>
+            <summary>What is Skillpick?</summary>
+            <p>
+              Skillpick is a free, open-source CLI and MCP server that finds
+              instructions for coding assistants. You describe the job and
+              review up to three guides with sources. The browser demo works
+              without signing in. The CLI can also find private guides after you
+              run <code>skillpick scan</code>.
+            </p>
+          </details>
           <a href="https://github.com/Piyush01singh/skillpick/issues"
             >Ask on GitHub
             <svg class="icon" aria-hidden="true"><use href="#external" /></svg
@@ -582,7 +630,11 @@ skillpick search "Create a GitHub Actions workflow for CI and CD"</code></pre>
               send tasks and instructions to its provider.
             </p>
             <p>
-              The playground downloads a metadata index from this site and searches it in your browser. What you type is not uploaded, stored or added to the address bar, and the page has no analytics. A service worker keeps the page and index for offline use. The recorded examples are CLI results from Skillpick 1.0.0.
+              The playground downloads a metadata index from this site and
+              searches it in your browser. What you type is not uploaded, stored
+              or added to the address bar, and the page has no analytics. A
+              service worker keeps the page and index for offline use. The
+              recorded examples are CLI results from Skillpick 1.0.0.
             </p>
           </details>
           <details>
@@ -636,6 +688,17 @@ skillpick search "Create a GitHub Actions workflow for CI and CD"</code></pre>
           </details>
           <details>
             <summary>How can I contribute?</summary>
+            <p>
+              <a
+                href="https://github.com/Piyush01singh/skillpick/issues/new?template=skill.yml"
+                >Suggest a public skill</a
+              >
+              or
+              <a
+                href="https://github.com/Piyush01singh/skillpick/issues/new?template=search.yml"
+                >tell us about your first search</a
+              >. These reports are public. Leave out private data.
+            </p>
             <p>
               Read the
               <a

@@ -23,6 +23,31 @@
 - [Comparison method and limits](https://github.com/Piyush01singh/skillpick/blob/main/docs/COMPARISON.md): written by Skillpick's author, not independent
 - [Comparison data](https://raw.githubusercontent.com/Piyush01singh/skillpick/main/docs/comparison/summary.json): each number with version, date, sample size and source run
 
+## Practical answers
+
+- [Full walkthroughs](https://skillpick-site.vercel.app/llms-full.txt)
+
+- [How do I try Skillpick without changing my editor?](https://skillpick-site.vercel.app/guides/first-search/) Use the browser playground for a quick public search. Use the one-time CLI trial to compare how the same task ranks with local word vectors.
+- [Which skills should I use in Claude Code?](https://skillpick-site.vercel.app/guides/claude-code/) Choose a guide for the next change you need to verify. For a slow storefront, start with performance measurement before considering layout work.
+- [How can Codex find my project’s skills?](https://skillpick-site.vercel.app/guides/codex/) Run the scan from the repository where Codex works. This allows Skillpick to match a team guide alongside public skills when you ask for help.
+- [How do I check Skillpick in Cursor?](https://skillpick-site.vercel.app/guides/cursor/) Preview the Cursor connection, review the proposed changes to your MCP settings and check whether the restarted editor can list the discovery tools.
+- [How do I search private SKILL.md files?](https://skillpick-site.vercel.app/guides/private-skills/) Skillpick can search project and user skills locally after an explicit scan. Start with a preview to see which folders it recognizes.
+- [How do I use Skillpick offline?](https://skillpick-site.vercel.app/guides/offline/) Prepare the CLI and signed catalog before disconnecting. For a smaller transfer, bring light.zip from the matching GitHub release to the offline machine.
+- [Does semantic skill search require a model download?](https://skillpick-site.vercel.app/guides/light-mode/) Light mode combines keyword matching with a 2.3 MB word-vector table shipped in the package. It can match related wording without downloading the full models.
+- [How does an MCP server help an agent find skills?](https://skillpick-site.vercel.app/guides/mcp/) Skillpick exposes discovery and reading as separate MCP tools. An assistant can first inspect short descriptions and then request the selected instructions.
+- [Can I search skills installed with Vercel Skills?](https://skillpick-site.vercel.app/guides/vercel-skills/) Yes. Skillpick can discover existing installations in .agents/skills and recognized links. Keep your current installer and scan the project where you use the skills.
+- [Why does the wrong local skill appear?](https://skillpick-site.vercel.app/guides/skill-conflicts/) When multiple local skills share a name, the project copy takes priority over an import, and an import takes priority over a user copy.
+- [How do I choose a frontend skill for a specific bug?](https://skillpick-site.vercel.app/guides/frontend/) Describe the visible failure, the screen size and the framework. A precise symptom helps distinguish a responsive layout problem from an accessibility or performance issue.
+- [Which skills cover Stripe checkout and deployment?](https://skillpick-site.vercel.app/guides/payments/) Search for both goals in one sentence and check that the shortlist covers payment integration as well as deployment. Split the task if either is missing.
+- [How do I find a GitHub Actions skill for CI?](https://skillpick-site.vercel.app/guides/ci/) Name the platform and the outcome. Creating a new workflow and investigating an existing failure require different instructions, even when both jobs run the same tests.
+- [How do I install a curated set of agent skills?](https://skillpick-site.vercel.app/guides/collections/) Use a collection when a project needs several related guides repeatedly. Preview the exact set and target assistant before you install anything.
+- [How do I review a skill repository before importing it?](https://skillpick-site.vercel.app/guides/import/) Preview the repository with the import command. Replace the example owner and repository with a public source you recognize and inspect the proposed files.
+- [Where does my coding task go when I search?](https://skillpick-site.vercel.app/guides/privacy/) The browser playground searches public metadata on your device. The CLI also ranks locally. A connected assistant may send conversation text and loaded guides to its provider.
+- [How can a team compare skill search tools fairly?](https://skillpick-site.vercel.app/guides/compare-results/) Keep a set of real tasks separate from prompts used to tune search. Score whether the recommended guides cover the intended work, including cases where no guide should appear.
+- [Why did my skill search return no matches?](https://skillpick-site.vercel.app/guides/no-results/) An empty result can mean the request is too vague or no eligible guide fits. Check your catalog first, then try a concrete action and technology.
+- [How do I write a SKILL.md that teammates can find?](https://skillpick-site.vercel.app/guides/write-a-skill/) Give the skill a specific name and a description that states when to use it. Include the artifact, the action and a recognizable example of the task.
+- [How do I disconnect an assistant and keep my catalog?](https://skillpick-site.vercel.app/guides/uninstall/) Use the assistant-specific uninstall command with the keep-data flag. This removes the managed connection while preserving downloaded data for future searches.
+
 ## Reference
 
 - [Source code](https://github.com/Piyush01singh/skillpick)

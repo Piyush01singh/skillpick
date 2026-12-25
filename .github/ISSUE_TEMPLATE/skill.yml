@@ -1,0 +1,25 @@
+name: Suggest a public skill
+description: Propose a guide for catalog review or report an attribution issue
+title: "[Catalog] "
+body:
+  - type: markdown
+    attributes:
+      value: "This report is public. Use only public GitHub links. Leave private repositories, tokens and client data out. A suggestion goes through review before inclusion."
+  - type: input
+    id: source
+    attributes:
+      label: Public SKILL.md URL
+      description: Use a link pinned to a commit if possible.
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License link or redistribution restrictions
+  - type: textarea
+    id: examples
+    attributes:
+      label: When should someone use this guide?
+      description: Give a fictional task, a similar task that should skip it, and any required scripts. For a correction, describe what should change.
+    validations:
+      required: true

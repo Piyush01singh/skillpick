@@ -39,7 +39,10 @@ import {
   type Collection,
 } from "./site-content";
 
+import { tutorials } from "./guides";
+
 export const SECTIONS = [
+  "guides",
   "skills",
   "collections",
   "workflows",
@@ -67,7 +70,8 @@ const paragraphs = (...texts: string[]) =>
   texts.map((t) => `<p>${escape(t)}</p>`).join("\n");
 const list = (items: string[]) =>
   `<ul>\n${items.map((i) => `<li>${i}</li>`).join("\n")}\n</ul>`;
-const code = (text: string) => `<pre><code>${escape(text)}</code></pre>`;
+const code = (text: string, copy = false) =>
+  `<pre${copy ? " data-copy" : ""}><code>${escape(text)}</code></pre>`;
 // Escaped text in which `backticks` mark code.
 const rich = (text: string) =>
   escape(text).replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -169,6 +173,7 @@ interface Page {
   body: string;
   type?: string;
   wide?: boolean;
+  demo?: string;
 }
 
 function render(page: Page) {
@@ -188,6 +193,36 @@ function render(page: Page) {
     "@graph": [
       {
         "@type": page.type ?? "WebPage",
+        ...(page.type === "TechArticle"
+          ? {
+              headline: page.heading,
+              ...(page.demo
+                ? {
+                    video: {
+                      "@type": "VideoObject",
+                      name: "Skillpick browser demo · " + page.heading,
+                      description:
+                        "Select a sample task in Skillpick, review matching guides and copy their public source links.",
+                      thumbnailUrl: ORIGIN + "/demos/" + page.demo + ".jpg",
+                      contentUrl: ORIGIN + "/demos/" + page.demo + ".mp4",
+                      uploadDate: "2026-12-25",
+                    },
+                  }
+                : {}),
+              author: {
+                "@type": "Organization",
+                name: "Skillpick",
+                url: REPOSITORY,
+              },
+              about: {
+                "@type": "SoftwareApplication",
+                name: "Skillpick",
+                url: ORIGIN + "/",
+              },
+              inLanguage: "en",
+              mainEntityOfPage: url,
+            }
+          : {}),
         name: page.heading,
         description: page.description,
         url,
@@ -235,6 +270,7 @@ function render(page: Page) {
 <script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>
 </head>
 <body class="doc">
+${page.body.includes("data-copy") ? `<script defer src="${up}guide.js"></script>` : ""}
 <a class="skip" href="#main">Skip to content</a>
 <header>
 <div class="container topbar">
@@ -293,6 +329,12 @@ const llms = () => `# Skillpick
 - [Comparison method and limits](${REPOSITORY}/blob/main/docs/COMPARISON.md): written by Skillpick's author, not independent
 - [Comparison data](https://raw.githubusercontent.com/${new URL(REPOSITORY).pathname.slice(1)}/main/docs/comparison/summary.json): each number with version, date, sample size and source run
 
+## Practical answers
+
+- [Full walkthroughs](${ORIGIN}/llms-full.txt)
+
+${tutorials.map(([slug, question, answer]) => `- [${question}](${ORIGIN}/guides/${slug}/) ${answer}`).join("\n")}
+
 ## Reference
 
 - [Source code](${REPOSITORY})
@@ -320,6 +362,89 @@ export function renderSite(root = ".") {
       }),
     );
   const pages: Page[] = [];
+  pages.push({
+    path: "guides/",
+    title: "Practical guides to AI agent skills | Skillpick",
+    heading: "Learn to find and use agent skills",
+    description:
+      "Try Skillpick in a terminal, connect your assistant, search private guides and troubleshoot local discovery with worked examples.",
+    type: "CollectionPage",
+    body:
+      paragraphs(
+        "Start with a task you can recognize. Each guide shows a command to try, what to look for and how to verify the result. The browser playground works without installation. For terminal examples, use Node.js 20 or newer.",
+      ) +
+      [
+        "Start here",
+        "Local search and privacy",
+        "Everyday development",
+        "Evaluate and maintain",
+      ]
+        .map(
+          (section, i) =>
+            "<h2>" +
+            section +
+            "</h2>" +
+            cards(
+              tutorials
+                .slice(i * 5, i * 5 + 5)
+                .map(([slug, q, a]) => [slug + "/", q, a]),
+            ),
+        )
+        .join(""),
+  });
+  for (const [
+    slug,
+    question,
+    answer,
+    command,
+    step,
+    detail,
+    check,
+    next,
+    label,
+    demo,
+  ] of tutorials) {
+    pages.push({
+      path: "guides/" + slug + "/",
+      title: question + " | Skillpick",
+      heading: question,
+      description: answer,
+      type: "TechArticle",
+      demo,
+      body:
+        paragraphs(answer) +
+        (demo
+          ? `<video controls muted playsinline preload="none" poster="../../demos/${demo}.jpg" aria-label="Browser search demonstration for ${escape(question)}" src="../../demos/${demo}.mp4"></video><p>Silent demonstration of the browser playground. Select a sample task, inspect the public sources and clear the search. Terminal rankings can differ.</p>`
+          : "") +
+        "<h2>" +
+        escape(step) +
+        "</h2>" +
+        paragraphs(detail) +
+        (command.startsWith("npx")
+          ? paragraphs("Requires Node.js 20 or newer.")
+          : "<p>Run in a terminal with the " +
+            link("../../#install", "Skillpick CLI installed") +
+            ".</p>") +
+        code(command, true) +
+        "<h2>Check the result</h2>" +
+        paragraphs(check) +
+        "<p>" +
+        link("../../" + next + "/", label) +
+        " · " +
+        link("../", "All guides") +
+        "</p>" +
+        "<p>Skillpick " +
+        PUBLISHED_VERSION +
+        " · " +
+        link(REPOSITORY + "/blob/main/docs/SETUP.md", "Setup reference") +
+        " · " +
+        link(
+          REPOSITORY + "/blob/main/docs/LOCAL_SKILLS.md",
+          "Local skill reference",
+        ) +
+        "</p>",
+    });
+  }
 
   for (const g of guides) {
     const s = found(g.id);
@@ -376,7 +501,8 @@ ${cards(guides.map((g) => [`${g.slug}/`, g.title, g.summary]))}`,
       body: `${paragraphs(a.note)}
 ${install}
 <h2>Preview, then connect</h2>
-${code(`skillpick install --agent ${a.id} --dry-run\nskillpick install --agent ${a.id}`)}
+${code(`skillpick install --agent ${a.id} --dry-run`, true)}
+${code(`skillpick install --agent ${a.id}`, true)}
 <p>The first command changes nothing. The second copies the router skill, adds the MCP server and saves originals under <code>~/.skillpick</code>.</p>
 <h2>What changes</h2>
 <dl>
@@ -418,7 +544,8 @@ ${assistants
   .map(
     (a) => `<h2 id="${a.id}">${escape(a.name)}</h2>
 ${paragraphs(a.note, a.tip)}
-${code(`skillpick install --agent ${a.id} --dry-run\nskillpick install --agent ${a.id}`)}
+${code(`skillpick install --agent ${a.id} --dry-run`, true)}
+${code(`skillpick install --agent ${a.id}`, true)}
 <dl>
 <dt>Skills directory</dt><dd><code>${escape(a.skills)}</code></dd>
 <dt>MCP configuration</dt><dd><code>${escape(a.config)}</code></dd>
@@ -504,8 +631,8 @@ ${c.skills
 </tbody>
 </table>
 </div>
-${c.compatibility?.length ? `<h2>Compatibility</h2>\n<p>The manifest lists these assistant IDs: ${escape(c.compatibility.join(", "))}.</p>\n` : ""}<h2>Add or remove it</h2>
-${unreleased}${c.published ? "" : "<p>This list is a proposed selection. Its installable manifest has not been published.</p>\n"}${code(`skillpick collection list\nskillpick collection add ${c.name}\nskillpick collection remove ${c.name}`)}
+${c.compatibility?.length ? `<h2>Compatibility</h2>\n<p>The manifest lists these assistant IDs: ${escape(c.compatibility.join(", "))}.</p>\n` : ""}<h2>Preview this collection</h2><p>This example targets Claude Code in this project. Change the assistant ID as needed. After review, omit <code>--dry-run</code> to install. To undo the installation, use <code>remove</code> in place of <code>add</code> with the same scope.</p>
+${unreleased}${c.published ? "" : "<p>This list is a proposed selection. Its installable manifest has not been published.</p>\n"}${code(`skillpick collection list\nskillpick collection add ${c.name} --agent claude-code --project --dry-run`, true)}
 <p>Today you can read any entry with <code>skillpick use</code> followed by its ID:</p>
 ${code(c.skills.map((s) => `skillpick use ${s.id}`).join("\n"))}
 <h2>Before you rely on it</h2>
@@ -795,6 +922,25 @@ ${["", ...pages.map((p) => p.path).sort()]
     `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`,
   );
   files.set("llms.txt", llms());
+  files.set(
+    "llms-full.txt",
+    llms() +
+      "\n## Full walkthroughs\n\n" +
+      tutorials
+        .map(([slug, q, a, command, step, detail, check]) =>
+          [
+            "### " + q,
+            ORIGIN + "/guides/" + slug + "/",
+            a,
+            step,
+            detail,
+            "    " + command.replaceAll("\n", "\n    "),
+            check,
+          ].join("\n\n"),
+        )
+        .join("\n\n") +
+      "\n",
+  );
   files.set(
     "404.html",
     render({

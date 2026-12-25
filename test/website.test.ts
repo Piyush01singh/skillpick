@@ -21,6 +21,15 @@ it("ships only local assets and complete navigation for the Pages subpath", () =
   for (const id of agents) expect(html).toContain('value="' + id + '"');
   expect(existsSync("site/social.png")).toBe(true);
 });
+it("offers a one-line trial and previews assistant changes by default", () => {
+  const html = readFileSync("site/index.html", "utf8");
+  expect(html).toContain(
+    'npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"',
+  );
+  expect(html).toContain('id="dry" checked');
+  expect(html).toContain("skillpick install --agent claude-code --dry-run");
+});
+
 it("keeps the recorded sample set distinct from live inference", () => {
   expect(new Set(rows.map((row) => row.query)).size).toBe(8);
   for (const row of rows) {

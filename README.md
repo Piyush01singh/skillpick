@@ -4,9 +4,17 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Piyush01singh/skillpick/blob/main/LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-Skillpick-286b57)](https://registry.modelcontextprotocol.io/v0.1/servers?search=skillpick)
 
+[**Try the browser playground**](https://skillpick-site.vercel.app/#own-task) · [20 practical guides](https://skillpick-site.vercel.app/guides/) · [Connect your assistant](https://skillpick-site.vercel.app/agents/)
+
 **Describe a coding task and get up to three relevant agent skills.** Skillpick
 searches a signed catalog of 1,200 skills, and your own, on your computer. Use
 it from the command line or connect it to your assistant over MCP.
+
+```sh
+npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"
+```
+
+This trial leaves assistant settings unchanged. For an example with two goals, here is a search from the installed CLI.
 
 ```text
 $ skillpick search --human "Add Stripe payments and deploy to Vercel"
@@ -35,12 +43,8 @@ You need [Node.js](https://nodejs.org/) 20 or newer. Include the
 `@piyush01singh/` scope: the npm package named plain `skillpick` is a different
 project.
 
-```sh
-npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"
-```
-
-The first run downloads the catalog without search models (about 16 MB, plus an
-8 MB npm package) and changes no assistant settings.
+The first run downloads the catalog without search models (about 16 MB, plus a
+roughly 10 MB npm package) and changes no assistant settings.
 
 ## Install
 
@@ -149,6 +153,14 @@ npm uninstall -g @piyush01singh/skillpick
 ```
 
 Coming from a preview? Read [Migration and rollback](docs/MIGRATION.md).
+
+## Bring your own workflow
+
+Try the [five curated collections](https://skillpick-site.vercel.app/collections/). Preview a frontend set with `skillpick collection add frontend --agent claude-code --project --dry-run`.
+
+Already using the Skills CLI? Run `npx skills add Piyush01singh/skillpick --list` to inspect the router. The router requires the Skillpick MCP server. Standard setup includes both. See [installation options](docs/DISTRIBUTION.md).
+
+[Suggest a public skill](https://github.com/Piyush01singh/skillpick/issues/new?template=skill.yml) · [Share feedback](https://github.com/Piyush01singh/skillpick/issues/new?template=search.yml) · [Skill author badge](docs/CONTRIBUTING.md#badge-for-skill-authors)
 
 ## Docs
 

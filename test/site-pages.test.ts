@@ -43,9 +43,23 @@ describe("generated site", () => {
     ).toEqual(generated);
   });
 
-  it("has 30 to 50 content pages", () => {
+  it("keeps the original library and publishes 20 searchable tutorials", () => {
     expect(pages.length - 1).toBeGreaterThanOrEqual(30);
-    expect(pages.length - 1).toBeLessThanOrEqual(50);
+    const guides = pages.filter((p) => /^guides\/[^/]+\/index.html$/.test(p));
+    expect(guides).toHaveLength(20);
+    for (const path of guides) {
+      const html = text("site/" + path);
+      const json = JSON.parse(
+        meta(html, /<script type="application\/ld\+json">([^<]+)<\/script>/g),
+      );
+      expect(json["@graph"][0]["@type"]).toBe("TechArticle");
+      expect(html).toContain("<pre data-copy><code>");
+      expect(files.get("llms-full.txt")).toContain(json["@graph"][0].headline);
+      expect(files.get("llms.txt")).toContain(ORIGIN + "/" + route(path));
+      expect(files.get("guides/index.html")).toContain(
+        'href="' + route(path).slice(7) + '"',
+      );
+    }
   });
 
   it("gives every page unique metadata, a canonical URL and real content", () => {

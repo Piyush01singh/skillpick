@@ -1,0 +1,30 @@
+name: Share a search result or setup problem
+description: Tell us what worked or where you got stuck
+title: "[Experience] "
+body:
+  - type: markdown
+    attributes:
+      value: "Reports are public. Use a fictional example. Remove usernames, local paths, private skill IDs and credentials. Do not paste raw logs."
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Which step did you reach?
+      options:
+        - Browser playground
+        - First CLI search
+        - Connected my assistant
+        - Loaded a useful guide
+        - Returned for another task
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skillpick version, assistant and operating system
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include a reproducible public example where possible. What would make you use Skillpick again?
+    validations:
+      required: true

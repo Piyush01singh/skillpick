@@ -105,7 +105,26 @@ function run() {
   }
   const { results, excluded, uncovered } = search(index, query);
   hits.replaceChildren(...results.map(card));
-  box.hidden = !results.length;
+  if (results.length) {
+    const copy = make("button", "Copy public source links", "copy-links");
+    const links = results.map((r) => r.name + " — " + r.url).join("\n");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(links);
+        copy.textContent = "Links copied";
+        announce("Copied public links only. Your task was omitted.");
+      } catch {
+        const field = make("textarea");
+        field.value = links;
+        field.readOnly = true;
+        field.setAttribute("aria-label", "Public source links to copy");
+        copy.replaceWith(field);
+        field.select();
+      }
+    });
+    hits.append(copy);
+  }
   const notes = [
     results.length
       ? results.length + (results.length === 1 ? " match" : " matches")
@@ -119,7 +138,9 @@ function run() {
   if (safe)
     hits.append(
       command(
-        'skillpick search --human "' + safe.replace(/\s+/g, " ") + '"',
+        'npx -y @piyush01singh/skillpick@latest try "' +
+          safe.replace(/\s+/g, " ") +
+          '"',
         "Copy CLI search command",
       ),
     );
@@ -131,6 +152,14 @@ function run() {
 }
 
 get("live").hidden = false;
+for (const button of document.querySelectorAll("[data-task]")) {
+  button.addEventListener("click", () => {
+    clearTimeout(timer);
+    input.value = button.dataset.task;
+    input.focus();
+    run();
+  });
+}
 input.addEventListener("focus", load, { once: true });
 input.addEventListener("input", () => {
   clearTimeout(timer);

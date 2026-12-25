@@ -86,3 +86,15 @@ The [directory](https://skills.sh/docs/faq) ranks and lists from install
 telemetry. A successful `--list` or install does not mean a public listing
 exists: open the skill page and read it, since an error page can return a
 success status. Never repeat installs to influence ranking.
+
+## Website discovery
+
+Edit the twenty walkthroughs in `scripts/guides.ts`. Run `pnpm site:build` to regenerate static pages, the sitemap and both text references. Keep the homepage version, the software metadata and `scripts/site-config.ts` aligned after a release. Keep historical examples labeled with their original version.
+
+After deployment, submit changed canonical paths with `node scripts/indexnow.mjs / /guides/ /guides/first-search/`. This checks the deployed sitemap and public verification file before sending. IndexNow acceptance confirms receipt only. Reserve `--all` for a site-wide change. Search Console and Bing Webmaster Tools accept the sitemap at https://skillpick-site.vercel.app/sitemap.xml after site verification.
+
+## Measuring reach
+
+Run `node scripts/reach.mjs` with Node 20+ and the repository owner's authenticated GitHub CLI. Open `.cache/skillpick-reach/index.html`. The report updates today's local snapshot and retains up to 365 snapshots. It reads GitHub traffic and public npm totals. Keep the report private. Counts can include automation.
+
+Review the voluntary experience reports for setup problems and repeat use. A person reporting a successful load is evidence of that use only. Do not extrapolate a retention rate from downloads or public feedback.

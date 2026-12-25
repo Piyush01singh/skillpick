@@ -22,6 +22,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"SaaS essentials","description":"Payments, billing, data, email, analytics and application security for a subscription product.","url":"https://skillpick-site.vercel.app/collections/saas/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Collections","item":"https://skillpick-site.vercel.app/collections/"},{"@type":"ListItem","position":3,"name":"SaaS essentials","item":"https://skillpick-site.vercel.app/collections/saas/"}]}]}</script>
 </head>
 <body class="doc">
+<script defer src="../../guide.js"></script>
 <a class="skip" href="#main">Skip to content</a>
 <header>
 <div class="container topbar">
@@ -50,10 +51,9 @@
 </div>
 <h2>Compatibility</h2>
 <p>The manifest lists these assistant IDs: claude-code, codex, antigravity, gemini-cli, opencode, cursor, copilot.</p>
-<h2>Add or remove it</h2>
-<pre><code>skillpick collection list
-skillpick collection add saas
-skillpick collection remove saas</code></pre>
+<h2>Preview this collection</h2><p>This example targets Claude Code in this project. Change the assistant ID as needed. After review, omit <code>--dry-run</code> to install. To undo the installation, use <code>remove</code> in place of <code>add</code> with the same scope.</p>
+<pre data-copy><code>skillpick collection list
+skillpick collection add saas --agent claude-code --project --dry-run</code></pre>
 <p>Today you can read any entry with <code>skillpick use</code> followed by its ID:</p>
 <pre><code>skillpick use wshobson/agents/stripe-integration
 skillpick use wshobson/agents/billing-automation
@@ -68,6 +68,7 @@ skillpick use affaan-m/ECC/security-review</code></pre>
 <footer class="container">
 <nav aria-label="Site">
 <a href="../../">Search</a>
+<a href="../../guides/">Guides</a>
 <a href="../../skills/">Skills</a>
 <a href="../../collections/">Collections</a>
 <a href="../../workflows/">Workflows</a>

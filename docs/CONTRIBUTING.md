@@ -1,5 +1,19 @@
 # Contributing
 
+## Three ways to start
+
+- [Suggest a public skill](https://github.com/Piyush01singh/skillpick/issues/new?template=skill.yml) with a source, license and example task. Maintainers review attribution, scripts, overlap and redistribution rights before inclusion.
+- [Report a search or setup experience](https://github.com/Piyush01singh/skillpick/issues/new?template=search.yml) with a fictional example. Include a nearby task that should get a different answer.
+- Improve a walkthrough in `scripts/guides.ts`. Check its commands in a disposable project. Run `pnpm site:build` and `pnpm exec vitest run test/site-pages.test.ts` before submitting both source and generated pages.
+
+## Badge for skill authors
+
+After confirming your public skill appears in the released catalog, you can add this Markdown to your README. Link to your guide page when one exists. The badge describes discovery only and implies no endorsement.
+
+```md
+[![Discoverable with Skillpick](https://skillpick-site.vercel.app/discoverable.svg)](https://skillpick-site.vercel.app/)
+```
+
 For a first contribution, reproduce a [search example](TUTORIALS.md) in an isolated profile. Report the command, versions, observed result and expected result without personal paths. For fixes, add a focused regression test, preserve JSON and MCP contracts, and list any unavailable catalog checks in the PR. Keep demo recaps traceable to a release and include text alternatives.
 
 Use Node 20, 22 or 24. Install with pnpm install --frozen-lockfile. Run pnpm lint, pnpm typecheck, pnpm test, pnpm coverage, pnpm exec tsx scripts/performance.ts and node scripts/measure.mjs. Keep fixtures nonfunctional. Never run the production pipeline in a test. Check git status for accidentally staged data.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Why does the wrong local skill appear? | Skillpick</title>
+<meta name="description" content="When multiple local skills share a name, the project copy takes priority over an import, and an import takes priority over a user copy.">
+<link rel="canonical" href="https://skillpick-site.vercel.app/guides/skill-conflicts/">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Skillpick">
+<meta property="og:title" content="Why does the wrong local skill appear? | Skillpick">
+<meta property="og:description" content="When multiple local skills share a name, the project copy takes priority over an import, and an import takes priority over a user copy.">
+<meta property="og:url" content="https://skillpick-site.vercel.app/guides/skill-conflicts/">
+<meta property="og:image" content="https://skillpick-site.vercel.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why does the wrong local skill appear? | Skillpick">
+<meta name="twitter:description" content="When multiple local skills share a name, the project copy takes priority over an import, and an import takes priority over a user copy.">
+<meta name="twitter:image" content="https://skillpick-site.vercel.app/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Why does the wrong local skill appear?","author":{"@type":"Organization","name":"Skillpick","url":"https://github.com/Piyush01singh/skillpick"},"about":{"@type":"SoftwareApplication","name":"Skillpick","url":"https://skillpick-site.vercel.app/"},"inLanguage":"en","mainEntityOfPage":"https://skillpick-site.vercel.app/guides/skill-conflicts/","name":"Why does the wrong local skill appear?","description":"When multiple local skills share a name, the project copy takes priority over an import, and an import takes priority over a user copy.","url":"https://skillpick-site.vercel.app/guides/skill-conflicts/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skillpick-site.vercel.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://skillpick-site.vercel.app/guides/"},{"@type":"ListItem","position":3,"name":"Why does the wrong local skill appear?","item":"https://skillpick-site.vercel.app/guides/skill-conflicts/"}]}]}</script>
+</head>
+<body class="doc">
+<script defer src="../../guide.js"></script>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="container topbar">
+<a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Skillpick</a>
+<a class="repo" href="https://github.com/Piyush01singh/skillpick">GitHub</a>
+</div>
+</header>
+<main id="main" class="container page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a></nav>
+<h1>Why does the wrong local skill appear?</h1>
+<p>When multiple local skills share a name, the project copy takes priority over an import, and an import takes priority over a user copy.</p><h2>Distinguish names from IDs</h2><p>Compare origins and read the conflict report. For example, your global release guide may target npm while this project deploys a container. Confirm which file belongs to the current repository before editing or removing anything.</p><p>Run in a terminal with the <a href="../../#install">Skillpick CLI installed</a>.</p><pre data-copy><code>skillpick local
+skillpick scan --dry-run</code></pre><h2>Check the result</h2><p>If the public catalog also contains that name, using a bare name can select the public entry. Copy the entire local/ ID into skillpick use instead. Review and refresh changed files before expecting their new descriptions to appear.</p><p><a href="../../guides/private-skills/">Scan private folders</a> · <a href="../">All guides</a></p><p>Skillpick 1.1.1 · <a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/SETUP.md">Setup reference</a> · <a href="https://github.com/Piyush01singh/skillpick/blob/main/docs/LOCAL_SKILLS.md">Local skill reference</a></p>
+</main>
+<footer class="container">
+<nav aria-label="Site">
+<a href="../../">Search</a>
+<a href="../../guides/">Guides</a>
+<a href="../../skills/">Skills</a>
+<a href="../../collections/">Collections</a>
+<a href="../../workflows/">Workflows</a>
+<a href="../../agents/">Agents</a>
+<a href="../../compare/">Compare</a>
+<a href="../../licenses/">Licenses</a>
+</nav>
+</footer>
+</body>
+</html>

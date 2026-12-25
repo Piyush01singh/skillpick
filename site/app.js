@@ -245,3 +245,11 @@ async function loadExamples() {
 }
 get("retry").addEventListener("click", loadExamples);
 loadExamples();
+
+// The anchor still reaches the example panel without JavaScript.
+document.querySelector(".hero .primary").addEventListener("click", (event) => {
+  if (get("live").hidden) return;
+  event.preventDefault();
+  get("play").scrollIntoView({ block: "start" });
+  get("own-task").focus({ preventScroll: true });
+});
