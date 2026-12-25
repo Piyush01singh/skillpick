@@ -104,7 +104,8 @@ Private skills stay on your machine. See
 
 [Vercel Skills](https://github.com/vercel-labs/skills) (`npx skills`) installs
 and updates skills. Skillpick helps choose one for a task.
-[They work together](docs/COMPARISON.md#use-both).
+[They work together](docs/COMPARISON.md#use-both). Other tools also choose skills:
+see [other skill routers](docs/COMPARISON.md#other-skill-routers).
 
 <!-- comparison:short -->
 

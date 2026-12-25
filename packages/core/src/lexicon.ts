@@ -18,6 +18,7 @@ export class Lexicon {
   private scales: Float32Array;
   private table: Uint8Array;
   private rows = new Map<string, Float32Array>();
+  private skills = new WeakMap<SkillRecord, Float32Array>();
   private seen = new Map<string, Float32Array>();
   private gate: Float32Array;
 
@@ -121,7 +122,13 @@ export class Lexicon {
   }
 
   skill(s: SkillRecord) {
-    return this.rows.get(profileKey(s)) ?? this.describe(s.name, s.description);
+    let vector = this.skills.get(s);
+    if (!vector) {
+      vector =
+        this.rows.get(profileKey(s)) ?? this.describe(s.name, s.description);
+      this.skills.set(s, vector);
+    }
+    return vector;
   }
 
   // Above zero: more like a request for a guide than an everyday question.
@@ -161,16 +168,12 @@ export type Ranked = Map<string, number> & {
 };
 
 export class LightIndex {
-  private vectors = new Map<string, Float32Array>();
   constructor(
     readonly lexicon: Lexicon,
-    skills: SkillRecord[],
     private vocabulary: Vocabulary,
     private bm: MiniSearch,
     private tokens: (text: string) => string[],
-  ) {
-    for (const s of skills) this.vectors.set(s.id, lexicon.skill(s));
-  }
+  ) {}
 
   signals(q: string, skills: SkillRecord[]) {
     const ids = this.lexicon.tokenize(q);
@@ -189,7 +192,7 @@ export class LightIndex {
       length: ids.length,
       list: skills.map((s) => ({
         s,
-        meaning: dot(query, this.vectors.get(s.id)!),
+        meaning: dot(query, this.lexicon.skill(s)),
         vocabulary: (words.get(s.id) ?? 0) / length,
         keyword: (keywords.get(s.id) ?? 0) / length,
       })),

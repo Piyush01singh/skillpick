@@ -2,6 +2,7 @@ import type { SkillRecord } from "./schema";
 import type { Vocabulary } from "./vocabulary";
 import type { IntentModel } from "./intents";
 import type { Models } from "./models";
+import { dot, type Lexicon } from "./lexicon";
 import { linked, priority } from "./tiers";
 import { options } from "./router";
 import { EvidenceIndex, informative, tokens } from "./evidence";
@@ -50,6 +51,9 @@ export class AdaptiveIndex {
   // Optional learned ranker (dist/ranker.json) and a diagnostic hook that
   // receives every candidate shortlist. Neither changes eligibility.
   ranker?: RankerWeights;
+  // Word vectors (dist/lexicon.bin), a view trained on other requests than the
+  // models, so it is often right where they are not.
+  lexicon?: Lexicon;
   trace?: (q: string, shortlist: ReturnType<AdaptiveIndex["collect"]>) => void;
   get profiles() {
     return this.capabilities.profiles;
@@ -66,6 +70,7 @@ export class AdaptiveIndex {
   private capBuf: Float32Array;
   private passageBuf: Int32Array;
   private headerBuf: Float32Array;
+  private meaningBuf: Float32Array;
   private firstBuf: Float32Array;
   private bestBuf: Float32Array;
   private nameBuf: Float32Array;
@@ -97,6 +102,7 @@ export class AdaptiveIndex {
     this.consensusBuf = new Float32Array(skills.length);
     this.capBuf = new Float32Array(skills.length);
     this.passageBuf = new Int32Array(skills.length);
+    this.meaningBuf = new Float32Array(skills.length);
     this.headerBuf = new Float32Array(skills.length);
     this.firstBuf = new Float32Array(skills.length);
     this.bestBuf = new Float32Array(skills.length);
@@ -160,6 +166,7 @@ export class AdaptiveIndex {
     )) {
       explicitNames.add(m[1]);
     }
+    const meaning = this.lexicon?.embed(q);
     const active: number[] = [];
     const exactMatched = new Set<string>();
     for (let idx = 0; idx < eligible.length; idx++) {
@@ -230,6 +237,9 @@ export class AdaptiveIndex {
       this.capBuf[idx] = hit?.score ?? 0;
       this.passageBuf[idx] = passage;
       this.headerBuf[idx] = header;
+      this.meaningBuf[idx] = meaning
+        ? dot(meaning, this.lexicon!.skill(s))
+        : 0;
       this.firstBuf[idx] = first;
       this.bestBuf[idx] = best;
       this.nameBuf[idx] = nameMatch;
@@ -281,6 +291,7 @@ export class AdaptiveIndex {
       ...this.top(active, 12, by(this.denseBuf)),
       ...this.top(active, 10, by(this.supportBuf)),
       ...this.top(active, 8, by(this.capBuf)),
+      ...(this.lexicon ? this.top(active, 10, by(this.meaningBuf)) : []),
     ]);
     const list = [...pool].map((idx) => ({
       s: eligible[idx],
@@ -288,6 +299,7 @@ export class AdaptiveIndex {
       signals: {
         score: this.scoreBuf[idx],
         header: this.headerBuf[idx],
+        meaning: this.meaningBuf[idx],
         dense: this.denseBuf[idx],
         first: this.firstBuf[idx],
         best: this.bestBuf[idx],

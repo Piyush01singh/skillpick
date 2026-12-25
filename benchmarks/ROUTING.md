@@ -341,6 +341,35 @@ those are fair matches, since the libraries hold general skills. A weak match on
 takes the last place. The limits were chosen on libraries built this way. Short
 requests that share no words with a skill's description are still often missed.
 
+## Word vectors in full mode
+
+Full mode uses the same word vectors as a sixth signal. The ten closest guides join
+the candidates, and in requests of 12 words or more closeness is part of the
+weighted sum with a weight of 0.5. The weight was chosen on reserved slot 0, where
+0.2 to 0.6 gave nearly the same result. Whether to answer at all is decided
+without it.
+
+| Evaluation | 1.0.0 | Now |
+|---|---:|---:|
+| Outside tasks, first pick / top three | 84.0% / 94.3% | 86.3% / 94.3% |
+| Reserved slot 2, first pick / top three | 67.9% / 80.9% | 68.1% / 82.0% |
+| Public, agent, breadth, website, typo and unrelated suites | | same |
+| Frozen v2 precision | 78.8% | 78.9% |
+| Frozen v2 first pick / top three | 78.0% / 87.6% | 78.1% / 88.1% |
+| Frozen v2 unrelated requests answered | 2.1% | 2.1% |
+| Frozen v2 goal coverage | 61.7% | 60.2% |
+| Frozen v2 complete multi-goal (59 prompts) | 39.0% | 37.3% |
+
+This is a small gain. Several-goal requests in frozen v2 lost one complete answer
+out of 59, although generated ones gained (68.8% to 70.0% of goals).
+
+**Dropped: a second opinion on silence.** Light mode's silence rule was also given a
+say in full mode. It halved the everyday questions answered, from 14 to 7 of 300,
+and cost under one point on development prompts. Frozen v2 showed the real price:
+41 more of its 999 requests got no answer, mostly plainly worded ones, and the top
+three fell to 85.5%. The rule was removed, not adjusted. Frozen v2 was therefore
+run twice for this change, and its first run decided something.
+
 ## Light mode
 
 Light mode is what `try`, `--light` and any machine without the models use. In
@@ -355,17 +384,27 @@ the request does not look like work a guide could help with.
 
 | Evaluation | 1.0.0 | Now | Full models |
 |---|---:|---:|---:|
-| Outside tasks, first pick right | 40.6% | 85.7% | 84.0% |
+| Outside tasks, first pick right | 40.6% | 85.7% | 86.3% |
 | Outside tasks, in top three | 49.1% | 96.0% | 94.3% |
 | Everyday questions answered (lower is better) | 9.3% | 1.3% | 4.7% |
-| Reserved catalog prompts (slot 2), in top three | 41.1% | 74.7% | 80.9% |
+| Reserved catalog prompts (slot 2), in top three | 41.1% | 74.7% | 82.0% |
 | Strict public set, in top three | 71.3% | 96.7% | 97.3% |
-| Strict public set with wording changes, in top three | 70.7% | 95.6% | 92.3% |
-| Website requests, in top three | 83.1% | 95.5% | not run |
-| Two goals in one request, goals covered | 36.3% | 65.0% | 72.5% |
+| Strict public set with wording changes, in top three | 70.7% | 95.6% | 96.8% |
+| Website requests, in top three | 83.1% | 95.5% | 95.5% |
+| Two goals in one request, goals covered | 36.3% | 65.0% | 72.9% |
 | Unrelated requests in the strict set answered | 0/50 | 2/50 | 0/50 |
+| Frozen v2 precision | 63.9% | 81.1% | 78.9% |
+| Frozen v2 first pick | 51.5% | 68.6% | 78.1% |
+| Frozen v2 top three | 53.5% | 75.5% | 88.1% |
+| Frozen v2 beginner / professional top three | 32.1% / 74.8% | 54.7% / 96.2% | 79.8% / 96.4% |
+| Frozen v2 unrelated requests answered | 9.3% | 9.7% | 2.1% |
+| Frozen v2 complete multi-goal (59 prompts) | 17.0% | 33.9% | 37.3% |
 
-The last row is a regression: "Translate good morning into Italian" now finds a
+Frozen v2 was run once for light mode, for totals only, after everything was
+fixed. It is the fairest row here and shows where the models still earn their
+download: plainly worded requests, and staying silent.
+
+The strict set shows a regression: "Translate good morning into Italian" now finds a
 translation guide, and one arithmetic question gets a weak match.
 
 **Outside tasks** are the 175 requests in [external.jsonl](external.jsonl), from

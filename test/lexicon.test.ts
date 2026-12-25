@@ -50,7 +50,6 @@ const prompts = [
 const bm = index(skills);
 const light = new LightIndex(
   lexicon,
-  skills,
   new Vocabulary(
     encodeVocabulary(
       skills,

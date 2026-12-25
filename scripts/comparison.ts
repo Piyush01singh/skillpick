@@ -371,7 +371,7 @@ export function compareRows(summary: Summary): Row[] {
       "first",
       "Download up to the first search result",
       show(first[0]),
-      `About ${show(first[1])} with \`try\` or \`--light\`, keyword matching only (calculated)`,
+      `About ${show(first[1])} with \`try\` or \`--light\`, without the search models (calculated)`,
       first,
     ),
     measured(

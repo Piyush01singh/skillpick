@@ -192,7 +192,7 @@ it("tries a task without connecting assistants, then uninstalls the cache", asyn
   try {
     const human = await run("try", "keyword1");
     expect(human.stdout).toContain("item-1");
-    expect(human.stdout).toContain("Mode: keyword-only");
+    expect(human.stdout).toContain("Mode: light");
     expect(human.stdout).toContain("already cached, no download");
     expect(human.stdout).toContain("skillpick@latest uninstall");
     expect(human.stdout).toContain("No assistant settings were changed.");

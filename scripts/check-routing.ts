@@ -131,10 +131,8 @@ try {
         await keywords.find(multi, { agent, bash: false }),
       ]) {
         assert.deepEqual(
-          // Light mode may add a third, less certain guide.
-          reply.results
-            .slice(0, reply.engine === "hybrid" ? 3 : 2)
-            .map((x: { name: string }) => x.name),
+          // Both goals lead, in order. A third guide for one of them may follow.
+          reply.results.slice(0, 2).map((x: { name: string }) => x.name),
           ["grafana-dashboards", "github-actions-templates"],
           agent + " " + reply.engine,
         );

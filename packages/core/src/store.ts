@@ -310,6 +310,7 @@ export class Store {
           if (!index) throw Error("Missing chunk index");
           if ("error" in index) throw index.error;
           adaptive = index;
+          adaptive.lexicon = lexicon(runtime);
         }
       }
       if (!model && bm) light = this.light(runtime, bm);
@@ -341,7 +342,6 @@ export class Store {
     if (!words || !fs.existsSync(terms)) return;
     return new LightIndex(
       words,
-      this.data.skills,
       new Vocabulary(fs.readFileSync(terms), this.data.skills),
       bm,
       options.tokenize,

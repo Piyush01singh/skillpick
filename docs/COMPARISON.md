@@ -22,7 +22,7 @@ Skillpick helps you or your assistant choose a skill for a task. You can
 | Search works offline | No: 0 of 10 searches succeeded | Yes, once the catalog is downloaded: 10 of 10 succeeded | **Skillpick** |
 | Finding your private skills by task | 0 of 5 found, because the search covers the public directory. It can install and list private skills | 5 of 5 in the top three after `skillpick scan` | **Skillpick** |
 | Package download | 1.1 MB | 8.5 MB. Searching also needs a catalog, see the next rows | **Vercel Skills** |
-| Download up to the first search result | 1.2 MB | About 24.9 MB with `try` or `--light`, keyword matching only (calculated) | **Vercel Skills** |
+| Download up to the first search result | 1.2 MB | About 24.9 MB with `try` or `--light`, without the search models (calculated) | **Vercel Skills** |
 | Download for the best search quality | 1.2 MB. Its search runs on skills.sh | About 88.0 MB, because the models run on your computer (calculated) | **Vercel Skills** |
 | Assistants supported | 78 documented | 17 configured | **Vercel Skills** |
 | Where skills can come from | Any Git repository you can reach, including private ones, plus web URLs, local folders and npm packages | A fixed catalog of 1,200 skills, public GitHub repositories you import and local skill folders you scan | **Vercel Skills** |
@@ -86,6 +86,26 @@ npx skills add owner/repo
 skillpick scan
 skillpick search --human "describe a task that one of them covers"
 ```
+
+## Other skill routers
+
+These tools also choose a skill for a task. The rows come from their READMEs, read
+on 25 December 2026. None was installed or measured here, so this says what each
+is for, not which one picks better.
+
+| | Skillpick | [SkillRoute](https://github.com/jestatsio/skillroute) | [skill-router](https://github.com/hussi9/skill-router) | [SkillRouter](https://github.com/zhengyanzhao1997/SkillRouter) |
+| --- | --- | --- | --- | --- |
+| What it searches | A signed catalog of 1,200 skills, plus your own | Your own skill folders, after you index them | The skills installed in Claude Code | A research pool of about 80,000 skills |
+| When it acts | When the assistant calls it over MCP, or from the command line | The same | On every prompt, through Claude Code hooks, before the first action | From evaluation scripts |
+| How it ranks | Word vectors and keywords, plus two small local models in full mode | Several backends, by default local tokens in one SQLite file | Local index. With an API key, a hosted model chooses | Two local models with 0.6 billion parameters each |
+| Prompt leaves the computer | No | No with the default backend | Only if you set an API key | No |
+| Needs | Node.js 20 | Node.js 20 and uv, or Python 3.11 | Claude Code and Python 3 | Python and room for both models |
+| Install as a plugin | Claude Code, Codex | Claude Code, Codex | Claude Code | No |
+| Better than Skillpick at | | Showing evidence for each match, asking a question when unsure, a visual map | Acting without being asked, and making the assistant follow the choice | Very large collections |
+
+Choose Skillpick when you want skills you do not have yet, or one search across
+many assistants. If you only use Claude Code and want routing on every prompt,
+skill-router does that and Skillpick does not.
 
 ## Method
 

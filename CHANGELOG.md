@@ -7,10 +7,12 @@
 - Light mode (`try`, `--light`, or no models) now searches by meaning with a
   2.3 MB table inside the npm package. No extra download and no model runs. On
   175 outside tasks the right guide is in the top three for 96%, up from 49%.
-  It answers 1.3% of everyday questions no guide is for, down from 9.3%. See
+  On the frozen test set it rose from 53% to 75%. It answers 1.3% of everyday questions no guide is for, down from 9.3%. See
   [the measurements](benchmarks/ROUTING.md#light-mode).
 - Private skills are found by meaning too, not only by shared words. With 30
   private skills, the right one comes first for 81% of requests, up from 62%.
+- Full mode uses the same table for longer requests. The first pick is right for
+  86% of the outside tasks, up from 84%.
 - Every result carries an `about` line in the guide's own words, so an assistant
   can check a pick before loading it.
 - Plugins for Claude Code and Codex, installed from this repository. See

@@ -11,6 +11,7 @@ import {
   type CandidateSignals,
 } from "../packages/core/src/ranker";
 
+
 const shipped = readFileSync("packages/core/ranker.json", "utf8");
 const signal = (o: Partial<CandidateSignals>): CandidateSignals => ({
   score: 0.8,
@@ -97,6 +98,14 @@ test("the detailed score weighs the retrieval signals together", () => {
   expect(order.map(([, i]) => i)).toEqual([1, 0, 2]);
   expect(order.reduce((sum, [p]) => sum + p, 0)).toBeCloseTo(1);
   expect(weak).toBe(false);
+});
+
+test("word vectors order close guides but cannot make a distant one count", () => {
+  const near = signal({ intent: 0.7 });
+  const { order } = rankDetailed([near, { ...near, meaning: 0.6 }], 9);
+  expect(order[0][1]).toBe(1);
+  const far = signal({ intent: 0.5, dense: 0.5, header: 0.45, support: 0, best: 0 });
+  expect(rankDetailed([{ ...far, meaning: 1 }], 14).weak).toBe(true);
 });
 
 test("a detailed request with only distant guides is reported as weak", () => {

@@ -24,7 +24,6 @@ const data = JSON.parse(
 );
 const light = new LightIndex(
   new Lexicon(readFileSync("packages/core/lexicon.bin")),
-  skills,
   new Vocabulary(readFileSync("packages/core/vocabulary.bin"), all),
   index(all),
   options.tokenize,
