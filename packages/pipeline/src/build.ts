@@ -1,3 +1,4 @@
+import { version } from "../../../package.json";
 import {
   existsSync,
   readdirSync,
@@ -539,7 +540,7 @@ export async function build(
   );
   atomic(
     join(out, "manifest.json"),
-    JSON.stringify({ schema: 1, version: "1.0.0", files: manifest }),
+    JSON.stringify({ schema: 1, version, files: manifest }),
   );
   rmSync(join(base, "build"), { recursive: true, force: true });
   renameSync(out, join(base, "build"));
