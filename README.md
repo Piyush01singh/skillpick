@@ -10,6 +10,8 @@
 searches a signed catalog of 1,200 skills, and your own, on your computer. Use
 it from the command line or connect it to your assistant over MCP.
 
+**Watch Skillpick in action** · [Playwright testing](https://skillpick-site.vercel.app/demos/playwright.mp4) · [Stripe payments and Vercel deployment](https://skillpick-site.vercel.app/demos/stripe.mp4) · [GitHub Actions CI/CD](https://skillpick-site.vercel.app/demos/actions.mp4)
+
 ```sh
 npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"
 ```
