@@ -87,6 +87,42 @@ skillpick scan
 skillpick search --human "describe a task that one of them covers"
 ```
 
+## Do you need either?
+
+Not always. Assistants already choose among the skills you have installed. Claude
+Code puts every skill's name in front of the model, and
+[starts dropping descriptions](https://code.claude.com/docs/en/skills) when the
+list passes 1% of the context window. With a handful of skills you know well,
+install them and stop there.
+
+Research on whether skills help points both ways:
+
+- [SkillsBench](https://arxiv.org/abs/2602.12670) measured pass rates rising from
+  33.9% to 50.5% with hand-picked skills. A later
+  [audit](https://arxiv.org/abs/2611.33943) lowered the average gain slightly and
+  still found it real.
+- When agents had to find skills themselves among 34,000,
+  [the gain shrank](https://arxiv.org/abs/2604.04323), in the hardest settings
+  to almost nothing.
+
+So the choice of skill matters, and a wrong one is not free. Neither study tested
+Skillpick or Vercel Skills.
+
+## Where the skills come from
+
+An assistant acts on a skill's text, so its source matters. In December 2026
+[malicious copies of popular skills](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh)
+reached the Hot and Trending lists on skills.sh. Vercel removed one group of
+sources and was still investigating others when this page was written. Compare the
+owner and repository before you install.
+
+Skillpick's catalog is a fixed list of 43 GitHub repositories, each pinned to one
+commit and covered by the release signature. New repositories cannot add
+themselves, and a later change to a listed one does not reach you until the
+catalog is rebuilt. That is a smaller target, not a guarantee: the skills are
+checked by static rules, not audited by a person. `skillpick add` accepts any
+public repository, so the same care applies there.
+
 ## Other skill routers
 
 These tools also choose a skill for a task. The rows come from their READMEs, read
