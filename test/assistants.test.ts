@@ -305,6 +305,15 @@ it("reports assistants the telemetry collector does not know as unknown", async 
   ]);
 });
 
+it("leaves no empty skill folders behind, and keeps the user's own", () => {
+  run(["cursor"]);
+  const skills = adapter("cursor", f.dir).skillsDir();
+  atomic(join(skills, "mine/SKILL.md"), "my skill");
+  expect(readdirSync(skills)).toContain("skillpick-router");
+  run([], true);
+  expect(readdirSync(skills)).toEqual(["mine"]);
+});
+
 describe("an entry the assistant or user added settings to", () => {
   const path = (id: Agent) => adapter(id, f.dir).mcpConfig();
   const edit = (id: Agent, key: string, value: unknown) => {

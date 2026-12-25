@@ -186,6 +186,7 @@ export function guideForBrief(
     if (auth) return auth;
   }
   if (
+    /\b(?:sites?|websites?|web\s*pages?|pages?|homepages?|landing\s+pages?)\b.{0,30}(?:\bload(?:s|ing)?\b.{0,12}\b(?:fast(?:er)?|quick(?:er|ly)|slow(?:er|ly)?)|\bfaster(?!\s+than))\b/.test(q) ||
     /\b(?:loads?\s+too\s+slowly|load\s+under\s+one\s+second|core\s+web\s+vitals|largest\s+contentful\s+paint|initial\s+page\s+load|bundle\s+size|layout\s+shift|time\s+to\s+first\s+byte|render[- ]blocking|cache\s+static\s+assets)\b/.test(q)
   ) {
     const perf = selectGeneral(

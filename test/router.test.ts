@@ -3,6 +3,7 @@ import fc from "fast-check";
 import { agents } from "../packages/core/src/schema";
 import { Router, rrf, cosine, stack } from "../packages/core/src/router";
 import { fixtures as f } from "./fixtures/catalog";
+import { guideForBrief } from "../packages/core/src/brief";
 it("deterministic and cached", async () => {
   await fc.assert(
     fc.asyncProperty(fc.integer({ min: 0, max: 29 }), async (n) => {
@@ -659,4 +660,40 @@ it("does not substitute a narrow specialist for a plain request", async () => {
       (await router.find(task)).results.map((x) => x.name),
       task,
     ).toEqual([skills[index].name]);
+});
+
+it("answers an English request with the English copy of a translated guide", async () => {
+  const source = (path: string) => ({ ...f[0].source, path });
+  const english = { ...f[0], source: source("skills/a") };
+  const spanish = {
+    ...f[0],
+    id: f[0].id + "-2",
+    description: "keyword0 zorro guía",
+    source: source("docs/es/skills/a"),
+  };
+  const router = new Router([spanish, english, ...f.slice(1)]);
+  const first = async (q: string, c = {}) =>
+    (await router.find(q, c)).results[0]?.id;
+  expect(await first("keyword0 zorro")).toBe(english.id);
+  expect(await first("keyword0 zorro", { force: spanish.id })).toBe(spanish.id);
+  expect(await first("keyword0 zorro", { blocked: [english.id] })).toBe(
+    spanish.id,
+  );
+});
+it("treats a slow site as a performance task, not a design task", () => {
+  const skills = ["performance-optimization", "frontend-design"].map(
+    (name, i) => ({ ...f[i], name }),
+  );
+  const guide = (q: string) => guideForBrief(skills, q, () => true)?.skill.name;
+  for (const q of [
+    "make my site load faster",
+    "make my website faster",
+    "my homepage loads slowly",
+  ])
+    expect(guide(q)).toBe("performance-optimization");
+  for (const q of [
+    "build a fast landing page for my cafe",
+    "build me a website faster than an agency would",
+  ])
+    expect(guide(q)).toBe("frontend-design");
 });

@@ -4,12 +4,13 @@ import { isDeepStrictEqual } from "node:util";
 import {
   existsSync,
   lstatSync,
+  rmdirSync,
   rmSync,
   mkdirSync,
   accessSync,
   constants,
 } from "node:fs";
-import { join, dirname, resolve, relative, isAbsolute } from "node:path";
+import { join, dirname, resolve, relative, isAbsolute, sep } from "node:path";
 import { homedir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { lockSync } from "proper-lockfile";
@@ -323,6 +324,18 @@ function linked(path: string, base: string) {
     if (lstatSync(p).isSymbolicLink()) return true;
   return false;
 }
+// Removes the folders a deleted skill leaves empty, never the skills folder
+// itself or a folder that still holds anything.
+function prune(dir: string, root: string) {
+  while (dir.startsWith(root + sep)) {
+    try {
+      rmdirSync(dir);
+    } catch {
+      return;
+    }
+    dir = dirname(dir);
+  }
+}
 export function install(
   ids: Agent[],
   db: Store | undefined,
@@ -492,6 +505,11 @@ export function install(
       } catch (e) {
         recover();
         throw e;
+      }
+      for (const id of selected) {
+        const root = adapter(id, base).skillsDir();
+        for (const [p, data] of changes)
+          if (data === null) prune(dirname(p), root);
       }
     }
     return { changed, hints };

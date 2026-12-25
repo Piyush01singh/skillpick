@@ -23,6 +23,11 @@
 
 ### Fixed
 
+- "Make my site load faster" leads with a performance guide, not a design guide.
+- An English request gets the English copy of a guide that is also translated.
+- `suggest_tools` answers topics such as "database" and "testing", not only the
+  names of tools.
+- `uninstall` removes the empty skill folders it used to leave behind.
 - Private skills matched "invoice" but not "invoices", and other words that end
   in "e".
 

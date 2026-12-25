@@ -40,4 +40,11 @@ it("keeps 80 unique tools and distinguishes Git, GitHub and remote integrations"
   expect(cards(list, "EGM")[0].already_installed).toBe("Verify in the host");
   expect(cards(list, "Google Drive")[0].needs_account).toBe(true);
   expect(cards(list, "Linear")[0].setup.codex).toContain("readonly");
+  // Topics that name no tool match what the tools say they do.
+  const names = (topic: string) => cards(list, topic).map((t) => t.name);
+  expect(names("database")).toContain("Postgres");
+  expect(names("testing")).toContain("Vitest");
+  expect(names("browser automation")).toEqual(["agent-browser"]);
+  expect(names("python linter")).toEqual(["Ruff"]);
+  expect(names("sourdough recipe")).toEqual([]);
 });

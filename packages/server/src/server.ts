@@ -11,6 +11,7 @@ import {
 import { z } from "zod";
 import { parseDocument } from "yaml";
 import { linked, label, brief } from "../../core/src/tiers";
+import { informative, tokens } from "../../core/src/evidence";
 import { join, delimiter } from "node:path";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 
@@ -135,6 +136,26 @@ export function fit<
   while (out.results.length && over(out)) out.results.pop();
   return out;
 }
+// "database" or "testing" names no tool, so compare it with what each one says
+// it does. Keep those that share the most words, and put the ones with the
+// shortest summary first: they do little else.
+function described(list: ToolRecord[], topic: string) {
+  const asked = [...new Set(tokens(topic).filter(informative))];
+  const found = list.map((t) => {
+    const words = tokens(t.name + " " + t.summary);
+    return {
+      t,
+      hits: asked.filter((w) => words.includes(w)).length,
+      size: words.length,
+    };
+  });
+  const most = Math.max(1, ...found.map((x) => x.hits));
+  return found
+    .filter((x) => x.hits === most)
+    .sort((a, b) => a.size - b.size)
+    .slice(0, 3)
+    .map((x) => x.t);
+}
 export function cards(list: ToolRecord[], topic: string) {
   const os =
     process.platform === "win32"
@@ -142,18 +163,17 @@ export function cards(list: ToolRecord[], topic: string) {
       : process.platform === "darwin"
         ? "mac"
         : "linux";
-  return list
-    .filter(
-      (t) =>
-        [t.name, t.id, ...t.suggest_when.asked_topics].some((w) =>
-          (
-            " " +
-            topic.toLowerCase().replace(/[^a-z0-9]+/g, " ") +
-            " "
-          ).includes(" " + w.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "),
-        ) || !topic,
-    )
-    .slice(0, 5)
+  const named = list.filter(
+    (t) =>
+      [t.name, t.id, ...t.suggest_when.asked_topics].some((w) =>
+        (
+          " " +
+          topic.toLowerCase().replace(/[^a-z0-9]+/g, " ") +
+          " "
+        ).includes(" " + w.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "),
+      ) || !topic,
+  );
+  return (named.length ? named.slice(0, 5) : described(list, topic))
     .map((t) => {
       const exe = t.detect.command.split(" ")[0];
       const found =
