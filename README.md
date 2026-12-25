@@ -13,12 +13,14 @@ $ skillpick search --human "Add Stripe payments and deploy to Vercel"
 3 skills
 
 1. deploy-to-vercel
+   Deploy applications and websites to Vercel.
    Matches deploy, vercel
    vercel-labs/agent-skills/deploy-to-vercel
    Link only. Opening may require network access.
    Warning: review before running scripts
 
 2. stripe-integration
+   Implement Stripe payment processing for robust, PCI-compliant payment flows including checkout, subscriptions, and…
    Matches stripe, payments
    wshobson/agents/stripe-integration
 ...
