@@ -1,3 +1,4 @@
+import { fit } from "../packages/server/src/fit";
 import { checkPrivateSet, checkTrainingOverlap } from "./independence";
 import {
   metrics,
@@ -56,7 +57,14 @@ try {
   let coldMs = 0,
     maxTokens = 0,
     answered = 0;
-  const accuracy = await metrics(router, positives, negatives, (reply, ms) => {
+  // Score only the recommendations that reach the MCP client.
+  const client = {
+    skills: router.skills,
+    async find(query: string) {
+      return fit(await router.find(query), (text) => encode(text).length);
+    },
+  };
+  const accuracy = await metrics(client, positives, negatives, (reply, ms) => {
     assert.equal(reply.engine, "hybrid");
     if (coldMs === 0) coldMs = performance.now() - start;
     else times.push(ms);

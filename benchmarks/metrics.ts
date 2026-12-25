@@ -34,7 +34,7 @@ export function validateSets(
 }
 
 export async function metrics(
-  r: Router,
+  r: Pick<Router, "skills" | "find">,
   g: Golden[],
   n: Negative[],
   observe?: (reply: Awaited<ReturnType<Router["find"]>>, ms: number) => void,

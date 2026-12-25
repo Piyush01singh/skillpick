@@ -10,7 +10,8 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { parseDocument } from "yaml";
-import { linked, label, brief } from "../../core/src/tiers";
+import { fit } from "./fit";
+import { linked, label } from "../../core/src/tiers";
 import { informative, tokens } from "../../core/src/evidence";
 import { join, delimiter } from "node:path";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
@@ -107,35 +108,7 @@ export const tools = defs.map(([name, properties, required]) => ({
     additionalProperties: false,
   },
 }));
-// Keep a reply within 300 tokens. The result id already names the source
-// repository, so repeat fields go first, then the summaries get shorter. A
-// recommendation is dropped last.
-export function fit<
-  T extends {
-    results: { source?: string; about?: string }[];
-    uncovered?: string[];
-  },
->(reply: T, count: (text: string) => number): T {
-  const over = (r: T) => count(JSON.stringify(r)) > 300;
-  let out = reply;
-  if (over(out))
-    out = { ...out, results: out.results.map(({ source: _, ...x }) => x) };
-  for (const length of [90, 60])
-    if (over(out))
-      out = {
-        ...out,
-        results: out.results.map((x) =>
-          x.about ? { ...x, about: brief(x.about, length) } : x,
-        ),
-      };
-  if (over(out) && out.uncovered)
-    out = { ...out, uncovered: out.uncovered.map((x) => x.slice(0, 32)) };
-  if (over(out))
-    out = { ...out, results: out.results.map(({ about: _, ...x }) => x) };
-  out = { ...out, results: [...out.results] };
-  while (out.results.length && over(out)) out.results.pop();
-  return out;
-}
+export { fit };
 // "database" or "testing" names no tool, so compare it with what each one says
 // it does. Keep those that share the most words, and put the ones with the
 // shortest summary first: they do little else.
