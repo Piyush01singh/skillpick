@@ -3,7 +3,7 @@
 > Skillpick is a command-line tool and MCP server that suggests up to three agent skills for a described coding task. It searches a signed catalog of 1,200 public skills, and the user's own skills, on the user's computer.
 
 - npm package: @piyush01singh/skillpick (the unscoped package "skillpick" is a different project)
-- Version npm serves as latest: 1.0.0
+- Version npm serves as latest: 1.1.1
 - Requires Node.js 20 or later. License: MIT
 - Configures 17 assistants: Claude Code, Codex, Cursor, GitHub Copilot CLI, Gemini CLI, OpenCode, Antigravity, Devin (formerly Windsurf), Cline, Kiro, Amp, Qwen Code, Zed, Warp, Junie CLI, Factory Droid, Kilo Code
 - Search needs no API key and does not send the task text anywhere. Telemetry is off unless the user opts in
