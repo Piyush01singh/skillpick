@@ -14,6 +14,8 @@
 export interface CandidateSignals {
   score: number;
   header: number;
+  // Closeness by word vectors, 0 without them. Used by rankDetailed only.
+  meaning?: number;
   dense: number;
   first: number;
   best: number;
@@ -246,6 +248,7 @@ export const detailed = {
   header: 0.2,
   support: 0.025,
   best: 0.27,
+  meaning: 0.5,
   // Turns score differences into probabilities.
   scale: 26.7,
   // Lead, in the same scaled units, needed to replace the cascade's pick.
@@ -268,8 +271,12 @@ export function rankDetailed(list: CandidateSignals[], terms: number) {
       (detailed.support * c.support) / Math.sqrt(Math.max(1, terms)) +
       detailed.best * c.best,
   );
+  // Word vectors help order the guides. Whether any is close enough is still
+  // decided without them, on the scale the floor was chosen for.
   const { probabilities } = softmax(
-    scores.map((x) => x * detailed.scale),
+    scores.map(
+      (x, i) => (x + detailed.meaning * (list[i].meaning ?? 0)) * detailed.scale,
+    ),
     -Infinity,
   );
   return {

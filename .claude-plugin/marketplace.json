@@ -1,0 +1,16 @@
+{
+  "name": "skillpick",
+  "description": "Skillpick: find the right skill for a task in a local catalog of 1,200",
+  "owner": {
+    "name": "Piyush Singh",
+    "url": "https://github.com/Piyush01singh"
+  },
+  "plugins": [
+    {
+      "name": "skillpick",
+      "source": "./plugins/skillpick",
+      "description": "Finds and loads the right skill for the current task from a local catalog of 1,200",
+      "category": "productivity"
+    }
+  ]
+}

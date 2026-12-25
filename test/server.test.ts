@@ -4,11 +4,15 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { read, guarded, sanitize } from "../packages/core/src/store";
 import { encode } from "gpt-tokenizer";
-import { tools } from "../packages/server/src/server";
+import { fit, tools } from "../packages/server/src/server";
+import { explain } from "../packages/server/src/errors";
 import fc from "fast-check";
 it("budget and guards", () => {
   expect(tools.every((tool) => tool.description.trim())).toBe(true);
-  const tokens = encode(JSON.stringify(tools)).length;
+  // Hosts keep annotations for their own approval rules, so count what a model
+  // is shown.
+  const shown = tools.map(({ annotations: _, ...tool }) => tool);
+  const tokens = encode(JSON.stringify(shown)).length;
   expect(tokens).toBeLessThanOrEqual(400);
   expect(
     tokens + encode(read("router-skill/SKILL.md")).length,
@@ -19,6 +23,44 @@ it("budget and guards", () => {
       expect(() => guarded(".", "../" + s)).toThrow();
     }),
   );
+});
+it("tells hosts which tools only read", () => {
+  const writes = tools.filter((t) => !t.annotations.readOnlyHint);
+  expect(writes.map((t) => t.name)).toEqual(["skill_feedback"]);
+  expect(tools.every((t) => t.annotations.destructiveHint === false)).toBe(
+    true,
+  );
+});
+it("shortens summaries before it drops a recommendation", () => {
+  const words = (text: string) => text.split(/[\s,:]+/).length * 2;
+  const result = (n: number) => ({
+    id: "owner/repo/skill-" + n,
+    source: "owner/repo",
+    about: "word ".repeat(20).trim(),
+  });
+  const reply = { results: [1, 2, 3].map(result) };
+  const small = fit(reply, words);
+  expect(small).toEqual(reply);
+  const tight = fit(reply, (text) => text.length + 40);
+  expect(tight.results).toHaveLength(3);
+  expect(tight.results[0]).not.toHaveProperty("source");
+  expect(
+    encode(JSON.stringify(fit(reply, (t) => encode(t).length))).length,
+  ).toBeLessThanOrEqual(300);
+});
+it("explains what to do next without repeating the input", async () => {
+  expect(explain(new Error("Unknown or disabled skill"))).toContain(
+    "find_skills",
+  );
+  expect(explain(new Error("Corrupt index."))).toContain("skillpick update");
+  expect(explain(new Error("/home/me/secret failed"))).not.toContain("secret");
+  expect(explain(undefined)).toContain("doctor");
+  const missing = Object.assign(new Error("ENOENT"), {
+    code: "ENOENT",
+    path: "/home/me/.skillpick/current",
+  });
+  expect(explain(missing)).toContain("npx -y @piyush01singh/skillpick@latest");
+  expect(explain(missing)).not.toContain("/home/me");
 });
 it("stdio protocol", async () => {
   const f = fake();
@@ -93,10 +135,22 @@ it("stdio protocol", async () => {
       skill_feedback: { id, outcome: "helped" },
     }))
       expect((await call(name, args)).isError).toBeFalsy();
-    expect((await call("read_skill_file", { id, path: "../" })).isError).toBe(
-      true,
+    const fail = async (name: string, args: any) => {
+      const reply = await call(name, args);
+      expect(reply.isError).toBe(true);
+      return reply.content[0].text as string;
+    };
+    expect(await fail("read_skill_file", { id, path: "../" })).toContain(
+      "no such file",
     );
-    expect((await call("find_skills", {})).isError).toBe(true);
+    expect(await fail("find_skills", {})).toContain("at task");
+    expect(await fail("load_skill", { id: "a/b/missing" })).toContain(
+      "find_skills",
+    );
+    // A wrong value is named by its argument and never sent back.
+    expect(
+      await fail("find_skills", { task: "x", context: { intents: secret } }),
+    ).not.toContain(secret);
   } finally {
     p.kill();
     f.cleanup();

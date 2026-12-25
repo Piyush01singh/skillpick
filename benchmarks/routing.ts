@@ -2,7 +2,7 @@ import { checkTrainingOverlap } from "./independence";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Store } from "../packages/core/src/store";
-import { Router, sha } from "../packages/core/src/router";
+import { sha } from "../packages/core/src/router";
 import { validateSets, metrics } from "./metrics";
 
 const data = readFileSync("benchmarks/routing.jsonl", "utf8");
@@ -35,7 +35,7 @@ const variants = [
   (t: string) => "Please walk me through this step by step: " + t,
 ];
 const stress = process.argv.includes("--stress");
-const keyword = process.argv.includes("--keyword");
+const light = process.argv.includes("--light");
 const suite = stress ? variants.slice(1) : variants.slice(0, 1);
 const expand = <T extends { task: string }>(items: T[]) =>
   suite.flatMap((fn) => items.map((x) => ({ ...x, task: fn(x.task) })));
@@ -44,10 +44,8 @@ const { positives, negatives } = validateSets(
   expand(base.positives),
   expand(base.negatives),
 );
-const { router, model } = keyword
-  ? { router: new Router(store.data.skills), model: undefined }
-  : await store.router(resolve("dist"));
-if (!keyword && !model) throw Error("Models required for hybrid evaluation");
+const { router, model } = await store.router(resolve("dist"), { light });
+if (!light && !model) throw Error("Models required for hybrid evaluation");
 let answers = 0;
 const times: number[] = [];
 try {
@@ -62,7 +60,7 @@ try {
       suite: sha(data),
       catalog: sha(readFileSync("catalog/build/catalog.json")),
       stress,
-      keyword,
+      light,
       positives: positives.length,
       negatives: negatives.length,
       answers,

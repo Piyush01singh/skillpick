@@ -50,8 +50,11 @@ current project and `skillpick pin <name>` prefers it. For `use`, `pin` and
 `off`, a name that also exists in the public catalog refers to the public
 skill; use the `local/...` id for yours.
 
-Private matching is keyword based, so describe the task with words from the
-skill's name or description. It does not use the semantic models.
+Private skills are found by meaning as well as by shared words, in both light and
+full mode. The comparison runs on your computer from each skill's name and
+description. It does not read the skill's body, so a clear description helps. In
+[a test with 30 private skills](../benchmarks/ROUTING.md#private-skills) the right
+one came first for 81% of requests, up from 62% with keywords alone.
 
 ## Import
 

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { formatSearch } from "../packages/cli/src/format";
+import { brief } from "../packages/core/src/tiers";
 import { fake } from "./fixtures/home";
 import { execa } from "execa";
 import { resolve } from "node:path";
@@ -35,6 +36,16 @@ it("retains reasons, link and safety information without terminal controls", () 
   expect(
     formatSearch({ engine: "keyword-only", results: [], tip: "Requires Bash" }),
   ).toContain("Requires Bash");
+});
+
+it("shows what a guide is for in one line", () => {
+  expect(brief("Builds accessible forms for the web. Use when asked.")).toBe(
+    "Builds accessible forms for the web.",
+  );
+  const long = brief("alpha beta gamma, ".repeat(20), 50);
+  expect(long.length).toBeLessThanOrEqual(50);
+  expect(long).toMatch(/[a-z]\u2026$/);
+  expect(brief("x".repeat(300), 50).length).toBeLessThanOrEqual(50);
 });
 
 it("leaves default output intact and gives JSON precedence", async () => {

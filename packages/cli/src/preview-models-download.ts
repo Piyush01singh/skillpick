@@ -37,7 +37,7 @@ export async function fetchPreviewModels(root: string) {
     }
   } catch {
     console.error(
-      "Could not finish verified model downloads. Keyword search is available. Run skillpick update to retry.",
+      "Could not finish verified model downloads. Light search is available. Run skillpick update to retry.",
     );
   }
 }

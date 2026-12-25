@@ -11,3 +11,4 @@ catalog/models/
 **/clones/
 **/.cache/
 **/cache/
+plugins/skillpick/skills/

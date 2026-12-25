@@ -3,7 +3,7 @@
 // generated in-repo suites. It never opens benchmarks/frozen or the
 // catalog-holdout slot, and its numbers are not accuracy claims.
 //
-// Usage: tsx benchmarks/dev.ts [slot0|slot2|composed|public|generated ...]
+// Usage: tsx benchmarks/dev.ts [--light] [slot0|slot2|composed|public|generated ...]
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { Store } from "../packages/core/src/store";
@@ -82,8 +82,9 @@ const groups: Record<string, () => Record<string, Row[]>> = {
   }),
 };
 const chosen = process.argv.slice(2).filter((x) => x in groups);
-const { router, model } = await store.router(resolve("dist"));
-if (!model) throw Error("Hybrid models required");
+const light = process.argv.includes("--light");
+const { router, model } = await store.router(resolve("dist"), { light });
+if (!light && !model) throw Error("Hybrid models required");
 const pct = (a: number, b: number) => +((100 * a) / Math.max(1, b)).toFixed(2);
 try {
   for (const group of chosen.length ? chosen : Object.keys(groups))
@@ -148,5 +149,5 @@ try {
       );
     }
 } finally {
-  await model.close();
+  await model?.close();
 }

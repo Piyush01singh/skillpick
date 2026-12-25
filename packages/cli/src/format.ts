@@ -22,6 +22,7 @@ export function formatSearch(reply: {
     lines.push(
       "",
       hit.order + ". " + plain(hit.name),
+      ...(hit.about ? ["   " + plain(hit.about)] : []),
       "   " + plain(hit.why),
       "   " + plain(hit.id),
     );
@@ -69,7 +70,7 @@ export function formatTry(
       ")",
     result.engine === "hybrid"
       ? "Mode: hybrid (keyword search and local models)"
-      : "Mode: keyword-only (no models downloaded)",
+      : "Mode: light (keywords and a word table, no models downloaded)",
     "Cached: " +
       cache.path +
       " (" +

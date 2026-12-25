@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "skillpick": {
+      "command": "npx",
+      "args": ["-y", "@piyush01singh/skillpick@1", "serve"]
+    }
+  }
+}

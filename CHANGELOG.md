@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Light mode (`try`, `--light`, or no models) now searches by meaning with a
+  2.3 MB table inside the npm package. No extra download and no model runs. On
+  175 outside tasks the right guide is in the top three for 96%, up from 49%.
+  On the frozen test set it rose from 53% to 75%. It answers 1.3% of everyday questions no guide is for, down from 9.3%. See
+  [the measurements](benchmarks/ROUTING.md#light-mode).
+- Private skills are found by meaning too, not only by shared words. With 30
+  private skills, the right one comes first for 81% of requests, up from 62%.
+- Full mode uses the same table for longer requests. The first pick is right for
+  86% of the outside tasks, up from 84%.
+- Every result carries an `about` line in the guide's own words, so an assistant
+  can check a pick before loading it.
+- Plugins for Claude Code and Codex, installed from this repository. See
+  [setup](docs/SETUP.md#plugins-for-claude-code-and-codex).
+- MCP tools say whether they only read, and errors explain the next step.
+- Two tests with outside data: `pnpm benchmark:external` and
+  `pnpm benchmark:everyday`.
+
+### Fixed
+
+- Private skills matched "invoice" but not "invoices", and other words that end
+  in "e".
+
 ## 1.0.0
 
 First stable release. To move from a preview, read [Migration](docs/MIGRATION.md).

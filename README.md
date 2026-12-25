@@ -13,12 +13,14 @@ $ skillpick search --human "Add Stripe payments and deploy to Vercel"
 3 skills
 
 1. deploy-to-vercel
+   Deploy applications and websites to Vercel.
    Matches deploy, vercel
    vercel-labs/agent-skills/deploy-to-vercel
    Link only. Opening may require network access.
    Warning: review before running scripts
 
 2. stripe-integration
+   Implement Stripe payment processing for robust, PCI-compliant payment flows including checkout, subscriptions, and…
    Matches stripe, payments
    wshobson/agents/stripe-integration
 ...
@@ -50,10 +52,27 @@ skillpick search --human "Create a GitHub Actions workflow for CI and CD"
 ```
 
 `setup` verifies the catalog, lists every file it would change and asks before
-writing. Semantic search downloads about 80 MB in all; `--light` stays at 16 MB and
-uses keyword matching.
+writing. The full models download about 80 MB in all. `--light` stays at 16 MB and
+searches with [a small word table](benchmarks/ROUTING.md#light-mode) instead.
 
 ## Connect your assistant
+
+**Claude Code**, as a plugin (2.1.275 or later):
+
+```text
+/plugin install skillpick --marketplace Piyush01singh/skillpick
+```
+
+**Codex**, as a plugin:
+
+```sh
+codex plugin marketplace add Piyush01singh/skillpick
+codex plugin add skillpick@skillpick
+```
+
+Either one adds the search tools and the router skill. The first search asks you to
+download the catalog. For these and 15 other assistants you can use `setup`, which
+also starts faster, instead of a plugin:
 
 ```sh
 skillpick setup --dry-run --agent claude-code codex
@@ -87,7 +106,8 @@ Private skills stay on your machine. See
 
 [Vercel Skills](https://github.com/vercel-labs/skills) (`npx skills`) installs
 and updates skills. Skillpick helps choose one for a task.
-[They work together](docs/COMPARISON.md#use-both).
+[They work together](docs/COMPARISON.md#use-both). Other tools also choose skills:
+see [other skill routers](docs/COMPARISON.md#other-skill-routers).
 
 <!-- comparison:short -->
 

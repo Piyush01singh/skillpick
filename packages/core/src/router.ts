@@ -1,10 +1,11 @@
 import { guideForBrief } from "./brief";
 import { decompose, isVague, plainLanguage } from "./decompose";
 import type { AdaptiveIndex } from "./adaptive";
+import type { LightIndex, Ranked } from "./lexicon";
 import { EvidenceIndex, informative, normalizeQuery } from "./evidence";
 import { CapabilityIndex } from "./capabilities";
 import { isDetailed } from "./ranker";
-import { label, visible, priority } from "./tiers";
+import { brief as summary, label, visible, priority } from "./tiers";
 import MiniSearch from "minisearch";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
@@ -113,6 +114,8 @@ export type Match = ReturnType<typeof label> & {
   id: string;
   name: string;
   source?: string;
+  // What the guide is for, in its author's words.
+  about?: string;
   why: string;
   confidence: number;
   order: number;
@@ -192,6 +195,7 @@ export class Router {
     private research = () => false,
     private rerankLimit = 20,
     readonly adaptive?: AdaptiveIndex,
+    private light?: LightIndex,
   ) {
     this.byId = new Map(skills.map((s) => [s.id, s]));
     this.evidence = adaptive?.evidence ?? new EvidenceIndex(skills);
@@ -304,10 +308,14 @@ export class Router {
       const answeredParts = replies.filter((r) => r.results.length > 0).length;
       const firstPart = replies.find((r) => r.results.length);
       const whole = full?.certainty ?? 0;
+      // Light confidences sit close together, so a request that says "then"
+      // keeps its own order.
+      const steps = !!this.light && /\bthen\b/.test(q);
       if (
         !listed &&
         full?.results[0] &&
         ((parts.length === 2 &&
+          !steps &&
           full.results[0].confidence >= maxPartConf - 0.08) ||
           (parts.length >= 3 &&
             answeredParts < 3 &&
@@ -381,7 +389,10 @@ export class Router {
   // good default, but it cannot see the rest of the request: let a specific
   // guide the ranker is sure about lead, and fill the open slots.
   private withBrief(pick: Match, found: Searched, detail: boolean): Searched {
+    // Light search is often sure about one word ("a pet grooming website"), so
+    // there only a detailed request may move the general guide.
     const lead =
+      (detail || !this.light) &&
       (found.certainty ?? 0) >= (detail ? DETAILED_OVERRIDE : BRIEF_OVERRIDE);
     const picks = [pick];
     for (const [i, x] of found.results.entries()) {
@@ -400,6 +411,21 @@ export class Router {
       engine: found.engine,
       certainty: lead ? found.certainty : BRIEF_OVERRIDE,
     };
+  }
+
+  // Light search has no exact-name rule of its own. A guide the request names
+  // leads, even when the rest of the request points elsewhere.
+  private keepNamed(
+    ranked: Ranked,
+    matches: { id: string; relevance: number }[],
+  ) {
+    const named = matches.find((m) => m.relevance === 1);
+    if (!named) return;
+    ranked.delete(named.id);
+    const rest = [...ranked];
+    ranked.clear();
+    ranked.set(named.id, 0.99);
+    for (const [id, value] of rest) ranked.set(id, Math.min(value, 0.98));
   }
 
   private compatiblePair(a: string, b: string) {
@@ -460,6 +486,8 @@ export class Router {
         ),
     );
     const adaptive = hybrid && !c.force ? this.adaptive : undefined;
+    // Without the models, word vectors still search by meaning.
+    const light = !hybrid && !c.force ? this.light : undefined;
     const compatible = (s: SkillRecord | undefined): s is SkillRecord =>
       !!s &&
       visible(s, enabled) &&
@@ -476,7 +504,7 @@ export class Router {
     const brief =
       briefs && !c.force ? guideForBrief(this.skills, q, allowed) : undefined;
     const lexical =
-      terms.size && !adaptive && !brief
+      terms.size && !adaptive && !light && !brief
         ? this.bm
             .search([...terms].join(" "), {
               boost: { name: 3, description: 2 },
@@ -494,7 +522,10 @@ export class Router {
             })
         : [];
     let dense: string[] = [];
-    let ranked: Awaited<ReturnType<AdaptiveIndex["rerank"]>> | undefined;
+    let ranked:
+      | Awaited<ReturnType<AdaptiveIndex["rerank"]>>
+      | Ranked
+      | undefined;
     if (hybrid && terms.size && !brief) {
       const semantic =
         c.task_type && !c.force ? q + " (" + c.task_type.slice(0, 48) + ")" : q;
@@ -573,12 +604,17 @@ export class Router {
         why: brief.why,
         relevance: 0.96,
       });
+    if (light && terms.size && !brief) {
+      ranked = light.rank(q, this.skills.filter(allowed));
+      this.keepNamed(ranked, matches);
+    }
     const ids = c.force
       ? [c.force]
       : ranked
         ? [...ranked.keys()]
         : rrf(lexical, dense);
-    const useMatches = matches.length && (!hybrid || !!brief);
+    const byScore = hybrid || (!!light && !brief);
+    const useMatches = matches.length && !byScore;
     const candidates = [...new Set(useMatches ? matches.map((x) => x.id) : ids)]
       .map((id) => this.byId.get(id))
       .filter(allowed)
@@ -594,9 +630,9 @@ export class Router {
         ? 1
         : Math.min(
             1,
-            ((hybrid ? 0.86 : 0.8) * relevance +
+            ((byScore ? 0.86 : 0.8) * relevance +
               0.12 * context +
-              (hybrid ? 0.02 : 0.08) * s.quality.score +
+              (byScore ? 0.02 : 0.08) * s.quality.score +
               (c.pinned?.includes(s.id) ||
               c.preferred_by_family?.[s.family] === s.id
                 ? 0.1
@@ -616,7 +652,7 @@ export class Router {
       const match = matches.find((x) => x.id === s.id);
 
       if (
-        !hybrid &&
+        !byScore &&
         evidence &&
         !match &&
         (!evidence.terms.size ||
@@ -630,7 +666,7 @@ export class Router {
       )
         continue;
       const relevance =
-        hybrid && !brief
+        byScore && !brief
           ? (ranked?.get(s.id) ??
             (await this.model!.rank(
               q,
@@ -742,6 +778,7 @@ export class Router {
       id: s.id,
       name: s.name,
       source: s.source.repo,
+      about: summary(s.description),
       why,
       confidence: +score.toFixed(3),
       order: i + 1,
@@ -755,7 +792,7 @@ export class Router {
       this.evidence
         .search(q, compatible)
         .matches.some((m) => !allowed(this.byId.get(m.id)));
-    if (brief && adaptive && results.length) {
+    if (brief && (adaptive || light) && results.length) {
       const found = await this.search(q, c, enabled, false);
       return this.withBrief(results[0], found, isDetailed(q));
     }

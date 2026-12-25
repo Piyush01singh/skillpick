@@ -200,7 +200,7 @@ pnpm test && pnpm typecheck && pnpm lint
 pnpm check:profiles && pnpm check:routing
 pnpm benchmark:breadth && pnpm benchmark:agents && pnpm benchmark --public-check
 pnpm benchmark:routing && pnpm benchmark:routing -- --stress
-pnpm benchmark:routing -- --keyword && pnpm benchmark:routing -- --keyword --stress
+pnpm benchmark:routing --light && pnpm benchmark:routing --light --stress
 pnpm benchmark:catalog
 pnpm exec tsx benchmarks/evaluate-production.ts
 node scripts/check-package.mjs --catalog

@@ -12,7 +12,7 @@ The weekly job proposes metadata changes in a PR. Review owner IDs and licenses,
 
 Only stable `vMAJOR.MINOR.PATCH` tags release. Preview and other prerelease
 tags do nothing. Choose an unused version and update `package.json` and both
-version fields in `server.json` together. Confirm the MCP name and npm
+version fields in `server.json` together, plus `plugins/skillpick/.claude-plugin/plugin.json`. Confirm the MCP name and npm
 identifier match.
 
 ### Catalog input

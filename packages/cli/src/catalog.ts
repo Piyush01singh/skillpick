@@ -95,7 +95,7 @@ export async function addModels(root: string) {
       return;
     } catch (error) {
       console.error(
-        "Could not add the verified models. Keyword search is available. Run skillpick update to retry. (" +
+        "Could not add the verified models. Light search is available. Run skillpick update to retry. (" +
           (error as Error).message +
           ")",
       );

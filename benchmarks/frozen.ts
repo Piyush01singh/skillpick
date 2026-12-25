@@ -2,7 +2,7 @@
 // Verifies every file against MANIFEST.json before measuring, so an edited
 // label or prompt fails loudly instead of silently changing the result.
 //
-// Usage: tsx benchmarks/frozen.ts [--version v1] [--no-ranker] [--out file]
+// Usage: tsx benchmarks/frozen.ts [--version v1] [--no-ranker] [--light] [--out file]
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -40,8 +40,9 @@ const website = read("website.jsonl") as {
 }[];
 const store = new Store(resolve("catalog/build"), () => false);
 const known = new Set(store.visible().map((s) => s.id));
-const { router, model } = await store.router(resolve("dist"));
-assert.ok(model, "Hybrid runtime required");
+const light = process.argv.includes("--light");
+const { router, model } = await store.router(resolve("dist"), { light });
+assert.ok(light || model, "Hybrid runtime required");
 if (process.argv.includes("--no-ranker") && router.adaptive)
   router.adaptive.ranker = undefined;
 const pct = (a: number, b: number) => +((100 * a) / Math.max(1, b)).toFixed(2);
@@ -135,5 +136,5 @@ try {
   const out = arg("--out");
   if (out) writeFileSync(out, JSON.stringify(report, null, 2) + "\n");
 } finally {
-  await model.close();
+  await model?.close();
 }
