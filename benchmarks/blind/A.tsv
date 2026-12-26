@@ -1,0 +1,200 @@
+1	4	4	Scans stale flags and plans retirement
+2	4	4	Python retries include exponential backoff
+3	3	3	Human feedback supports model benchmarking
+4	0	0	No Hindi joke writing support
+5	4	4	App Router explicitly covers parallel routes
+6	0	0	No animal collective nouns
+7	1	12	Names both React state libraries
+8	1	13	Embedding selection and chunking both covered
+9	3	3	Converts Markdown to single file deck
+10	0	0	No calendar calculation support
+11	0	0	No snow riddle writing
+12	0	0	No household linen folding
+13	2	23	Both plan experiments with hypotheses and sizing
+14	3	3	Production Airflow DAG creation and scheduling
+15	3	3	Combines keyword and vector retrieval
+16	0	0	No punctuation based emoticon drawing
+17	1	12	Both cover MockK and coroutine tests
+18	1	13	Go channels and concurrent workers
+19	4	134	Global React state across components
+20	0	0	No art history reference
+21	4	4	Responsive layouts handle multiple screen widths
+22	2	2	Explicit event stream read model projections
+23	1	1	Onboarding drip campaigns include welcomes
+24	2	2	Orchestrates distributed saga transactions
+25	4	4	Next.js Turbopack filesystem caching
+26	4	4	Outgoing supplier quote package
+27	1	1	Spark partitioning and shuffle optimization
+28	0	0	No simple arithmetic function
+29	2	2	Tests screen reader announcement behavior
+30	1	1	Keyboard navigation from Markdown slides
+31	2	2	Git bisect explicitly supported
+32	2	24	Hibernate relationships and N+1 optimization
+33	1	1	Bazel monorepo build acceleration
+34	0	0	No idiom interpretation
+35	1	12	LTV and CAC unit economics
+36	3	13	Repository onboarding through architecture or walkthrough
+37	1	1	Async Rust future handling
+38	0	0	No Italian translation support
+39	0	0	No random number generator
+40	4	4	Spring Boot REST endpoint design
+41	2	23	Both explicitly analyze SQL EXPLAIN plans
+42	0	0	No citrus comparison
+43	2	2	README readability and structure upgrades
+44	2	2	Event sourced storage design
+45	4	4	SaaS MRR and retention interpretation
+46	3	134	Testing Library supported for component tests
+47	2	24	SLO design and budget calculation
+48	3	13	Demo form conversion audit
+49	1	1	Python cleanup through context managers
+50	1	1	Builds grounded retrieval generation systems
+51	4	124	Database choices with written ADR rationale
+52	3	1234	Tailwind design systems and dark themes
+53	4	4	dbt transformation model organization
+54	4	4	Unity DOTS entity architecture
+55	4	4	Blameless outage retrospective writing
+56	2	2	Hybrid AngularJS migration planning
+57	1	1	Laravel tests using factories
+58	2	123	Runbook writing with explicit recovery procedures
+59	4	4	Shift handoff transfers unresolved alert context
+60	0	0	No local time lookup
+61	0	0	No chessboard dimensions
+62	1	14	PostgreSQL schema data type selection
+63	0	0	No fruit ripeness guidance
+64	2	2	Python fault tolerance and request timeouts
+65	3	3	FastAPI routing and Pydantic handling
+66	4	24	Rust unit test authoring
+67	0	0	No musical instrument identification
+68	2	2	Python asyncio task lifecycle
+69	3	34	Both cover alternative comparison pages
+70	4	14	Save feedback is a UI microinteraction
+71	0	0	No knock knock humor
+72	0	0	No ocean size comparison
+73	4	24	README cleanup and getting started editing
+74	0	0	No limerick composition support
+75	0	0	No pancake ingredient planning
+76	3	3	Godot GDScript state patterns
+77	0	0	No botanical color explanation
+78	0	0	No square root calculation
+79	3	3	Go context and goroutine concurrency
+80	1	1	Direct translation into English
+81	2	2	Vector index memory optimization
+82	0	0	No acoustic instrument tuning
+83	2	2	C++ GoogleTest fixture support
+84	4	4	Rust integration testing conventions
+85	1	1	NestJS module and provider organization
+86	0	0	No pet naming assistance
+87	3	3	Strict Python type checking
+88	3	3	Prometheus metrics collection configuration
+89	3	3	Document grounded retrieval answers
+90	2	23	Board deck and investor narrative structure
+91	1	1	Grafana dashboard creation
+92	3	3	Incremental AngularJS controller migration
+93	1	1	Istio request routing controls
+94	4	4	Embedding selection for semantic search
+95	0	0	No month length reference
+96	0	0	No distance conversion
+97	4	4	Both named screen readers supported
+98	2	23	SQL index tuning for slow queries
+99	4	4	Go table driven testing
+100	0	0	No picnic blanket selection
+101	0	0	No direct planetary fact guide
+102	2	23	Plans test size and success metric
+103	3	13	Defines SLIs and computes error budgets
+104	3	3	Python module and subpackage organization
+105	0	0	No numeral conversion
+106	0	0	No grammatical plural lookup
+107	2	2	Laravel test driven changes with Pest
+108	4	4	UI transitions and microinteractions
+109	2	23	Stepwise code walkthrough for onboarding
+110	2	2	Airflow batch scheduling covers historical runs
+111	2	2	Asyncio concurrency management
+112	0	0	No geography reference
+113	1	14	Timeline based post incident reporting
+114	1	1	Event stream read projections
+115	2	2	Cancellation flow retention design
+116	3	3	Bazel build performance tuning
+117	2	2	Explicit Godot signals and scenes
+118	4	4	Python linting and formatting rules
+119	4	4	TypeScript mapped type transformations
+120	3	23	React Vitest component unit testing
+121	3	3	OpenAPI specification documentation
+122	1	12	Both create competitor comparison pages
+123	2	2	Feature rollout and kill switch planning
+124	1	13	Product specific JSON-LD markup
+125	1	1	Explicit JUnit test generation
+126	4	24	Python validation exception design
+127	4	4	Distributed tracing across services
+128	0	0	No child friendly water cycle explanation
+129	1	1	Background job queues in Python
+130	3	13	Python package structure and layout
+131	4	34	Django specific red green testing
+132	4	4	Cancellation save offers
+133	1	1	C++ test updates include assertions
+134	2	2	Campaign return metrics calculation
+135	0	0	No Japanese geography reference
+136	0	0	No compass direction lookup
+137	4	4	Unity ECS Jobs simulation
+138	3	3	Turbopack incremental Next.js builds
+139	0	0	No calendar recitation
+140	2	12	Incident runbooks explicitly cover disk space
+141	0	0	No cooking ingredient reference
+142	1	1	Istio service traffic configuration
+143	1	12	Python context managers for resource cleanup
+144	1	1	Balances index recall and latency
+145	3	3	Generic protocols and strict type checking
+146	3	3	OpenAPI specification generation from code
+147	1	1	Board presentation construction
+148	4	4	Django feature testing with pytest-django
+149	4	124	PostgreSQL schema and relational key design
+150	2	2	JPA entity key modeling
+151	0	0	No mountain elevation reference
+152	0	0	No arachnid anatomy reference
+153	3	3	Tokio async task concurrency
+154	3	3	Keyword and semantic search fusion
+155	0	0	No primality testing guide
+156	0	0	No badminton rules
+157	4	4	Incremental dbt models and testing
+158	2	24	Both support Go benchmarks
+159	0	0	No violin anatomy reference
+160	3	3	App Router server component streaming
+161	1	12	Changelog from commits since previous release
+162	2	2	Drip campaign for subscriber reactivation
+163	1	1	Spring Boot service layer separation
+164	1	14	Reproducible training and ML workflows
+165	2	2	TypeScript conditional type inference
+166	0	0	No bedtime fiction support
+167	2	2	Explicit FastAPI dependency injection
+168	3	3	Prometheus metrics configuration
+169	4	4	Pager duty shift context transfer
+170	1	1	General LLM quality evaluation
+171	0	0	No historical landmark reference
+172	1	1	Jaeger tracing across service boundaries
+173	2	2	CQRS separates command and query models
+174	2	2	Python exception handling patterns
+175	4	14	FAQ specific schema repair and validation
+176	3	23	Campaign metrics and channel acquisition costs
+177	0	0	No synonym reference
+178	4	4	GitHub Actions test workflow design
+179	0	0	No houseplant selection
+180	1	1	NestJS DTO validation patterns
+181	0	0	No atmospheric color explanation
+182	0	0	No vowel counting support
+183	4	34	Lead form conversion improvement
+184	2	2	Grafana metrics visualization
+185	0	0	No fiction recommendation
+186	4	14	Automated model training and deployment
+187	4	124	ADR rationale for monolith choice
+188	2	2	Persistent event stream storage design
+189	1	1	Solicits custom supplier quotes
+190	2	12	Commit based release notes
+191	0	0	No lunar phases explanation
+192	2	2	Saga compensation for distributed transactions
+193	3	3	Advanced Git commit recovery
+194	3	23	GitHub Actions lint and test automation
+195	2	2	Responsive CSS container queries
+196	1	1	Spark partition performance optimization
+197	2	124	Tailwind tokens and theme color consistency
+198	1	1	Full CQRS in event sourced systems
+199	2	2	Python background worker task queues
+200	3	3	Python naming and documentation standards
