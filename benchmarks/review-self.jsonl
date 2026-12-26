@@ -1,0 +1,26 @@
+{"key":"007a6dd83f9d42a6","accept":["wshobson/agents/screen-reader-testing"],"reason":"Named screen readers and accessibility testing."}
+{"key":"0337a5594d100baa","accept":["wshobson/agents/distributed-tracing"],"reason":"Jaeger and cross-service correlation."}
+{"key":"04af5162499a283b","accept":["alirezarezvani/claude-skills/email-sequence"],"reason":"Welcome series for trial users."}
+{"key":"05e98b7368175608","accept":["affaan-m/ECC/django-tdd"],"reason":"The model test needs the Django-specific pytest extension."}
+{"key":"0841e6d90dbea3a3","accept":["wshobson/agents/rust-async-patterns"],"reason":"Tokio requires Rust."}
+{"key":"09908ff910c17d3d","accept":["coreyhaines31/marketingskills/competitors","alirezarezvani/claude-skills/competitor-alternatives"],"reason":"Both support comparison-page copy and positioning."}
+{"key":"0b942715d9959719","accept":["wshobson/agents/python-project-structure","wshobson/agents/python-packaging"],"reason":"Both cover package layout. Publishing is optional."}
+{"key":"0ba3381b3ec63b28","accept":["wshobson/agents/on-call-handoff-patterns"],"reason":"Pager duty changes hands between people."}
+{"key":"0bbb3d12d027e7e2","accept":["wshobson/agents/godot-gdscript-patterns"],"reason":"Matches engine, language and pattern."}
+{"key":"103544ed7ebbacc9","accept":["wshobson/agents/rag-implementation"],"reason":"General retrieval grounding without assuming a cloud platform."}
+{"key":"125ba040c9731257","accept":["alirezarezvani/claude-skills/churn-prevention"],"reason":"Explicit retention goal and cancellation workflow."}
+{"key":"143e5f0a474bee0d","accept":["affaan-m/ECC/springboot-patterns"],"reason":"Service layering is the requested architecture task."}
+{"key":"177b859d4c090646","accept":["wshobson/agents/airflow-dag-patterns"],"reason":"Airflow-specific workflow construction."}
+{"key":"22e510418d3758ab","accept":["wshobson/agents/slo-implementation","alirezarezvani/claude-skills/slo-architect"],"reason":"Either SLO guide supports setting an availability objective."}
+{"key":"2478ac99804611de","accept":["wshobson/agents/openapi-spec-generation"],"reason":"Swagger requires an API specification without a framework assumption."}
+{"key":"3f71ebcf1ae7823c","accept":["alirezarezvani/claude-skills/email-sequence"],"reason":"Drip email for subscribers."}
+{"key":"41c795879e23b174","accept":["wshobson/agents/slo-implementation","alirezarezvani/claude-skills/slo-architect"],"reason":"Both cover the budget and indicators. Metrics alone are insufficient."}
+{"key":"6c5285a2375f195a","accept":["wshobson/agents/incident-runbook-templates","alirezarezvani/claude-skills/runbook-generator"],"reason":"Both support operational incident response procedures."}
+{"key":"76b399074e5b9aec","accept":["affaan-m/ECC/mle-workflow","wshobson/agents/ml-pipeline-workflow"],"reason":"Both cover the full pipeline through deployment."}
+{"key":"9281391bbe3b5540","accept":["coreyhaines31/marketingskills/competitors","alirezarezvani/claude-skills/competitor-alternatives"],"reason":"Both cover writing product comparison pages."}
+{"key":"9e44eafdda71d91c","accept":["alirezarezvani/claude-skills/sql-database-assistant","wshobson/agents/sql-optimization-patterns"],"reason":"Both address query plans and join performance."}
+{"key":"af9108a8ad85740e","accept":["alirezarezvani/claude-skills/rag-architect","wshobson/agents/embedding-strategies"],"reason":"Both address chunking and embedding selection."}
+{"key":"b90010abd10a8178","accept":["alirezarezvani/claude-skills/cfo-advisor","alirezarezvani/claude-skills/saas-metrics-coach"],"reason":"Both cover SaaS unit economics including acquisition cost."}
+{"key":"d7ddde6499897f52","accept":["wshobson/agents/architecture-decision-records","addyosmani/agent-skills/documentation-and-adrs","alirezarezvani/claude-skills/senior-architect"],"reason":"All three support documenting the architectural decision."}
+{"key":"f4c2c3df5119b59e","accept":["coreyhaines31/marketingskills/schema","alirezarezvani/claude-skills/schema-markup"],"reason":"Both directly target structured markup validation and repair."}
+{"key":"fb032918126afdbf","accept":["wshobson/agents/incident-runbook-templates","alirezarezvani/claude-skills/knowledge-ops","alirezarezvani/claude-skills/runbook-generator"],"reason":"All support operational runbooks. No deployment environment specified."}
