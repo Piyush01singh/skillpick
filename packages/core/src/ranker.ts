@@ -249,6 +249,7 @@ export const detailed = {
   support: 0.025,
   best: 0.27,
   meaning: 0.5,
+  capability: 0.1,
   // Turns score differences into probabilities.
   scale: 26.7,
   // Lead, in the same scaled units, needed to replace the cascade's pick.
@@ -271,12 +272,17 @@ export function rankDetailed(list: CandidateSignals[], terms: number) {
       (detailed.support * c.support) / Math.sqrt(Math.max(1, terms)) +
       detailed.best * c.best,
   );
-  // Word vectors help order the guides. Whether any is close enough is still
-  // decided without them, on the scale the floor was chosen for.
+  // Shift half the header weight to capability coverage for ordering only.
+  // Require several distinct terms so a lone keyword cannot earn the boost.
   const { probabilities } = softmax(
-    scores.map(
-      (x, i) => (x + detailed.meaning * (list[i].meaning ?? 0)) * detailed.scale,
-    ),
+    scores.map((x, i) => {
+      const c = list[i];
+      const coverage = c.capWords >= 3 ? c.capability : 0;
+      const adjustment = detailed.capability * (coverage - c.header);
+      return (
+        (x + adjustment + detailed.meaning * (c.meaning ?? 0)) * detailed.scale
+      );
+    }),
     -Infinity,
   );
   return {

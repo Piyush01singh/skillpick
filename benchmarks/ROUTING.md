@@ -1,5 +1,64 @@
 # Routing evaluation
 
+## First-choice update since 642f157
+
+The [100-miss audit](FIRST_CHOICE.md) used development slot 0. It found
+42 cases with the target already in second or third place. See the
+[evaluation roadmap](../docs/ROUTING_ROADMAP.md) for scope and next steps.
+The older tables below describe earlier versions.
+
+Hybrid results with the same local catalog and models on both sides. Cells
+show first hits / top-three hits. Strict IDs apply throughout this table.
+
+| Suite | Before | Capability reranking | Unrelated answered before → after |
+|---|---:|---:|---:|
+| Catalog slot 1 (1,164) | 811 / 968 | 812 / 971 | No negatives |
+| External (175) | 151 / 165 | 153 / 167 | No negatives |
+| Public routing (150) | 137 / 147 | 137 / 147 | 0/50 → 0/50 |
+| Everyday | No positives | No positives | 14/300 → 14/300 |
+
+Both versions answered 1,143 catalog prompts. First accuracy among all
+positives moved from 69.67% to 69.76%. The improvement is small and
+does not establish generalization. Slot 1 shares a generator with training.
+External covers 80 overlapping guides. These sets were scored in aggregate
+without using their cases to choose the patch. Public routing is a regression
+set. No private release evaluation was run.
+
+For detailed queries the reranker shifts 0.1 of the 0.2 header similarity
+weight to an existing IDF-weighted capability score. It credits coverage
+only for at least three distinct matching terms. The original score still
+decides weakness. This uses no new model, file or network request. It can
+favor richly described guides, and changes to probability margins can also
+affect multi-goal merging. Short-query scoring and light mode are unchanged.
+
+Development check only. Replay the longest traced shortlist per answered
+slot 0 request with at least 12 whitespace-separated words. Apply the
+detailed ordering and keep the cascade winner for an exact phrase or a
+scaled gap below 0.5. Before family filtering and final router overrides,
+the original order gave 796 first hits and 980 top-three hits. Adding
+0.1 for capability coverage with three matching terms gave 801 and 988.
+Moving that weight from the header instead gave 804 and 982. We chose
+the latter for first choice. These exploratory counts are optimistic and
+are not end-to-end benchmark scores.
+
+Sequential public resource checks (`pnpm benchmark --public-check`) measured
+warm p95 of 90 → 84 ms, cold start of 1.40 → 1.60 s, peak RSS of
+316 → 315 MiB and 300 maximum response tokens for both. Both passed.
+One pair of timings cannot establish a speedup.
+
+A sequential rerun of the catalog benchmark compared each prompt's hit
+status in memory in catalog order. First choice gained 9 and lost 8.
+Top-three membership gained 8 and lost 5. Catalog p95 was 325 → 327 ms.
+Those longer prompts exceeded 300 ms on both runs. The existing warm
+latency gate applies to public resource and agent checks. Runs overlapping
+other work varied substantially (221–346 ms catalog p95).
+
+The built Codex MCP check passed with 137/150 first by name, 146/150 in
+the top three, 0/50 unrelated and 149 ms warm p95. Breadth passed with
+20/20 first in hybrid, 19/20 in light and 20/20 top three plus 0/10
+unrelated in both. The configuration smoke test passed 1,105 checks on
+17 configurations. It does not measure live assistant use.
+
 ## How to repeat the check
 
 Use Node 20 or later, pnpm 10 and a local catalog with its two search models. No agent credentials are needed.
@@ -74,7 +133,7 @@ The hybrid router compares a query with the learned goal, title, description and
 
 The ordinary build uses the checked-in weights. To retrain, supply the local catalog, the pinned model files and the validated development batches in `catalog/.work/evals/done`. Run `pnpm build`, `pnpm train:intents`, `pnpm build` again and `pnpm check:profiles`. Keep the weights and `benchmarks/training.bin` together in the revision. The latter contains only normalized prompt fingerprints and stays outside the npm package.
 
-For each ID the deterministic split reserves the original diagnostic slot and the next two positions in cyclic order. The remaining seven form the 8,400 training examples. The old pipeline self-tests cover the source batches, so those self-tests are no longer evidence of unseen accuracy. `pnpm benchmark:catalog` uses the second reserved example per visible skill. The third remains unused. A normalized fingerprint check rejects training overlap in the public and private evaluation suites. The private check also rejects duplicates and reuse of the 430 distinct public prompts. This detects punctuation, case and spacing changes but cannot detect paraphrases.
+For each ID the deterministic split reserves the original diagnostic slot and the next two positions in cyclic order. The remaining seven form the 8,400 training examples. The old pipeline self-tests cover the source batches, so those self-tests are no longer evidence of unseen accuracy. `pnpm benchmark:catalog` uses the second reserved example per visible skill. The first and third reserved examples are now development data and were used for ranker fitting. A normalized fingerprint check rejects training overlap in the public and private evaluation suites. The private check also rejects duplicates and reuse of the 430 distinct public prompts. This detects punctuation, case and spacing changes but cannot detect paraphrases.
 
 ## Historical results for phases 1 to 4
 

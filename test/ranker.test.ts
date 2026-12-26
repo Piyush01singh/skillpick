@@ -100,6 +100,21 @@ test("the detailed score weighs the retrieval signals together", () => {
   expect(weak).toBe(false);
 });
 
+test("detailed ranking requires corroborating terms to reward capability coverage", () => {
+  const broad = signal({ header: 0.7 });
+  const specific = signal({ capability: 0.6, capWords: 2 });
+  expect(rankDetailed([broad, specific], 8).order[0][1]).toBe(0);
+  const matched = { ...specific, capWords: 3 };
+  expect(rankDetailed([broad, matched], 8).order[0][1]).toBe(1);
+  expect(rankDetailed([matched, broad], 8).order[0][1]).toBe(0);
+});
+
+test("capability coverage does not change the detailed abstention floor", () => {
+  const far = signal({ intent: 0.67, capability: 1.5, capWords: 4 });
+  expect(rankDetailed([far], 8).weak).toBe(true);
+  expect(rankDetailed([signal({ intent: 0.75 })], 8).weak).toBe(false);
+});
+
 test("word vectors order close guides but cannot make a distant one count", () => {
   const near = signal({ intent: 0.7 });
   const { order } = rankDetailed([near, { ...near, meaning: 0.6 }], 9);
