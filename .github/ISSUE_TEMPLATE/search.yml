@@ -12,6 +12,7 @@ body:
       options:
         - Browser playground
         - First CLI search
+        - Previewed repository recommendations
         - Connected my assistant
         - Loaded a useful guide
         - Returned for another task

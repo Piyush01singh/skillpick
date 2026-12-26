@@ -4,13 +4,14 @@ The owner sends these. Re-check each observation first; the dates matter.
 
 ## skills.sh listing
 
-Observed 22 December 2026:
+Directory pages and CLI discovery checked again on 27 December 2026:
 
 - `https://skills.sh/piyush01singh/skillpick/skillpick-router` renders a 404
   page saying the skill "isn't available in this repository".
 - `https://skills.sh/piyush01singh/skillpick` returns 404.
-- `npx skills add Piyush01singh/skillpick --list` (skills 1.12.1) finds
-  `skillpick-router`, and a targeted install succeeds.
+- `npx skills add Piyush01singh/skillpick --list` finds
+  `skillpick-router`. The earlier 22 December check also tested a
+  targeted install with skills 1.12.1.
 
 The [skills.sh FAQ](https://skills.sh/docs/faq) says listing follows anonymous
 install telemetry. Our test installs ran with `DISABLE_TELEMETRY=1`, so they
@@ -33,10 +34,10 @@ Contact: https://skills.sh/contact
 
 ## Glama deployable release
 
-Observed 22 December 2026:
+Listing checked again on 27 December 2026:
 `https://glama.ai/mcp/servers/Piyush01singh/skillpick` renders "This server does
-not currently have a deployable release on Glama", and its schema page lists no
-tools.
+not currently have a deployable release on Glama". Recheck the schema
+after a successful Glama build and release.
 
 First try the owner steps in [DISTRIBUTION](../DISTRIBUTION.md#glama). Send
 this only if the build still fails or no release can be created, with the build
