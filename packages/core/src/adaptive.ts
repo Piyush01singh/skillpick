@@ -29,18 +29,24 @@ interface Posting {
   frequency: number;
 }
 
-function cosineAt(a: Float32Array, b: Float32Array, offset: number) {
-  let dot = 0,
-    x = 0,
-    y = 0;
-  for (let i = 0; i < a.length; i++) {
-    const av = a[i],
-      bv = b[offset + i];
-    dot += av * bv;
-    x += av * av;
-    y += bv * bv;
+function squaredNorm(v: Float32Array, offset: number, length: number) {
+  let sum = 0;
+  for (let i = offset; i < offset + length; i++) sum += v[i] * v[i];
+  return sum;
+}
+
+// Catalog vectors are immutable for the lifetime of a Store router. Keep
+// double precision and the original arithmetic order for near ties.
+const norms = new WeakMap<Float32Array, Float64Array>();
+function passageNorms(vectors: Float32Array) {
+  let values = norms.get(vectors);
+  if (!values) {
+    values = new Float64Array(vectors.length / 384);
+    for (let i = 0; i < values.length; i++)
+      values[i] = squaredNorm(vectors, i * 384, 384);
+    norms.set(vectors, values);
   }
-  return dot / Math.sqrt(x * y) || 0;
+  return values;
 }
 
 // The first vector for each skill represents its name and description.
@@ -167,6 +173,8 @@ export class AdaptiveIndex {
       explicitNames.add(m[1]);
     }
     const meaning = this.lexicon?.embed(q);
+    const queryNorm = squaredNorm(query, 0, query.length);
+    const lengths = passageNorms(vectors);
     const active: number[] = [];
     const exactMatched = new Set<string>();
     for (let idx = 0; idx < eligible.length; idx++) {
@@ -179,7 +187,10 @@ export class AdaptiveIndex {
         passage = -1;
       for (let j = 0; j < s.chunk_ids.length; j++) {
         const i = Number(s.chunk_ids[j]);
-        const similarity = cosineAt(query, vectors, i * 384);
+        let product = 0;
+        for (let k = 0; k < query.length; k++)
+          product += query[k] * vectors[i * 384 + k];
+        const similarity = product / Math.sqrt(queryNorm * lengths[i]) || 0;
         const lexical = total ? overlap[i] / total : 0;
         if (j === 0) {
           header = similarity;
@@ -331,6 +342,25 @@ export class AdaptiveIndex {
       this.ranker || this.trace
         ? this.collect(q, prepared.active, eligible)
         : undefined;
+    // Detailed ranking uses only retrieval signals. If it vetoes the
+    // request, no cross-encoder score can change that decision. Traces
+    // still need the cascade picks for offline feature extraction.
+    const sentence =
+      shortlist?.list.length &&
+      this.ranker &&
+      this.intents &&
+      this.vocabulary &&
+      isDetailed(q)
+        ? rankDetailed(
+            shortlist.list.map((c) => c.signals),
+            shortlist.terms,
+          )
+        : undefined;
+    if (sentence?.weak && !this.trace)
+      return Object.assign(new Map<string, number>(), {
+        learned: true,
+        uncertain: true,
+      });
     const cascade = await this.cascade(
       q,
       eligible,
@@ -355,7 +385,7 @@ export class AdaptiveIndex {
     }
     this.trace?.(q, shortlist);
     if (this.ranker && this.intents && this.vocabulary)
-      return this.fuse(this.ranker, shortlist, cascade, picks, isDetailed(q));
+      return this.fuse(this.ranker, shortlist, cascade, picks, sentence);
     return cascade;
   }
 
@@ -825,7 +855,7 @@ export class AdaptiveIndex {
     { list, terms: termCount }: ReturnType<AdaptiveIndex["collect"]>,
     cascade: Map<string, number> & { uncertain?: boolean },
     picks: string[],
-    long: boolean,
+    sentence: ReturnType<typeof rankDetailed> | undefined,
   ) {
     const result: Map<string, number> & {
       uncertain?: boolean;
@@ -837,7 +867,6 @@ export class AdaptiveIndex {
       ? promoteNamed(rankCandidates(w, signals, termCount), signals)
       : [];
     const top = order[0]?.[0] ?? 0;
-    const sentence = long && list.length ? rankDetailed(signals, termCount) : undefined;
     if (top < w.suppress || sentence?.weak) {
       // Confident that no skill applies: block every fallback too.
       result.learned = true;

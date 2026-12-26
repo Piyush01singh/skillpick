@@ -1,5 +1,45 @@
 # Routing evaluation
 
+## Follow-up against f39e860
+
+The [alternative review](REVIEW.md) keeps self-review judgments separate
+from the strict benchmark. The [pairwise comparison](PAIRWISE.md) showed
+a shortlist gain that reversed after routing. The shipped ranking weights
+stay unchanged.
+
+An overlapping search could clear a previous request's passage match count
+while that request awaited the cross-encoder. A regression test reproduced
+the lost result. The router now saves the relevant match decision before
+yielding. The following timing check covers sequential behavior only.
+
+Two changes reduce repeated work. Cache squared lengths for each immutable
+catalog vector buffer (about 61 KiB for 7,815 passages) and compute the
+query length once per search. Also, if detailed retrieval evidence already
+requires abstention, skip cross-encoding. Tracing still runs the cascade
+so development feature dumps include the original signals.
+
+| Paired workload | Median ms | p95 ms | Cross-encoder calls | Total search seconds |
+|---|---:|---:|---:|---:|
+| Catalog slot 1, 1,164 | 62.6 → 61.1 | 223.8 → 225.4 | 3,144 → 3,126 | 97.8 → 95.7 |
+| Everyday, 300 | 31.5 → 27.3 | 141.5 → 115.5 | 535 → 429 | 16.5 → 14.1 |
+
+Method for a paired replay on the [same setup](FIRST_CHOICE.md): load
+the two revisions of Store with the same catalog and built model assets.
+Create one hybrid router per revision with research disabled. Iterate in
+catalog-holdout order, then everyday file order. Alternate which router
+runs first every request, starting with the baseline on each suite.
+Count calls to model.rank, time each awaited find excluding initialization,
+compare entire replies for deep equality and use nearest-rank percentiles.
+No per-case output is needed. The replay tested the performance patch
+before the separate overlapping-request fix. That fix only changes the
+timing of a shared-buffer read within the same request.
+
+All 1,464 replies agreed, including order and scores. Both had 812 first,
+971 top-three and 1,143 answered catalog prompts, and answered 14 everyday
+questions. This is one local run with variable CPU load. The reduction in
+model calls was mainly on unrelated requests. Catalog tail latency did
+not improve. Do not compare absolute timings across different runs.
+
 ## First-choice update since 642f157
 
 The [100-miss audit](FIRST_CHOICE.md) used development slot 0. It found

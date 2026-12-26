@@ -1,4 +1,8 @@
 import { join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { encodeIntents, IntentModel } from "../packages/core/src/intents";
+import { encodeVocabulary, Vocabulary } from "../packages/core/src/vocabulary";
+import { parseRanker } from "../packages/core/src/ranker";
 import { Router, index, sha } from "../packages/core/src/router";
 import { atomic, Store } from "../packages/core/src/store";
 import { names } from "../packages/core/src/models";
@@ -64,6 +68,69 @@ it("widens ambiguous searches only among eligible candidates, respecting forced 
     (await router.find("tool", { force: skills[4].id })).results[0].id,
   ).toBe(skills[4].id);
 });
+it("normalizes non-unit passages, fresh vector buffers and zero queries", () => {
+  const index = new AdaptiveIndex(skills, chunks);
+  const v = new Float32Array(384 * chunks.length);
+  v.set([3, 4]);
+  const q = new Float32Array(384);
+  q[0] = 2;
+  const header = (vectors: Float32Array) =>
+    index
+      .candidates("query", q, vectors, skills)
+      .list.find((c) => c.s.id === skills[0].id)!.signals.header;
+  expect(header(v)).toBe(Math.fround(0.6));
+  const replacement = v.slice();
+  replacement[1] = 0;
+  expect(header(replacement)).toBe(1);
+  q[0] = 0;
+  expect(header(v)).toBe(0);
+});
+
+it("skips cross-encoding on a detailed veto but preserves diagnostic traces", async () => {
+  const intent = new Float32Array(384);
+  intent[1] = 1;
+  const index = new AdaptiveIndex(
+    skills,
+    chunks,
+    undefined,
+    new IntentModel(
+      encodeIntents(
+        skills,
+        skills.map(() => [intent]),
+      ),
+      skills,
+    ),
+    new Vocabulary(
+      encodeVocabulary(
+        skills,
+        skills.map(() => []),
+      ),
+      skills,
+    ),
+  );
+  index.ranker = parseRanker(readFileSync("packages/core/ranker.json", "utf8"));
+  const query = new Float32Array(384);
+  query[0] = 1;
+  const vectors = new Float32Array(384 * chunks.length);
+  const rank = vi.fn(async () => 0.98);
+  const run = () =>
+    index.rerank(
+      "try guide 0 to see whether this unrelated exercise fits any of the examples",
+      query,
+      vectors,
+      skills,
+      { rank, embed: async () => query, close: async () => {} },
+    );
+  const result = await run();
+  expect(result.size).toBe(0);
+  expect(result).toMatchObject({ learned: true, uncertain: true });
+  expect(rank).not.toHaveBeenCalled();
+  index.trace = vi.fn();
+  expect(await run()).toEqual(result);
+  expect(index.trace).toHaveBeenCalledOnce();
+  expect(rank).toHaveBeenCalled();
+});
+
 it("rejects misaligned chunk metadata", () => {
   expect(() => new AdaptiveIndex(skills, chunks.slice(1))).toThrow(/chunk/i);
 });
