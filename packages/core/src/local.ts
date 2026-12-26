@@ -16,6 +16,7 @@ import { bundledModules, screen } from "./screen";
 import { appFolders } from "./app-folders";
 import { atomic, home, lexicon, read, sanitize } from "./store";
 import { dot, type Lexicon } from "./lexicon";
+import { informative, tokens } from "./evidence";
 import { brief } from "./tiers";
 import { options, sha, type Context, type Match } from "./router";
 import { safePart, type Agent } from "./schema";
@@ -636,7 +637,7 @@ export function rankLocal(
     }),
   );
   const short = positive.split(/\s+/).filter(Boolean).length <= SHORT;
-  return skills
+  const shortlist = skills
     .flatMap((s) => {
       if (
         c.blocked?.includes(s.id) ||
@@ -700,6 +701,26 @@ export function rankLocal(
     )
     .sort((a, b) => b.score - a.score || a.s.id.localeCompare(b.s.id))
     .slice(0, 3);
+  // Only break competition between already eligible local guides. Keep the
+  // original confidence for the public/local merge and preserve explicit picks.
+  if (
+    !words ||
+    shortlist.length < 2 ||
+    shortlist[0].score >= 0.97 ||
+    shortlist.some(({ s }) => c.pinned?.includes(s.id))
+  )
+    return shortlist;
+  const requested = new Set(tokens(positive).filter(informative));
+  return shortlist
+    .map((hit) => {
+      const terms = new Set(tokens(hit.s.name + " " + hit.s.description));
+      let matches = 0;
+      for (const term of requested)
+        if (term.length > 1 && terms.has(term)) matches++;
+      return { hit, rank: hit.score + 0.05 * matches };
+    })
+    .sort((a, b) => b.rank - a.rank)
+    .map(({ hit }) => hit);
 }
 
 type Reply = { results: Match[]; engine: string; tip?: string };

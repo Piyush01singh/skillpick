@@ -1,5 +1,13 @@
 # Routing evaluation
 
+## Installed guides and live task completion
+
+The [local ranking comparison](LOCAL_CHOICE.md) tests first choices against
+e6329ad on simulated project libraries, both alone and alongside the public
+catalog. The [live Codex trials](outcomes/LIVE.md) grade computed reports
+and count actual search and load calls. The public strict labels and
+release checks are unchanged.
+
 ## Label review and task completion at 9d18a12
 
 The [two blinded AI reviews](blind/README.md) accepted 146/150 first

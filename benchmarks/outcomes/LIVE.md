@@ -62,3 +62,18 @@ estimate general coding performance. A preliminary Claude Code probe
 returned an unparseable answer and another timed out, so Claude has no
 scored comparison. The earlier deterministic two-host results remain
 separate.
+
+## Local ranking rerun
+
+The same six routed requests on the new build yielded six correct reports
+and six target loads. First hits on the initial search rose from 2 to 4.
+In order by task index, baseline first hits were 0 and 4. Rerun hits were
+0, 1, 2 and 4. Searches rose from 8 to 9, loads fell from 7 to 6, total
+time was 117.1 seconds, and input/output tokens were 436,624/1,104.
+The no-guide and supplied-rule controls do not use the router and were
+run on the baseline only.
+
+The chosen queries can change between live turns. These six paired
+observations do not isolate the ranking effect, show a speedup or
+demonstrate higher live task completion. For comparisons on identical
+queries see the [local ranking evaluation](../LOCAL_CHOICE.md).
