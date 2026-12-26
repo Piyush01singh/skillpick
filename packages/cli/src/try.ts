@@ -20,8 +20,10 @@ function size(path: string): number {
 // Search only: it never touches assistant settings or project files.
 export function registerTry(cli: Command, print: (value: unknown) => void) {
   cli
-    .command("try <task...>")
-    .description("Search real skills for a task without connecting assistants")
+    .command("try [task...]")
+    .description(
+      "Try a task or the Playwright example without connecting assistants",
+    )
     .action(async (words: string[]) => {
       const cached = existsSync(join(home, "current"));
       if (!cached) {
@@ -33,14 +35,15 @@ export function registerTry(cli: Command, print: (value: unknown) => void) {
       const manifest = join(db.root, "manifest.json");
       const { router, model } = await db.router();
       try {
-        const query = words.join(" ");
+        const query =
+          words.join(" ").trim() || "Test a login form with Playwright";
         const reply = await router.find(query, {
           ...project(),
           stack: stack(process.cwd()),
         });
         const connected =
           existsSync(join(home, "installed.json")) &&
-          read(join(home, "installed.json")) !== "{}";
+          !/^\s*\{\s*\}\s*$/.test(read(join(home, "installed.json")));
         const result = {
           query,
           ...reply,
@@ -58,10 +61,13 @@ export function registerTry(cli: Command, print: (value: unknown) => void) {
             remove: "npx -y @piyush01singh/skillpick@latest uninstall",
           },
           assistantsChanged: false,
-          nextSteps: [
-            "npm install -g @piyush01singh/skillpick@latest",
-            "skillpick setup",
-          ],
+          nextSteps: connected
+            ? ["skillpick doctor", "skillpick recommend"]
+            : [
+                "npm install -g @piyush01singh/skillpick@latest",
+                "skillpick setup --light",
+                "skillpick doctor",
+              ],
         };
         print(
           cli.opts().json ? result : formatTry(result, { cached, connected }),

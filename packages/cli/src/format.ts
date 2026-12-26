@@ -60,7 +60,9 @@ export function formatTry(
       (catalog.version === "unknown"
         ? "local catalog without a release manifest, "
         : cached
-          ? "Skillpick " + plain(catalog.version) + " catalog on this computer, "
+          ? "Skillpick " +
+            plain(catalog.version) +
+            " catalog on this computer, "
           : "signed Skillpick " +
             plain(catalog.version) +
             " catalog from GitHub, ") +
@@ -85,6 +87,19 @@ export function formatTry(
     lines.push(
       "This cache is older or newer than this CLI. Run skillpick update to match.",
     );
-  lines.push("", "Keep it:", ...result.nextSteps.map((x) => "  " + x));
+  lines.push(
+    "",
+    connected
+      ? "Check your setup and explore this project:"
+      : "Connect an assistant using the cached catalog:",
+    ...result.nextSteps.map((x) => "  " + x),
+  );
+  if (!connected)
+    lines.push(
+      "Restart your assistant after connecting. Run skillpick update for optional models.",
+    );
+  lines.push(
+    'Ask your connected assistant: "Use Skillpick to find a testing guide. Show the matches and wait."',
+  );
   return lines.join("\n");
 }

@@ -5,6 +5,7 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  writeFileSync,
   rmSync,
   symlinkSync,
 } from "node:fs";
@@ -330,6 +331,18 @@ it("runs try and setup previews in process", async () => {
     const output = vi.spyOn(console, "log").mockImplementation(() => {});
     await run(["try", "keyword1"]);
     expect(output.mock.calls.at(-1)?.[0]).toContain("item-1");
+    await run(["--json", "try"]);
+    expect(JSON.parse(output.mock.calls.at(-1)?.[0])).toMatchObject({
+      query: "Test a login form with Playwright",
+      nextSteps: expect.arrayContaining([
+        "skillpick setup --light",
+        "skillpick doctor",
+      ]),
+    });
+    writeFileSync(join(f.home, "installed.json"), '{"codex":[]}');
+    await run(["try", "keyword1"]);
+    expect(output.mock.calls.at(-1)?.[0]).toContain("skillpick recommend");
+    expect(output.mock.calls.at(-1)?.[0]).not.toContain("npm install -g");
     await run(["--json", "try", "keyword1"]);
     expect(JSON.parse(output.mock.calls.at(-1)?.[0]).assistantsChanged).toBe(
       false,

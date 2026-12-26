@@ -14,6 +14,7 @@ const setting = (name, fallback) => {
 };
 const deadline = Date.now() + setting("SKILLPICK_STARTUP_TIMEOUT", 300) * 1000;
 const attempts = Math.max(1, setting("SKILLPICK_UPDATE_ATTEMPTS", 3));
+const light = process.env.SKILLPICK_LIGHT_BOOTSTRAP === "1";
 const pause = setting("SKILLPICK_RETRY_DELAY", 2) * 1000;
 const state = join(homedir(), ".skillpick");
 const log = (message) => process.stderr.write("skillpick: " + message + "\n");
@@ -49,7 +50,7 @@ function update(ms) {
   return new Promise((done) => {
     const child = spawn(
       process.execPath,
-      [join(app, "dist/cli.js"), "update"],
+      [join(app, "dist/cli.js"), "update", ...(light ? ["--light"] : [])],
       {
         stdio: ["ignore", 2, 2],
         timeout: ms,
@@ -78,7 +79,9 @@ if (installed !== version) {
   if (!updated) {
     if (!installed)
       fail(
-        "no catalog and the download did not finish in time. Check outbound HTTPS to github.com and huggingface.co, then restart.",
+        "no catalog available. Check outbound HTTPS to GitHub" +
+          (light ? "" : " and Hugging Face") +
+          ", then restart.",
       );
     log("update failed; serving the installed catalog " + installed);
   }

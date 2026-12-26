@@ -36,6 +36,7 @@ function app(failures: number, hang = false) {
     `import fs from "node:fs";import os from "node:os";import path from "node:path";
 const state=path.join(os.homedir(),".skillpick"),log=path.join(state,"attempts");
 fs.appendFileSync(log,"x");console.log("noise on stdout");
+fs.writeFileSync(log+".args",JSON.stringify(process.argv.slice(2)));
 if(${hang}) await new Promise(r=>setTimeout(r,60000));
 if(fs.readFileSync(log,"utf8").length<=${failures}) process.exit(1);
 fs.mkdirSync(path.join(state,"versions/abc"),{recursive:true});
@@ -76,6 +77,19 @@ it("downloads once on an empty cache and reuses a warm one", () => {
     expect(run.status).toBe(0);
     expect(run.stdout).toBe('{"served":true}\n');
   }
+  expect(attempts(home)).toBe(1);
+  expect(readFileSync(join(home, ".skillpick/attempts.args"), "utf8")).toBe(
+    '["update"]',
+  );
+});
+it("bootstraps a signed light catalog on constrained hosts only when requested", () => {
+  const home = temp();
+  const root = app(0);
+  expect(start(root, home, { SKILLPICK_LIGHT_BOOTSTRAP: "1" }).status).toBe(0);
+  expect(readFileSync(join(home, ".skillpick/attempts.args"), "utf8")).toBe(
+    '["update","--light"]',
+  );
+  expect(start(root, home).status).toBe(0);
   expect(attempts(home)).toBe(1);
 });
 it("retries a failed download and keeps stdout clean", () => {

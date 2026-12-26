@@ -16,7 +16,13 @@ it from the command line or connect it to your assistant over MCP.
 npx -y @piyush01singh/skillpick@latest try "Test a login form with Playwright"
 ```
 
-This trial leaves assistant settings unchanged. For an example with two goals, here is a search from the installed CLI.
+This trial leaves assistant settings unchanged. Replace the quoted task with
+your own. To reuse this download, install the CLI globally and run
+`skillpick setup --light`, then `skillpick doctor`. Restart the assistant
+you selected and ask it to **use Skillpick to find a testing guide and show
+the matches before loading**.
+
+For an example with two goals, here is a search from the installed CLI.
 
 ```text
 $ skillpick search --human "Add Stripe payments and deploy to Vercel"
