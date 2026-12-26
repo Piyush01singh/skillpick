@@ -163,6 +163,14 @@ it("checks a longer opening for a multi-term leader when short passages miss", a
   });
   expect(result.get(skills[0].id)).toBeGreaterThan(0.65);
   expect(rank.mock.calls.at(-1)?.[1]).toContain("confirmation");
+  // The first search pauses on a short passage while the next query
+  // overwrites the index's shared term counters.
+  const model = { rank, embed: async () => query, close: async () => {} };
+  const [overlapping] = await Promise.all([
+    index.rerank("queue service", query, vectors, skills, model),
+    index.rerank("other", query, vectors, skills, model),
+  ]);
+  expect(overlapping).toEqual(result);
   const rival = vi.fn(async (_q: string, text: string) =>
     text.includes("confirmation")
       ? 0.95

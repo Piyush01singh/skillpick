@@ -368,7 +368,6 @@ export class AdaptiveIndex {
     capabilities: ReturnType<CapabilityIndex["search"]>,
     { learned, weights, active, exactMatched }: ReturnType<AdaptiveIndex["prepare"]>,
   ) {
-    const matches = this.matchesBuf;
     const cmpScore = (a: number, b: number) =>
       this.scoreBuf[b] - this.scoreBuf[a] ||
       priority(eligible[a]) - priority(eligible[b]) ||
@@ -554,11 +553,13 @@ export class AdaptiveIndex {
       return result;
     }
     const lead = pool[0].score - (pool[1]?.score ?? 0);
+    // Snapshot before model.rank yields to another request on this index.
+    const multiTerm = this.matchesBuf[pool[0].passage] >= 2;
     const clear =
       lead >= 0.06 &&
       pool[0].evidence >= 0.2 &&
       pool[0].score >= 0.84 &&
-      matches[pool[0].passage] >= 2;
+      multiTerm;
     // Retain the single-call fast path. Widen ambiguous, supported
     // searches in stages so a weak initial shortlist is recoverable.
     const depth = clear ? 1 : lead >= 0.03 ? 2 : 3;
@@ -635,7 +636,7 @@ export class AdaptiveIndex {
         ordered[0] < 0.65 &&
         strongestRival < 0.5 &&
         evidence >= 0.2 &&
-        matches[passage] >= 2 &&
+        multiTerm &&
         score >= 0.8
       ) {
         const opening = this.opening(s);
