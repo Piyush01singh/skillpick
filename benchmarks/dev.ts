@@ -4,6 +4,7 @@
 // catalog-holdout slot, and its numbers are not accuracy claims.
 //
 // Usage: tsx benchmarks/dev.ts [--light] [slot0|slot2|composed|public|generated ...]
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { Store } from "../packages/core/src/store";
@@ -83,10 +84,22 @@ const groups: Record<string, () => Record<string, Row[]>> = {
 };
 const chosen = process.argv.slice(2).filter((x) => x in groups);
 const light = process.argv.includes("--light");
+const audit = process.argv.includes("--audit");
+if (audit && (light || chosen.length !== 1 || chosen[0] !== "slot0"))
+  throw Error("Use slot0 --audit with the hybrid router");
 const { router, model } = await store.router(resolve("dist"), { light });
 if (!light && !model) throw Error("Hybrid models required");
 const pct = (a: number, b: number) => +((100 * a) / Math.max(1, b)).toFixed(2);
 try {
+  // A request can run several searches. Count a candidate in any of them.
+  const pool = new Set<string>();
+  const misses: { key: string; stage: string; expected: string; picked?: string }[] = [];
+  if (audit) {
+    if (!router.adaptive?.ranker) throw Error("Audit requires the learned ranker");
+    router.adaptive.trace = (_, { list }) => {
+      for (const { s } of list) pool.add(s.id);
+    };
+  }
   for (const group of chosen.length ? chosen : Object.keys(groups))
     for (const [name, rows] of Object.entries(groups[group]())) {
       let positives = 0,
@@ -102,7 +115,21 @@ try {
         briefFirst = 0,
         briefThree = 0;
       for (const x of rows) {
+        if (audit) pool.clear();
         const { results } = await router.find(x.task);
+        if (audit && x.id && results[0]?.id !== x.id) {
+          const stage = results.some((r) => r.id === x.id)
+            ? "alternative"
+            : !pool.has(x.id)
+              ? "absent"
+              : results.length ? "hidden" : "abstained";
+          misses.push({
+            key: createHash("sha256").update("audit-v1/" + x.id).digest("hex"),
+            stage,
+            expected: x.id,
+            picked: results[0]?.id,
+          });
+        }
         if (x.goals) {
           goals += x.goals.length;
           covered += x.goals.filter((g) =>
@@ -148,6 +175,10 @@ try {
         ),
       );
     }
+  if (audit) {
+    misses.sort((a, b) => a.key.localeCompare(b.key));
+    console.log(JSON.stringify({ misses: misses.length, sample: misses.slice(0, 100) }));
+  }
 } finally {
   await model?.close();
 }
