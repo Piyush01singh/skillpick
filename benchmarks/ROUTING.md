@@ -1,5 +1,14 @@
 # Routing evaluation
 
+## Label review and task completion at 9d18a12
+
+The [two blinded AI reviews](blind/README.md) accepted 146/150 first
+picks in common. Strict first hits remain 137/150 on the same replies.
+The [executable reporting benchmark](outcomes/README.md) checks actual
+output separately. Checking output columns across the shortlist produced
+20/30 correct reports versus 17/30 for a first-result client. Both are
+evaluation tools. Neither changes routing, the strict labels or release gates.
+
 ## Follow-up against f39e860
 
 The [alternative review](REVIEW.md) keeps self-review judgments separate
