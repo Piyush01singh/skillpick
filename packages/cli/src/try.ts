@@ -17,6 +17,15 @@ function size(path: string): number {
   }, 0);
 }
 
+export async function ensureTrialCatalog() {
+  const cached = existsSync(join(home, "current"));
+  if (!cached) {
+    console.error("Downloading the signed catalog once, without models…");
+    await onlineCatalog(true);
+  }
+  return cached;
+}
+
 // Search only: it never touches assistant settings or project files.
 export function registerTry(cli: Command, print: (value: unknown) => void) {
   cli
@@ -25,11 +34,7 @@ export function registerTry(cli: Command, print: (value: unknown) => void) {
       "Try a task or the Playwright example without connecting assistants",
     )
     .action(async (words: string[]) => {
-      const cached = existsSync(join(home, "current"));
-      if (!cached) {
-        console.error("Downloading the signed catalog once, without models…");
-        await onlineCatalog(true);
-      }
+      const cached = await ensureTrialCatalog();
       const db = new Store();
       const start = Date.now();
       const manifest = join(db.root, "manifest.json");
@@ -62,7 +67,7 @@ export function registerTry(cli: Command, print: (value: unknown) => void) {
           },
           assistantsChanged: false,
           nextSteps: connected
-            ? ["skillpick doctor", "skillpick recommend"]
+            ? ["skillpick doctor", "skillpick recommend --human"]
             : [
                 "npm install -g @piyush01singh/skillpick@latest",
                 "skillpick setup --light",

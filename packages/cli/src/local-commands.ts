@@ -1,7 +1,10 @@
 // CLI surface for private skills, recommendations and collections.
 import type { Command } from "commander";
 import { confirm } from "@clack/prompts";
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { parse as toml } from "smol-toml";
+import { plain } from "./format";
+import { ensureTrialCatalog } from "./try";
 import { join } from "node:path";
 import { current, home, project, Store } from "../../core/src/store";
 import { agent } from "../../core/src/schema";
@@ -30,7 +33,13 @@ const hints: [RegExp, string, string?][] = [
   [/^tailwindcss$/, "Style a user interface with Tailwind CSS", "frontend"],
   [/^stripe$|^@stripe\//, "Add Stripe payments and subscriptions", "saas"],
   [
-    /^(pg|postgres|prisma|drizzle-orm)$|supabase/,
+    /^(prisma|@prisma\/client)$/,
+    "Design a database schema with Prisma ORM",
+    "saas",
+  ],
+  [/^drizzle-orm$/, "Design a database schema with Drizzle ORM", "saas"],
+  [
+    /^(pg|postgres|@supabase\/supabase-js|supabase)$/,
     "Design a PostgreSQL database schema",
     "saas",
   ],
@@ -38,8 +47,9 @@ const hints: [RegExp, string, string?][] = [
     /^(@playwright\/test|playwright)$/,
     "Test a web application end to end with Playwright",
   ],
+  [/^pytest$/, "Write Python tests with pytest", "code-quality"],
   [
-    /^(vitest|jest|pytest)$/,
+    /^(vitest|jest)$/,
     "Write unit tests with test-driven development",
     "code-quality",
   ],
@@ -69,14 +79,66 @@ export function stackQueries(signals: string[]) {
   });
 }
 
-export async function recommend(cwd = process.cwd(), state = home) {
-  const signals = stack(cwd);
+// Never follow -r includes, resolve URLs or import project code.
+export function pythonSignals(cwd: string) {
+  const found = new Set<string>();
+  function collect(entries: unknown) {
+    if (!Array.isArray(entries)) return;
+    for (const item of entries) {
+      if (typeof item !== "string") continue;
+      const match = /^\s*(fastapi|django|pytest)(?=$|[\s[<>=!~;@])/i.exec(item);
+      if (match) found.add(match[1].toLowerCase());
+    }
+  }
+  for (const name of ["requirements.txt", "pyproject.toml"]) {
+    try {
+      const path = join(cwd, name);
+      const stat = lstatSync(path);
+      if (!stat.isFile() || stat.size > 262144) continue;
+      const data = readFileSync(path, "utf8");
+      if (name === "requirements.txt") collect(data.split(/\r?\n/));
+      else {
+        const manifest = toml(data);
+        const project = manifest.project;
+        if (project && typeof project === "object" && "dependencies" in project)
+          collect(project.dependencies);
+        const groups = manifest["dependency-groups"];
+        if (groups && typeof groups === "object")
+          for (const group of Object.values(groups)) collect(group);
+      }
+    } catch {
+      // Missing or malformed manifests don't prevent other hints.
+    }
+  }
+  return [...found];
+}
+
+export async function recommend(
+  cwd = process.cwd(),
+  state = home,
+  prepare?: () => Promise<unknown>,
+) {
+  const signals = [...new Set([...stack(cwd), ...pythonSignals(cwd)])];
   const queries = stackQueries(signals).slice(0, 8);
   const local = activeSkills(cwd, state);
   const context = { ...project(cwd), stack: signals };
+  if (queries.length && !existsSync(join(state, "current"))) await prepare?.();
   const installed = existsSync(join(state, "current"));
-  const loaded = installed ? await new Store().router() : undefined;
-  const found = new Map<string, Record<string, unknown>>();
+  const loaded =
+    installed && queries.length ? await new Store().router() : undefined;
+  const found = new Map<
+    string,
+    {
+      signal: string;
+      id: string;
+      name: string;
+      why: string;
+      confidence: number;
+      warning?: string;
+      linkOnly?: boolean;
+      hasScripts?: boolean;
+    }
+  >();
   try {
     for (const { signal, query } of queries) {
       const empty = { results: [], engine: "keyword-only" as const };
@@ -91,6 +153,11 @@ export async function recommend(cwd = process.cwd(), state = home) {
           name: pick.name,
           why: pick.why,
           confidence: pick.confidence,
+          ...(pick.warning ? { warning: pick.warning } : {}),
+          ...(pick.link_only || pick.tier === "link-only"
+            ? { linkOnly: true }
+            : {}),
+          ...(pick.has_scripts ? { hasScripts: true } : {}),
         });
     }
   } finally {
@@ -105,10 +172,44 @@ export async function recommend(cwd = process.cwd(), state = home) {
       ? { tip: "No recognized project files. Run this from a project root." }
       : !installed
         ? {
-            tip: "Run skillpick setup to include public catalog recommendations.",
+            tip: "Run skillpick setup --light to include public catalog recommendations.",
           }
         : {}),
   };
+}
+
+export function formatRecommendations(
+  report: Awaited<ReturnType<typeof recommend>>,
+) {
+  const lines = ["Project: " + plain(report.project)];
+  if (report.signals.length)
+    lines.push("Detected: " + report.signals.map(plain).join(", "));
+  for (const [index, pick] of report.recommendations.entries()) {
+    lines.push(
+      "",
+      index + 1 + ". " + plain(pick.name) + " (" + plain(pick.signal) + ")",
+      "   " + plain(pick.why),
+      "   " + plain(pick.id),
+    );
+    if (pick.linkOnly) lines.push("   Link only. Opening may contact GitHub.");
+    if (pick.hasScripts)
+      lines.push("   Contains scripts. Review before running.");
+    if (pick.warning) lines.push("   Warning: " + plain(pick.warning));
+  }
+  if (report.collections.length)
+    lines.push("", "Related collections: " + report.collections.join(", "));
+  if (report.tip) lines.push("", report.tip);
+  if (report.recommendations.length)
+    lines.push(
+      "",
+      "Review a guide with skillpick use <id> before deciding whether to pin it.",
+    );
+  else
+    lines.push(
+      'No matching guides. Try a specific task with skillpick try "your task".',
+    );
+  lines.push("Preview only. No skills installed or settings changed.");
+  return lines.join("\n");
 }
 
 export function registerLocal(
@@ -289,9 +390,21 @@ export function registerLocal(
   cli
     .command("recommend")
     .description("Suggest skills for the technologies in this project")
-    .action(async () =>
-      print(await recommend(projectRoot(process.cwd()) ?? process.cwd())),
-    );
+    .option("--human", "show a readable preview with review instructions")
+    .option(
+      "--download",
+      "fetch the signed light catalog if missing and project signals match",
+    )
+    .action(async (options) => {
+      const report = await recommend(
+        projectRoot(process.cwd()) ?? process.cwd(),
+        home,
+        options.download ? ensureTrialCatalog : undefined,
+      );
+      print(
+        options.human && !isJson() ? formatRecommendations(report) : report,
+      );
+    });
   const sets = cli
     .command("collection")
     .description("List, add or remove curated sets of public skills");

@@ -96,9 +96,38 @@ and import again to check old imports.
 
 ## Recommend
 
+The new flags below require a release containing this change. With the
+1.1.1 package, use plain `skillpick recommend`. For a source checkout,
+populate a matching cache using the published CLI's `try` command first.
+Unreleased builds reject downloads signed for a different revision.
+
 `skillpick recommend` reads manifest files in the project (for example
 `package.json`, `go.mod` or `Dockerfile`), then suggests public and private
-skills and matching collections. Public suggestions need `skillpick setup`.
+skills and matching collections. The default output is JSON and the
+default search works offline with your cached catalog and scanned guides.
+
+```sh
+skillpick recommend --human --download
+skillpick recommend --json
+```
+
+The first command only downloads a verified light catalog when a supported
+signal exists and no catalog is active. It leaves assistant settings alone.
+Omit `--download` to prevent downloads. Run from the repository root.
+Detection uses root files, not a recursive scan of workspace packages.
+It considers up to eight matching technology categories and returns up to
+six distinct guides. Dependencies suggest possible tasks, not proof of intent.
+
+For example, a Next.js project using `@prisma/client` can get separate
+App Router and Prisma guides. For Python the preview also checks direct
+FastAPI, Django and pytest requirements in `requirements.txt`, and arrays
+under `project.dependencies` and `dependency-groups` in `pyproject.toml`.
+It skips linked files and files above 256 KiB for those checks. It does
+not evaluate environment markers, follow includes or install anything.
+
+Inspect IDs and warnings locally. Opening a link-only guide can contact
+GitHub. Avoid sharing the raw output because it can contain project paths
+and private guide names.
 
 ## Collections
 

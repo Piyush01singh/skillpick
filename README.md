@@ -47,6 +47,16 @@ one; it never runs a skill's scripts.
 
 ## Try it
 
+**Preview this repository's skills** (feature branch, pending release).
+Run from a project with a supported manifest. The preview only downloads
+the signed light catalog if needed. It never installs suggested guides.
+
+```sh
+skillpick recommend --human --download
+```
+
+See [supported files and examples](docs/LOCAL_SKILLS.md#recommend).
+
 You need [Node.js](https://nodejs.org/) 20 or newer. Include the
 `@piyush01singh/` scope: the npm package named plain `skillpick` is a different
 project.

@@ -1,7 +1,7 @@
 import type { Match } from "../../core/src/router";
 import { stripVTControlCharacters } from "node:util";
 
-function plain(value: string) {
+export function plain(value: string) {
   return stripVTControlCharacters(value)
     .replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, " ")
     .trim();
