@@ -7,7 +7,7 @@ import { missingFiles } from "./catalog";
 import { addModels, download, offlineCatalog, onlineCatalog } from "./catalog";
 import { addRuntime, installRuntime } from "./runtime";
 import { nativeAvailable } from "../../core/src/native";
-import { registerTry } from "./try";
+import { registerTry, directoryBytes } from "./try";
 import { temporaryInstall } from "./temporary";
 import { confirm, multiselect, isCancel } from "@clack/prompts";
 
@@ -15,7 +15,7 @@ import {
   existsSync,
   readFileSync,
   readdirSync,
-  statSync,
+  lstatSync,
   rmSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -512,11 +512,8 @@ export async function run(argv: string[]) {
     if (a === "clear") rmSync(p, { recursive: true, force: true });
     else if (a !== "size") throw Error("Use clear or size");
     print({
-      bytes: existsSync(p)
-        ? readdirSync(p, { recursive: true, encoding: "utf8" }).reduce(
-            (n, k) => n + statSync(join(p, k)).size,
-            0,
-          )
+      bytes: lstatSync(p, { throwIfNoEntry: false })?.isDirectory()
+        ? directoryBytes(p)
         : 0,
     });
   });

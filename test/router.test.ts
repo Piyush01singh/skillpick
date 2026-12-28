@@ -18,6 +18,16 @@ it("deterministic and cached", async () => {
     { numRuns: 20 },
   );
 });
+it.each(["", "completely offline with a hosted API"])(
+  "bounds the reply cache for early returns from %j",
+  async (task) => {
+    const router = new Router(f);
+    for (let i = 0; i <= 128; i++)
+      await router.find(task, { stack: [String(i)] });
+    expect((await router.find(task, { stack: ["128"] })).engine).toBe("cache");
+    expect((await router.find(task, { stack: ["0"] })).engine).not.toBe("cache");
+  },
+);
 it("filters and chains", async () => {
   const a = { ...f[0], next: [f[2].id] },
     b = { ...f[1], family: a.family },

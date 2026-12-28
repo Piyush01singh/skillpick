@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { z } from "zod";
 import { join, resolve } from "node:path";
 import { fake } from "./fixtures/home";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, symlinkSync } from "node:fs";
 import { agents } from "../packages/core/src/schema";
 it("runs commands and serves SDK requests in an isolated home", async () => {
   const f = fake();
@@ -30,11 +30,22 @@ it("runs commands and serves SDK requests in an isolated home", async () => {
     );
     const { run } = await import("../packages/cli/src/cli");
     const { serve } = await import("../packages/server/src/server");
-    const { home, Store } = await import("../packages/core/src/store");
+    const { atomic, home, Store } = await import("../packages/core/src/store");
     const { adapter } = await import("../packages/cli/src/adapters");
     expect(home).toBe(f.home);
     expect(adapter("cursor").mcpConfig()).toBe(join(f.dir, ".cursor/mcp.json"));
     vi.spyOn(process, "cwd").mockReturnValue(f.dir);
+    atomic(join(home, "cache", "a", "b", "nested"), "abc");
+    atomic(join(home, "cache", "root"), "ü");
+    symlinkSync(f.root, join(home, "cache", "link"), "junction");
+    await run(["cache", "size", "--json"]);
+    expect(JSON.parse(log.mock.calls.at(-1)![0])).toEqual({ bytes: 5 });
+    await run(["cache", "clear", "--json"]);
+    expect(JSON.parse(log.mock.calls.at(-1)![0])).toEqual({ bytes: 0 });
+    symlinkSync(f.root, join(home, "cache"), "junction");
+    await run(["cache", "size", "--json"]);
+    expect(JSON.parse(log.mock.calls.at(-1)![0])).toEqual({ bytes: 0 });
+    await run(["cache", "clear"]);
     for (const options of [
       ["install", "--agent", ...agents, "--yes"],
       ["doctor", "--fix"],
@@ -48,8 +59,6 @@ it("runs commands and serves SDK requests in an isolated home", async () => {
       ["export", "item-2"],
       ["tools"],
       ["search", "keyword1"],
-      ["cache", "size"],
-      ["cache", "clear"],
       ["telemetry", "on"],
       ["telemetry", "show"],
       ["telemetry", "off"],
