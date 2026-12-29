@@ -28,6 +28,8 @@ export function fake() {
     env: {
       HOME: dir,
       USERPROFILE: dir,
+      CODEX_HOME: join(dir, ".codex"),
+      CLAUDE_CONFIG_DIR: join(dir, ".claude"),
       APPDATA: join(dir, "AppData/Roaming"),
       LOCALAPPDATA: join(dir, "AppData/Local"),
       XDG_CONFIG_HOME: join(dir, ".config"),
