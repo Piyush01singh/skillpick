@@ -254,8 +254,7 @@ export class Router {
           engine: this.model && this.vectors.length > 0 ? "hybrid" : "keyword-only",
           tip: "Conflicting requirements detected; please clarify which constraint takes priority.",
         };
-        this.cache.set(key, reply);
-        return reply;
+        return this.remember(key, reply);
       }
       q = normalizeQuery(q);
       q = q.replace(
@@ -279,8 +278,7 @@ export class Router {
         engine: this.model && this.vectors.length > 0 ? "hybrid" : "keyword-only",
         tip: "Say what you are working on, such as the framework, file type or outcome.",
       };
-      this.cache.set(key, reply);
-      return reply;
+      return this.remember(key, reply);
     }
     const { parts, listed } = c.force
       ? { parts: [q], listed: false }
@@ -395,7 +393,11 @@ export class Router {
       if (reply.results.length && uncovered.length)
         reply = { ...reply, uncovered: uncovered.slice(0, 3) };
     }
-    if (this.cache.size >= 128)
+    return this.remember(key, reply);
+  }
+
+  private remember(key: string, reply: Reply) {
+    if (this.cache.size >= 128 && !this.cache.has(key))
       this.cache.delete(this.cache.keys().next().value!);
     this.cache.set(key, reply);
     return reply;

@@ -8,11 +8,11 @@ import { record } from "../../core/src/telemetry";
 import { onlineCatalog } from "./catalog";
 import { formatTry } from "./format";
 
-function size(path: string): number {
+export function directoryBytes(path: string): number {
   if (!existsSync(path)) return 0;
   return readdirSync(path, { withFileTypes: true }).reduce((sum, item) => {
     const child = join(path, item.name);
-    if (item.isDirectory()) return sum + size(child);
+    if (item.isDirectory()) return sum + directoryBytes(child);
     return item.isFile() ? sum + statSync(child).size : sum;
   }, 0);
 }
@@ -62,7 +62,7 @@ export function registerTry(cli: Command, print: (value: unknown) => void) {
           },
           cache: {
             path: home,
-            bytes: size(home),
+            bytes: directoryBytes(home),
             remove: "npx -y @piyush01singh/skillpick@latest uninstall",
           },
           assistantsChanged: false,
